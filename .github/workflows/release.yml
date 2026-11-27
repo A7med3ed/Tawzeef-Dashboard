@@ -1,0 +1,72 @@
+name: Dashboard CI and deploy
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: dashboard-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run api:check && npm run lint && npm run test
+      - name: Build production dashboard
+        env:
+          VITE_API_BASE_URL: https://api.landaskab-job.com/api/v1
+          VITE_REVERB_APP_KEY: ${{ vars.VITE_REVERB_APP_KEY }}
+          VITE_REVERB_HOST: api.landaskab-job.com
+          VITE_REVERB_PORT: '443'
+          VITE_REVERB_SCHEME: https
+          VITE_APP_ENV: production
+          VITE_ADMIN_FEATURES: foundation,phase-1,phase-2
+        run: |
+          test -n "$VITE_REVERB_APP_KEY"
+          npm run build
+          tar -czf dashboard.tar.gz -C dist .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-${{ github.sha }}
+          path: dashboard.tar.gz
+  deploy:
+    needs: build
+    if: vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: dashboard-${{ github.sha }}
+      - name: Configure verified SSH
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          test -n "$SSH_KEY" && test -n "$KNOWN_HOSTS"
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$SSH_KEY" > "$HOME/.ssh/id_ed25519"
+          printf '%s\n' "$KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/"*
+          printf 'Host *\n BatchMode yes\n IdentitiesOnly yes\n StrictHostKeyChecking yes\n' > "$HOME/.ssh/config"
+      - name: Activate dashboard artifact
+        env:
+          VPS_HOST: ${{ vars.VPS_HOST }}
+          VPS_USER: ${{ vars.VPS_USER }}
+          VPS_PORT: ${{ vars.VPS_PORT || '22' }}
+        run: |
+          [[ "$VPS_HOST" =~ ^[A-Za-z0-9.-]+$ && "$VPS_USER" =~ ^[A-Za-z0-9_-]+$ && "$VPS_PORT" =~ ^[0-9]+$ ]]
+          destination="$VPS_USER@$VPS_HOST"
+          scp -P "$VPS_PORT" dashboard.tar.gz "$destination:/opt/tawzeef/dashboard-$GITHUB_SHA.tar.gz"
+          scp -P "$VPS_PORT" ops/deploy.sh "$destination:/opt/tawzeef/dashboard-deploy.sh"
+          ssh -p "$VPS_PORT" "$destination" "bash /opt/tawzeef/dashboard-deploy.sh '$GITHUB_SHA' '/opt/tawzeef/dashboard-$GITHUB_SHA.tar.gz'"
