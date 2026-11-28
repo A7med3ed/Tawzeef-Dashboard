@@ -112,13 +112,13 @@ export const billingApi = {
       pagination: response.meta?.pagination as Pagination | undefined,
     };
   },
-  subscription: (id: string) =>
+  subscription: (id: string, signal?: AbortSignal) =>
     apiClient<{ subscription: BillingRecord }>(
-      `/admin/billing/subscriptions/${id}`,
+      `/admin/billing/subscriptions/${id}`, { signal },
     ),
-  invoice: (id: string) =>
+  invoice: (id: string, signal?: AbortSignal) =>
     apiClient<{ invoice: BillingInvoiceDetail }>(
-      `/admin/billing/invoices/${id}`,
+      `/admin/billing/invoices/${id}`, { signal },
     ),
   invoiceDownloadUrl: (id: string) =>
     apiUrl(`/admin/billing/invoices/${id}/download`),

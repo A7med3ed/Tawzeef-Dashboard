@@ -19,9 +19,9 @@ type Pending = { dialog: ConfirmDialogState; run: (code: string, reason: string)
 export function JobDetailPage() {
   const { jobId = "" } = useParams(); const navigate = useNavigate(); const client = useQueryClient(); const { can } = useAdminSession();
   const [pending, setPending] = useState<Pending>(null); const [reason, setReason] = useState(""); const [reasonCode, setReasonCode] = useState("other"); const [feedback, setFeedback] = useState("");
-  const query = useQuery({ queryKey: ["admin-job", jobId], queryFn: () => jobsApi.detail(jobId), enabled: Boolean(jobId) });
+  const query = useQuery({ queryKey: ["admin-job", jobId], queryFn: ({ signal }) => jobsApi.detail(jobId, signal), enabled: Boolean(jobId) });
   const skills = useReferenceLabels("skills", query.data?.job.skill_ids ?? []);
-  const options = useQuery({ queryKey: ["job-moderation-options"], queryFn: jobsApi.moderationOptions, enabled: can("jobs.override") });
+  const options = useQuery({ queryKey: ["job-moderation-options"], queryFn: ({ signal }) => jobsApi.moderationOptions(signal), enabled: can("jobs.override") });
   const mutation = useMutation({ mutationFn: ({ run }: { run: (code: string, note: string) => Promise<unknown> }) => run(reasonCode, reason), onSuccess: async () => { const remove = pending?.remove; setPending(null); setReason(""); setFeedback("Action completed and recorded in the audit trail."); await client.invalidateQueries({ queryKey: ["admin-job", jobId] }); if (remove) navigate("/admin/jobs"); }, onError: (error: Error) => setFeedback(error.message) });
   if (query.isPending) return <LoadingState label="Loading job…" />; if (query.error) return <ErrorState error={query.error} message={query.error.message} onRetry={() => void query.refetch()} />;
   const job = query.data.job; const reasonOptions = options.data?.items ?? [{ value: "other", label: "Other" }];

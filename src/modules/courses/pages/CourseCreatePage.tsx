@@ -44,7 +44,7 @@ export function CourseCreatePage() {
   const [requiresEditor, setRequiresEditor] = useState(false);
   // Confirmed stages are retained on retry; never recreate an acknowledged draft.
   const saved = useRef<{ courseId?: string; thumbnailDone?: boolean; sectionIds?: string[]; lessonCount?: number }>({});
-  const categoriesQuery = useQuery({ queryKey: ["course-categories"], queryFn: coursesApi.categories });
+  const categoriesQuery = useQuery({ queryKey: ["course-categories"], queryFn: ({ signal }) => coursesApi.categories(signal) });
   const categories = flatten(categoriesQuery.data?.items ?? []).filter((item) => item.is_active);
   const current = steps[step] ?? allSteps[0]!;
   const completeSchema = yup.object({ details: metadataSchema.shape({ category_id: yup.string().oneOf(categories.map((item) => String(item.id)), "Choose an active category.").required("Category is required.") }), thumbnail: thumbnailSchema, sections: yup.array().of(yup.string().trim().required().max(180)).min(1, "Add at least one section."), lessons: yup.array().of(lessonSchema).min(1, "Add a lesson for each section.") }).test("paired", "Add a lesson for each section.", (value) => value.sections?.length === value.lessons?.length);

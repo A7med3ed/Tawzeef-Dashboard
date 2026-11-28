@@ -35,8 +35,8 @@ function UserDetailView({ userId }: { userId: string }) {
   const [params, setParams] = useSearchParams();
   const { user: actor, can } = useAdminSession();
   const client = useQueryClient();
-  const detail = useQuery({ queryKey: ["admin-user", userId], queryFn: () => usersApi.detail(userId), enabled: Boolean(userId) });
-  const support = useQuery({ queryKey: ["admin-user-support", userId], queryFn: () => usersApi.support(userId), enabled: Boolean(userId) });
+  const detail = useQuery({ queryKey: ["admin-user", userId], queryFn: ({ signal }) => usersApi.detail(userId, signal), enabled: Boolean(userId) });
+  const support = useQuery({ queryKey: ["admin-user-support", userId], queryFn: ({ signal }) => usersApi.support(userId, signal), enabled: Boolean(userId) });
   const [pending, setPending] = useState<PendingAction>(null);
   const [feedback, setFeedback] = useState("");
   const mutation = useMutation({ mutationFn: async (run: () => Promise<unknown>) => run(), onSuccess: async () => { setFeedback("Change saved and added to the audit trail."); setPending(null); await Promise.all([client.invalidateQueries({ queryKey: ["admin-user", userId] }), client.invalidateQueries({ queryKey: ["admin-user-support", userId] }), client.invalidateQueries({ queryKey: ["admin-users"] })]); }, onError: (error) => setFeedback(error instanceof ApiError ? error.message : "The change could not be saved.") });

@@ -36,7 +36,7 @@ function HostRow({ host, canUpdate, save, pending }: {
 export function CourseVideoHosts({ canUpdate }: { canUpdate: boolean }) {
   const client = useQueryClient();
   const key = ["course-video-hosts"] as const;
-  const query = useQuery({ queryKey: key, queryFn: coursesApi.videoHosts });
+  const query = useQuery({ queryKey: key, queryFn: ({ signal }) => coursesApi.videoHosts(signal) });
   const [form, setForm] = useState(emptyHost);
   const mutation = useMutation({
     mutationFn: (action: () => Promise<{ host: CourseVideoHost }>) => action(),

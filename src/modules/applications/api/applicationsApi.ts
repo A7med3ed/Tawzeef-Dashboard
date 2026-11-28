@@ -18,7 +18,7 @@ export const applicationsApi = {
     const response = await apiEnvelope<{ items: AdminApplication[] }>(`/admin/applications${queryString({ ...filters, per_page: 20 })}`, { signal });
     return { items: response.data.items, pagination: response.meta?.pagination as Pagination | undefined };
   },
-  detail: (id: string) => apiClient<{ application: AdminApplication }>(`/admin/applications/${id}`),
+  detail: (id: string, signal?: AbortSignal) => apiClient<{ application: AdminApplication }>(`/admin/applications/${id}`, { signal }),
   transition: (id: string, status: string, note: string) => apiClient<{ application: AdminApplication }>(`/admin/applications/${id}/transition`, { method: "POST", body: JSON.stringify({ status, note }) }),
 };
 

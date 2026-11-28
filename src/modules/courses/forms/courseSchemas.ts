@@ -20,7 +20,7 @@ const courseLessonSchema = (hosts: CourseVideoHost[]) => yup.object({ title: req
 export const lessonSchema = courseLessonSchema([]);
 
 export function useCourseLessonSchema(enabled = true) {
-  const hosts = useQuery({ queryKey: ["course-video-hosts"], queryFn: coursesApi.videoHosts, enabled, staleTime: 30_000 });
+  const hosts = useQuery({ queryKey: ["course-video-hosts"], queryFn: ({ signal }) => coursesApi.videoHosts(signal), enabled, staleTime: 30_000 });
   return hosts.data ? courseLessonSchema(hosts.data.items) : lessonSchema;
 }
 export const metadataSchema = yup.object({

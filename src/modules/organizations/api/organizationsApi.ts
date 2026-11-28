@@ -10,7 +10,7 @@ export const organizationsApi = {
     const response = await apiEnvelope<{ items: AdminOrganization[] }>(`/admin/organizations${queryString({ ...filters, per_page: 20 })}`, { signal });
     return { items: response.data.items, pagination: response.meta?.pagination as Pagination | undefined };
   },
-  detail: (id: string) => apiClient<{ organization: AdminOrganization }>(`/admin/organizations/${id}`),
+  detail: (id: string, signal?: AbortSignal) => apiClient<{ organization: AdminOrganization }>(`/admin/organizations/${id}`, { signal }),
   support: (id: string, signal?: AbortSignal) => apiClient<{ context: AdminOrganizationSupportContext }>(`/admin/organizations/${id}/support-context`, { signal }),
   records: async (id: string, resource: OrganizationRelatedResource, page: number, search?: string, signal?: AbortSignal) => {
     const response = await apiEnvelope<{ items: AdminRelatedRecord[] }>(`/admin/organizations/${id}/records/${resource}${queryString({ page, per_page: 10, search })}`, { signal });

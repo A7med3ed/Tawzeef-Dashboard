@@ -1,17 +1,3 @@
-import { DateInput } from "@/shared/components/DateInput";
-import { HorizontalSelectionRow } from "@/shared/components/HorizontalSelectionRow";
-import * as yup from "yup";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  Link2,
-  CalendarDays,
-  Clock3,
-  History,
-  MessageSquare,
-  UserRound,
-} from "lucide-react";
-import { useRef, useState } from "react";
-import { useParams } from "react-router-dom";
 import { useAdminSession } from "@/modules/auth/context/sessionContext";
 import {
   supportApi,
@@ -19,32 +5,56 @@ import {
   supportLinkedHref,
   supportPriorities,
   supportStatuses,
-  type SupportUpdate,
-  type SupportLinkType,
   type SupportHistorySection,
+  type SupportLinkType,
+  type SupportUpdate,
 } from "@/modules/support/api/supportApi";
 import { SupportAssigneeSelect } from "@/modules/support/components/SupportAssigneeSelect";
 import { SupportAttachmentsPanel } from "@/modules/support/components/SupportAttachmentsPanel";
 import { SupportPlatformContext } from "@/modules/support/components/SupportPlatformContext";
-import { AdminPageHeader } from "@/shared/components/AdminPageHeader";
 import {
   AdminDetailHero,
   AdminDetailMetrics,
   AdminDetailPanelHeader,
 } from "@/shared/components/AdminDetail";
-import { BackLink, DetailLink } from "@/shared/components/RecordLink";
+import { AdminPageHeader } from "@/shared/components/AdminPageHeader";
+import {
+  EmptyState,
+  ErrorState,
+  LoadingState,
+} from "@/shared/components/AsyncState";
 import { ConfirmDialog } from "@/shared/components/ConfirmDialog";
-import { EmptyState, ErrorState, LoadingState } from "@/shared/components/AsyncState";
+import { DateInput } from "@/shared/components/DateInput";
+import { HorizontalSelectionRow } from "@/shared/components/HorizontalSelectionRow";
+import { Pagination } from "@/shared/components/Pagination";
+import { BackLink, DetailLink } from "@/shared/components/RecordLink";
 import { ResponsiveSelect } from "@/shared/components/ResponsiveSelect";
 import { StatusPill } from "@/shared/components/StatusPill";
-import { Pagination } from "@/shared/components/Pagination";
 import {
-  useAdminForm,
   AdminFormErrors,
   RequiredMark,
   requiredText,
+  useAdminForm,
 } from "@/shared/forms/adminForms";
 import { formatDate, humanize } from "@/shared/lib/format";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  CalendarDays,
+  Clock3,
+  History,
+  Link2,
+  MessageSquare,
+  UserRound,
+} from "lucide-react";
+import { useRef, useState } from "react";
+import { useParams } from "react-router-dom";
+import * as yup from "yup";
+import {
+  supportWorkflowPayload,
+  workflowInitialValues,
+  workflowSchema,
+} from "../forms/supportWorkflowForm";
+import { useSupportCaseHistory } from "../hooks/useSupportCaseHistory";
 
 const replyTemplates = {
   acknowledge:
@@ -61,32 +71,6 @@ const display = (value: unknown) =>
     : typeof value === "object"
       ? JSON.stringify(value)
       : String(value);
-
-function useHistory<Section extends SupportHistorySection>(
-  id: string,
-  section: Section,
-  page: number,
-  setPage: (value: number) => void,
-) {
-  const query = useQuery({
-    queryKey: ["admin-support-history", id, section, page],
-    queryFn: ({ signal }) => supportApi.history(id, section, page, signal),
-    enabled: Boolean(id) && page > 1,
-    placeholderData: (data, previous) => previous?.queryKey[1] === id && previous.queryKey[2] === section ? data : undefined,
-    refetchInterval: (current) =>
-      section === "attachments" && current.state.data?.items.some((entry) => "status" in entry && entry.status === "pending")
-        ? 5000 : false,
-    refetchIntervalInBackground: false,
-  });
-  const lastPage = query.data?.pagination?.last_page;
-  if (lastPage && !query.isPlaceholderData && page > lastPage) setPage(lastPage);
-  return {
-    data: page > 1 ? query.data : undefined,
-    error: page > 1 ? query.error : null,
-    refetch: query.refetch,
-    busy: page > 1 && query.isFetching && (!query.data || query.isPlaceholderData),
-  };
-}
 
 export function SupportCaseDetailPage() {
   const { supportId = "" } = useParams();
@@ -139,87 +123,11 @@ function SupportCaseContent({ supportId }: { supportId: string }) {
     );
   };
   const workflow = useAdminForm({
-    initialValues: {
-      status: "",
-      priority: "",
-      assignee_id: "__unchanged",
-      linked_type: "__unchanged",
-      linked_id: "",
-      retention_blocked: "__unchanged",
-      retention_until: "",
-      reason: "",
-    },
-    validationSchema: yup
-      .object({
-        status: yup.string().oneOf(["", ...supportStatuses]),
-        priority: yup.string().oneOf(["", ...supportPriorities]),
-        assignee_id: yup
-          .string()
-          .matches(
-            /^(__unchanged|[1-9]\d*)?$/,
-            "Choose a valid support assignee.",
-          ),
-        linked_type: yup
-          .string()
-          .oneOf(["__unchanged", "", ...Object.keys(supportLinkPermissions)]),
-        linked_id: yup.string().max(191),
-        retention_blocked: yup.string().oneOf(["__unchanged", "yes", "no"]),
-        retention_until: yup
-          .string()
-          .test(
-            "valid-retention-date",
-            "Choose a valid future date.",
-            (value) => !value || Number.isFinite(Date.parse(value)),
-          ),
-        reason: requiredText("Change reason", 1000),
-      })
-      .test(
-        "link-pair",
-        "Choose a linked type and ID together.",
-        function (values) {
-          if (values.linked_type === "__unchanged") return true;
-          return (
-            (values.linked_type
-              ? Boolean(values.linked_id?.trim())
-              : !values.linked_id?.trim()) ||
-            this.createError({
-              path: "linked_id",
-              message: "Choose a linked type and ID together.",
-            })
-          );
-        },
-      ),
+    initialValues: workflowInitialValues,
+    validationSchema: workflowSchema,
     onSubmit: (values) => {
       const status = supportStatuses.find((state) => state === values.status);
-      const priority = supportPriorities.find(
-        (state) => state === values.priority,
-      );
-      const payload: SupportUpdate = {
-        reason: values.reason.trim(),
-        ...(status ? { status } : {}),
-        ...(values.retention_blocked !== "__unchanged"
-          ? { retention_blocked: values.retention_blocked === "yes" }
-          : {}),
-        ...(values.retention_until
-          ? { retention_until: new Date(values.retention_until).toISOString() }
-          : {}),
-        ...(priority ? { priority } : {}),
-        ...(can("support.assign") && values.assignee_id !== "__unchanged"
-          ? {
-              assignee_id: values.assignee_id
-                ? Number(values.assignee_id)
-                : null,
-            }
-          : {}),
-        ...(values.linked_type !== "__unchanged"
-          ? {
-              linked_type: values.linked_type
-                ? (values.linked_type as SupportLinkType)
-                : null,
-              linked_id: values.linked_type ? values.linked_id.trim() : null,
-            }
-          : {}),
-      };
+      const payload = supportWorkflowPayload(values, can("support.assign"));
       if (
         status &&
         status !== query.data?.case.status &&
@@ -281,9 +189,9 @@ function SupportCaseContent({ supportId }: { supportId: string }) {
         : 30_000,
     refetchIntervalInBackground: false,
   });
-  const messages = useHistory(supportId, "messages", messagePage, setMessagePage);
-  const events = useHistory(supportId, "events", eventPage, setEventPage);
-  const attachments = useHistory(supportId, "attachments", attachmentPage, setAttachmentPage);
+  const messages = useSupportCaseHistory(supportId, "messages", messagePage, setMessagePage);
+  const events = useSupportCaseHistory(supportId, "events", eventPage, setEventPage);
+  const attachments = useSupportCaseHistory(supportId, "attachments", attachmentPage, setAttachmentPage);
   const historyFailures = [messages, events, attachments].filter((history) => history.error);
   const mutation = useMutation({
     mutationFn: ({

@@ -10,7 +10,7 @@ export const usersApi = {
     const response = await apiEnvelope<{ items: AdminUser[] }>(`/admin/users${queryString({ ...filters, per_page: 20 })}`, { signal });
     return { items: response.data.items, pagination: response.meta?.pagination as Pagination | undefined };
   },
-  detail: (id: string) => apiClient<{ user: AdminUser }>(`/admin/users/${id}`),
+  detail: (id: string, signal?: AbortSignal) => apiClient<{ user: AdminUser }>(`/admin/users/${id}`, { signal }),
   support: (id: string, signal?: AbortSignal) => apiClient<{ context: AdminUserSupportContext }>(`/admin/users/${id}/support-context`, { signal }),
   records: async (id: string, resource: UserRelatedResource, page: number, signal?: AbortSignal) => {
     const response = await apiEnvelope<{ items: AdminRelatedRecord[] }>(`/admin/users/${id}/records/${resource}${queryString({ page, per_page: 10 })}`, { signal });

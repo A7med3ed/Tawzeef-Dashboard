@@ -1,29 +1,11 @@
-import { sameListPage } from "@/shared/lib/pageTransition";
-import { HorizontalSelectionRow } from "@/shared/components/HorizontalSelectionRow";
-import * as yup from "yup";
-import { Pagination } from "@/shared/components/Pagination";
-import {
-  useAdminForm,
-  AdminFormErrors,
-  RequiredMark,
-  requiredText,
-  positiveId,
-  filterSchema,
-  backendPage,
-} from "@/shared/forms/adminForms";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { arabCountryCodes, locationCatalogKey } from "@/shared/api/locationCatalog";
-import { Database, Plus, Search, Trash2, Building2, BriefcaseBusiness, Wrench, Globe2, Coins, Banknote } from "lucide-react";
-import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
 import { useAdminSession } from "@/modules/auth/context/sessionContext";
 import {
   referenceDataApi,
   referenceTypes,
   type ReferenceItem,
-  type ReferenceMutation,
   type ReferenceType,
 } from "@/modules/referenceData/api/referenceDataApi";
+import { locationCatalogKey } from "@/shared/api/locationCatalog";
 import { AdminDataTable } from "@/shared/components/AdminDataTable";
 import { AdminPageHeader } from "@/shared/components/AdminPageHeader";
 import { ErrorState, LoadingState } from "@/shared/components/AsyncState";
@@ -31,10 +13,40 @@ import {
   ConfirmDialog,
   type ConfirmDialogState,
 } from "@/shared/components/ConfirmDialog";
+import { HorizontalSelectionRow } from "@/shared/components/HorizontalSelectionRow";
+import { Pagination } from "@/shared/components/Pagination";
 import { ResponsiveSelect } from "@/shared/components/ResponsiveSelect";
-import { ReferenceParentSelect } from "../components/ReferenceParentSelect";
-import { StatusPill } from "@/shared/components/StatusPill";
+import {
+  AdminFormErrors,
+  backendPage,
+  filterSchema,
+  RequiredMark,
+  useAdminForm,
+} from "@/shared/forms/adminForms";
 import { humanize } from "@/shared/lib/format";
+import { sameListPage } from "@/shared/lib/pageTransition";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  Banknote,
+  BriefcaseBusiness,
+  Building2,
+  Coins,
+  Database,
+  Globe2,
+  Plus,
+  Search,
+  Wrench,
+} from "lucide-react";
+import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { ReferenceEditor } from "../components/ReferenceEditor";
+import { ReferenceParentSelect } from "../components/ReferenceParentSelect";
+import {
+  buildPayload,
+  coded,
+  hierarchical,
+  referenceSchema,
+} from "../forms/referenceForm";
 
 const permissions: Record<ReferenceType, string> = {
   industries: "industries.manage",
@@ -44,242 +56,6 @@ const permissions: Record<ReferenceType, string> = {
   currencies: "currencies.manage",
   "salary-options": "salary_options.manage",
 };
-const hierarchical = new Set<ReferenceType>(["industries", "job-titles"]);
-const coded = new Set<ReferenceType>([
-  "countries",
-  "currencies",
-  "salary-options",
-]);
-
-function referenceSchema(type?: ReferenceType) {
-  const nameLimit = type && coded.has(type) ? 150 : 255;
-  const code =
-    type === "countries"
-      ? requiredText("ISO country code", 2)
-          .length(2, "Use a two-letter ISO country code.")
-          .matches(/^[a-zA-Z]{2}$/, "Use a two-letter ISO country code.")
-          .test("arab-country", "Only Arab-country codes are supported.", (value) => !value || arabCountryCodes.includes(value.toUpperCase()))
-      : type === "currencies"
-        ? requiredText("ISO currency code", 3)
-            .length(3, "Use a three-letter ISO currency code.")
-            .matches(/^[a-zA-Z]{3}$/, "Use a three-letter ISO currency code.")
-        : type === "salary-options"
-          ? requiredText("Machine code", 32).matches(
-              /^[a-z][a-z0-9_]*$/,
-              "Use lowercase letters, numbers and underscores for the machine code.",
-            )
-          : yup.string();
-  return yup.object({
-    name_en: requiredText("English name", nameLimit),
-    name_ar: requiredText("Arabic name", nameLimit),
-    slug: yup
-      .string()
-      .max(180)
-      .matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, {
-        message: "Use lowercase letters, numbers and hyphens for the slug.",
-        excludeEmptyString: true,
-      }),
-    status: yup.string().oneOf(["active", "inactive"]).required(),
-    parent_id: positiveId("Parent"),
-    code,
-    sort_order:
-      type === "salary-options"
-        ? yup
-            .number()
-            .integer()
-            .min(0)
-            .max(65535)
-            .required("Sort order is required.")
-        : yup.string(),
-  });
-}
-
-function buildPayload(
-  type: ReferenceType,
-  values: {
-    name_en: string;
-    name_ar: string;
-    slug: string;
-    status: string;
-    parent_id: string;
-    code: string;
-    sort_order: string;
-  },
-): ReferenceMutation {
-  const payload: ReferenceMutation = {
-    name_en: values.name_en.trim(),
-    name_ar: values.name_ar.trim(),
-    status: values.status,
-  };
-  if (values.slug.trim()) payload.slug = values.slug.trim();
-  if (hierarchical.has(type))
-    payload.parent_id = values.parent_id ? Number(values.parent_id) : null;
-  if (coded.has(type)) payload.code = values.code.trim();
-  if (type === "salary-options")
-    payload.sort_order = values.sort_order ? Number(values.sort_order) : 0;
-  return payload;
-}
-
-function ReferenceEditor({
-  type,
-  item,
-  options,
-  busy,
-  onSave,
-  onStatus,
-  onDelete,
-}: {
-  type: ReferenceType;
-  item: ReferenceItem;
-  options: ReferenceItem[];
-  busy: boolean;
-  onSave: (payload: ReferenceMutation) => void;
-  onStatus: () => void;
-  onDelete: () => void;
-}) {
-  const editorForm = useAdminForm({
-    initialValues: {
-      name_en: item.name_en,
-      name_ar: item.name_ar,
-      slug: item.slug,
-      status: item.status,
-      parent_id: item.parent_id ? String(item.parent_id) : "",
-      code: item.code ?? "",
-      sort_order: item.sort_order === null ? "0" : String(item.sort_order),
-    },
-    enableReinitialize: true,
-    validationSchema: referenceSchema(type),
-    onSubmit: (values) => onSave(buildPayload(type, values)),
-  });
-  const { values, setValues } = editorForm;
-  return (
-    <details className="reference-row">
-      <summary>
-        <span>
-          <strong>{item.name_en}</strong>
-          <small>
-            {item.name_ar} · {item.slug}
-          </small>
-        </span>
-        <span>
-          {item.code ? <code>{item.code}</code> : null}
-          <StatusPill value={item.status} />
-        </span>
-      </summary>
-      <form
-        noValidate
-        onSubmit={editorForm.handleSubmit}
-        className="reference-row__editor"
-      >
-        <div className="form-grid">
-          <label className="field">
-            <span>
-              English name <RequiredMark />
-            </span>
-            <input
-              maxLength={coded.has(type) ? 150 : 255}
-              value={values.name_en}
-              onChange={(event) =>
-                setValues({ ...values, name_en: event.target.value })
-              }
-            />
-          </label>
-          <label className="field">
-            <span>
-              Arabic name <RequiredMark />
-            </span>
-            <input
-              dir="rtl"
-              maxLength={coded.has(type) ? 150 : 255}
-              value={values.name_ar}
-              onChange={(event) =>
-                setValues({ ...values, name_ar: event.target.value })
-              }
-            />
-          </label>
-          <label className="field">
-            <span>Slug</span>
-            <input
-              maxLength={180}
-              value={values.slug}
-              onChange={(event) =>
-                setValues({ ...values, slug: event.target.value })
-              }
-            />
-          </label>
-          {hierarchical.has(type) ? (
-            <label className="field">
-              <span>Parent</span>
-              <ReferenceParentSelect
-                type={type}
-                options={options}
-                excludeId={item.id}
-                value={values.parent_id}
-                onChange={(value) => setValues({ ...values, parent_id: value })}
-              />
-            </label>
-          ) : null}
-          {coded.has(type) ? (
-            <label className="field">
-              <span>
-                Code <RequiredMark />
-              </span>
-              <input
-                maxLength={
-                  type === "countries" ? 2 : type === "currencies" ? 3 : 32
-                }
-                value={values.code}
-                onChange={(event) =>
-                  setValues({ ...values, code: event.target.value })
-                }
-              />
-            </label>
-          ) : null}
-          {type === "salary-options" ? (
-            <label className="field">
-              <span>Sort order</span>
-              <input
-                min={0}
-                max={65535}
-                type="number"
-                value={values.sort_order}
-                onChange={(event) =>
-                  setValues({ ...values, sort_order: event.target.value })
-                }
-              />
-            </label>
-          ) : null}
-        </div>
-        <div className="button-row button-row--wrap">
-          <button
-            className="button button--primary button--small"
-            disabled={busy}
-            type="submit"
-          >
-            Save
-          </button>
-          <button
-            className="button button--secondary button--small"
-            disabled={busy}
-            onClick={onStatus}
-            type="button"
-          >
-            {item.status === "active" ? "Deactivate" : "Activate"}
-          </button>
-          <button
-            className="button button--danger button--small"
-            disabled={busy}
-            onClick={onDelete}
-            type="button"
-          >
-            <Trash2 size={14} /> Delete
-          </button>
-        </div>
-        <AdminFormErrors form={editorForm} />
-      </form>
-    </details>
-  );
-}
 
 export function ReferenceDataPage() {
   const { can } = useAdminSession();

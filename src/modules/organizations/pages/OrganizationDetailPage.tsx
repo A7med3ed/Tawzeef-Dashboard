@@ -1,51 +1,46 @@
-import { LocationText } from "@/shared/components/LocationText";
-import { backendPage } from "@/shared/forms/adminForms";
-import { DetailLink, BackLink } from "@/shared/components/RecordLink";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BadgeCheck, BriefcaseBusiness, Building2, CreditCard, Send, UserRound, Users, UsersRound, Mail, ClipboardList, ReceiptText, Activity, ShieldCheck, ShieldQuestion } from "lucide-react";
-import { useState } from "react";
-import { useDebouncedValue } from "@/shared/lib/useDebouncedValue";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useAdminSession } from "@/modules/auth/context/sessionContext";
-import {
-  organizationsApi,
-  type OrganizationRelatedResource,
-} from "@/modules/organizations/api/organizationsApi";
-import { OrganizationEditForm } from "@/modules/organizations/pages/OrganizationEditForm";
+import { organizationsApi } from "@/modules/organizations/api/organizationsApi";
 import { CompanyPlanDetails } from "@/modules/organizations/components/CompanyPlanDetails";
+import { OrganizationEditForm } from "@/modules/organizations/pages/OrganizationEditForm";
 import { ApiError } from "@/shared/api/client";
-import type { AdminRelatedRecord } from "@/shared/api/generated/types.gen";
-import {
-  AdminDataTable,
-  type AdminDataColumn,
-} from "@/shared/components/AdminDataTable";
-import { AdminPageHeader } from "@/shared/components/AdminPageHeader";
 import {
   AdminDetailHero,
   AdminDetailMetrics,
   AdminDetailPanelHeader,
 } from "@/shared/components/AdminDetail";
-import { ErrorState, LoadingState, SectionLoadingState } from "@/shared/components/AsyncState";
+import { AdminPageHeader } from "@/shared/components/AdminPageHeader";
+import { ErrorState, LoadingState } from "@/shared/components/AsyncState";
 import {
   ConfirmDialog,
   type ConfirmDialogState,
 } from "@/shared/components/ConfirmDialog";
 import { DetailTabs } from "@/shared/components/DetailTabs";
+import { LocationText } from "@/shared/components/LocationText";
+import { BackLink, DetailLink } from "@/shared/components/RecordLink";
 import { StatusPill } from "@/shared/components/StatusPill";
-import { formatDate, formatMoney, humanize } from "@/shared/lib/format";
+import { backendPage } from "@/shared/forms/adminForms";
+import { formatDate, humanize } from "@/shared/lib/format";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  BadgeCheck,
+  BriefcaseBusiness,
+  Building2,
+  CreditCard,
+  Send,
+  ShieldCheck,
+  ShieldQuestion,
+  UserRound,
+  Users,
+} from "lucide-react";
+import { useState } from "react";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { OrganizationRecords } from "../components/OrganizationRecords";
 
 type PendingAction = {
   dialog: ConfirmDialogState;
   run: (reason: string) => Promise<unknown>;
   remove?: boolean;
 } | null;
-const value = (record: AdminRelatedRecord, key: string) => record[key];
-const text = (record: AdminRelatedRecord, key: string, fallback = "—") => {
-  const item = value(record, key);
-  return typeof item === "string" || typeof item === "number"
-    ? String(item)
-    : fallback;
-};
 
 export function OrganizationDetailPage() {
   const { organizationId = "" } = useParams();
@@ -55,12 +50,12 @@ export function OrganizationDetailPage() {
   const navigate = useNavigate();
   const detail = useQuery({
     queryKey: ["admin-organization", organizationId],
-    queryFn: () => organizationsApi.detail(organizationId),
+    queryFn: ({ signal }) => organizationsApi.detail(organizationId, signal),
     enabled: Boolean(organizationId),
   });
   const support = useQuery({
     queryKey: ["admin-organization-support", organizationId],
-    queryFn: () => organizationsApi.support(organizationId),
+    queryFn: ({ signal }) => organizationsApi.support(organizationId, signal),
     enabled: Boolean(organizationId),
     refetchInterval: 60_000,
     refetchIntervalInBackground: false,
@@ -651,313 +646,4 @@ export function OrganizationDetailPage() {
       />
     </div>
   );
-}
-
-function OrganizationRecords({
-  organizationId,
-  resource,
-  page,
-  onPageChange,
-}: {
-  organizationId: string;
-  resource: OrganizationRelatedResource;
-  page: number;
-  onPageChange: (page: number) => void;
-}) {
-  const [search, setSearch] = useState("");
-  const debouncedSearch = useDebouncedValue(search);
-  const teamResource = resource === "members" || resource === "invitations";
-  const query = useQuery({
-    queryKey: [
-      "admin-organization-records",
-      organizationId,
-      resource,
-      page,
-      debouncedSearch,
-    ],
-    queryFn: ({ signal }) =>
-      organizationsApi.records(
-        organizationId,
-        resource,
-        page,
-        teamResource ? debouncedSearch : undefined,
-        signal,
-      ),
-  });
-  const searchField = teamResource ? (
-    <label className="field">
-      <span>Search {humanize(resource)}</span>
-      <input
-        type="search"
-        value={search}
-        onChange={(event) => {
-          setSearch(event.target.value);
-          onPageChange(1);
-        }}
-      />
-    </label>
-  ) : null;
-  return (
-    <>
-      {searchField}
-      {query.isPending ? (
-        <SectionLoadingState label={`Loading ${humanize(resource)}…`} />
-      ) : query.error ? (
-        <ErrorState error={query.error}
-          message={query.error.message}
-          onRetry={() => void query.refetch()}
-        />
-      ) : (
-        <AdminDataTable emptyIcon={({ members: UsersRound, invitations: Mail, jobs: BriefcaseBusiness, applications: ClipboardList, invoices: ReceiptText, payments: CreditCard, activity: Activity })[resource]}
-          label={humanize(resource)}
-          items={query.data.items}
-          rowKey={(record) =>
-            text(record, "id") +
-            text(record, "created_at") +
-            text(record, "user_id")
-          }
-          columns={recordColumns(resource)}
-          pagination={query.data.pagination} paginationBusy={query.isPlaceholderData}
-          onPageChange={onPageChange}
-          emptyTitle={`No ${humanize(resource)}`}
-          emptyMessage="No linked records are available for this organization."
-        />
-      )}
-    </>
-  );
-}
-
-function recordColumns(
-  resource: OrganizationRelatedResource,
-): AdminDataColumn<AdminRelatedRecord>[] {
-  if (resource === "members")
-    return [
-      {
-        key: "member",
-        label: "Member",
-        render: (record) => (
-          <>
-            <strong>
-              {text(record, "first_name")} {text(record, "last_name")}
-            </strong>
-            <small>{text(record, "email")}</small>
-          </>
-        ),
-      },
-      {
-        key: "role",
-        label: "Stored role",
-        render: (record) => humanize(text(record, "role")),
-      },
-      {
-        key: "status",
-        label: "Status",
-        render: (record) => <StatusPill value={text(record, "status")} />,
-      },
-      {
-        key: "joined",
-        label: "Joined",
-        render: (record) => formatDate(text(record, "joined_at"), true),
-      },
-      {
-        key: "account",
-        label: "",
-        render: (record) => (
-          <DetailLink to={`/admin/users/${text(record, "user_id")}`}>
-            Open
-          </DetailLink>
-        ),
-      },
-    ];
-  if (resource === "invitations")
-    return [
-      {
-        key: "email",
-        label: "Email",
-        render: (record) => <strong>{text(record, "email")}</strong>,
-      },
-      {
-        key: "role",
-        label: "Invited role",
-        render: (record) => humanize(text(record, "role")),
-      },
-      {
-        key: "expires",
-        label: "Expires",
-        render: (record) => formatDate(text(record, "expires_at"), true),
-      },
-      {
-        key: "created",
-        label: "Invited",
-        render: (record) => formatDate(text(record, "created_at"), true),
-      },
-    ];
-  if (resource === "jobs")
-    return [
-      {
-        key: "job",
-        label: "Vacancy",
-        render: (record) => <strong>{text(record, "title")}</strong>,
-      },
-      {
-        key: "status",
-        label: "Status",
-        render: (record) => <StatusPill value={text(record, "status")} />,
-      },
-      {
-        key: "vacancies",
-        label: "Openings",
-        render: (record) => text(record, "vacancy_count"),
-      },
-      {
-        key: "deadline",
-        label: "Deadline",
-        render: (record) =>
-          formatDate(text(record, "application_deadline"), true),
-      },
-      {
-        key: "created",
-        label: "Created",
-        render: (record) => formatDate(text(record, "created_at"), true),
-      },
-    ];
-  if (resource === "applications")
-    return [
-      {
-        key: "applicant",
-        label: "Applicant",
-        render: (record) => (
-          <>
-            <strong>{text(record, "applicant_name")}</strong>
-            <small>#{text(record, "applicant_id")}</small>
-          </>
-        ),
-      },
-      {
-        key: "job",
-        label: "Job",
-        render: (record) => text(record, "job_title"),
-      },
-      {
-        key: "status",
-        label: "Status",
-        render: (record) => <StatusPill value={text(record, "status")} />,
-      },
-      {
-        key: "applied",
-        label: "Applied",
-        render: (record) => formatDate(text(record, "applied_at"), true),
-      },
-      {
-        key: "account",
-        label: "",
-        render: (record) => (
-          <DetailLink to={`/admin/users/${text(record, "applicant_id")}`}>
-            Applicant
-          </DetailLink>
-        ),
-      },
-    ];
-  if (resource === "invoices")
-    return [
-      {
-        key: "invoice",
-        label: "Invoice",
-        render: (record) => (
-          <>
-            <strong>{text(record, "number")}</strong>
-            <small>{text(record, "id")}</small>
-          </>
-        ),
-      },
-      {
-        key: "status",
-        label: "Status",
-        render: (record) => (
-          <StatusPill value={text(record, "status")} domain="invoice" />
-        ),
-      },
-      {
-        key: "total",
-        label: "Total",
-        render: (record) =>
-          formatMoney(
-            Number(value(record, "total") ?? 0),
-            text(record, "currency", "USD"),
-          ),
-      },
-      {
-        key: "remaining",
-        label: "Remaining",
-        render: (record) =>
-          formatMoney(
-            Number(value(record, "amount_remaining") ?? 0),
-            text(record, "currency", "USD"),
-          ),
-      },
-      {
-        key: "created",
-        label: "Created",
-        render: (record) => formatDate(text(record, "created_at"), true),
-      },
-    ];
-  if (resource === "payments")
-    return [
-      {
-        key: "payment",
-        label: "Payment",
-        render: (record) => (
-          <>
-            <strong>{text(record, "id")}</strong>
-            <small>{humanize(text(record, "kind"))}</small>
-          </>
-        ),
-      },
-      {
-        key: "status",
-        label: "Status",
-        render: (record) => <StatusPill value={text(record, "status")} />,
-      },
-      {
-        key: "amount",
-        label: "Amount",
-        render: (record) =>
-          formatMoney(
-            Number(value(record, "amount") ?? 0),
-            text(record, "currency", "USD"),
-          ),
-      },
-      {
-        key: "failure",
-        label: "Failure",
-        render: (record) => text(record, "failure_code"),
-      },
-      {
-        key: "created",
-        label: "Created",
-        render: (record) => formatDate(text(record, "created_at"), true),
-      },
-    ];
-  return [
-    {
-      key: "action",
-      label: "Action",
-      render: (record) => <strong>{humanize(text(record, "action"))}</strong>,
-    },
-    {
-      key: "actor",
-      label: "Actor",
-      render: (record) => text(record, "actor_id"),
-    },
-    {
-      key: "request",
-      label: "Request ID",
-      render: (record) => <code>{text(record, "request_id")}</code>,
-    },
-    {
-      key: "created",
-      label: "Date",
-      render: (record) => formatDate(text(record, "created_at"), true),
-    },
-  ];
 }

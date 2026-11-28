@@ -9,7 +9,7 @@ import { adminPaths } from "@/app/router/paths";
 import { dashboardApi } from "@/modules/dashboard/api/dashboardApi";
 import { dailyTrendPoints, type TrendPoint } from "@/modules/dashboard/lib/dailyTrendPoints";
 import { AdminPageHeader } from "@/shared/components/AdminPageHeader";
-import { ErrorState, LoadingState, EmptyState } from "@/shared/components/AsyncState";
+import { ErrorState, SectionLoadingState, EmptyState } from "@/shared/components/AsyncState";
 import { DateInput } from "@/shared/components/DateInput";
 import { humanize } from "@/shared/lib/format";
 import { useAdminSession } from "@/modules/auth/context/sessionContext";
@@ -45,32 +45,29 @@ export function DashboardPage() {
   const [rangeOpen, setRangeOpen] = useState(false);
   const overview = useQuery({
     queryKey: ["dashboard", "overview", range.from, range.to],
-    queryFn: () => dashboardApi.overview(range.from, range.to),
+    queryFn: ({ signal }) => dashboardApi.overview(range.from, range.to, signal),
   });
   const trends = useQuery({
     queryKey: ["dashboard", "trends", range.from, range.to],
-    queryFn: () => dashboardApi.trends(range.from, range.to),
+    queryFn: ({ signal }) => dashboardApi.trends(range.from, range.to, signal),
   });
-  const attention = useQuery({ queryKey: ["dashboard", "attention"], queryFn: dashboardApi.attention });
+  const attention = useQuery({ queryKey: ["dashboard", "attention"], queryFn: ({ signal }) => dashboardApi.attention(signal) });
 
-  if (overview.isPending || trends.isPending || attention.isPending) return <LoadingState label="Building the operations overview…" />;
-  if (overview.error || trends.error || attention.error) return <ErrorState message={(overview.error ?? trends.error ?? attention.error)?.message ?? "Dashboard request failed."} onRetry={() => { void overview.refetch(); void trends.refetch(); void attention.refetch(); }} />;
-
-  const report = overview.data.report;
-  const trend = trends.data.report;
-  const queues = attention.data.counts;
+  const report = overview.data?.report;
+  const trend = trends.data?.report;
+  const queues = attention.data?.counts;
   const selectedRange = rangeLabel(range);
   const openRange = () => { setDraftRange(range); setRangeOpen(true); };
   const updating = overview.isFetching || trends.isFetching;
-  const accountTypes = Object.entries(report.accounts.by_type);
-  const reviewQueues = [
+  const accountTypes = Object.entries(report?.accounts.by_type ?? {});
+  const reviewQueues = queues ? [
     { label: "Organization verification", helper: "Companies waiting for identity review", count: queues.pending_organizations, icon: ShieldQuestion, tone: "brand", to: `${adminPaths.organizations}?verification_status=pending` },
     { label: "Restricted accounts", helper: "Suspended and blocked accounts", count: queues.restricted_accounts, icon: UserRoundX, tone: "danger", to: `${adminPaths.users}?status=restricted` },
     { label: "Ownership transfers", helper: "Open control-change requests", count: queues.pending_ownership_transfers, icon: Hourglass, tone: "warning", to: adminPaths.ownershipTransfers },
     { label: "Past-due billing records", helper: "Provider payment issues; current access falls back to free Starter", count: queues.past_due_subscriptions, icon: ReceiptText, tone: "warning", to: `${adminPaths.billing}?view=subscriptions&status=past_due` },
     { label: "Failed card payments", helper: "Payments that need follow-up", count: queues.failed_payments, icon: CreditCard, tone: "danger", to: `${adminPaths.billing}?view=payments&status=failed` },
     { label: "Pending deletion requests", helper: "Privacy requests awaiting action", count: queues.pending_deletions, icon: ShieldAlert, tone: "brand", to: `${adminPaths.privacy}?view=deletion-requests&status=pending` },
-  ];
+  ] : [];
   const reviewTotal = reviewQueues.reduce((total, item) => total + item.count, 0);
 
   return <>
@@ -80,29 +77,35 @@ export function DashboardPage() {
       description={`Activity from ${selectedRange}.${updating ? " Updating analytics…" : ""}`}
       actions={<button className="button button--secondary" onClick={openRange} type="button"><CalendarDays size={17} /> Change date range</button>}
     />
-    <section className="metric-grid" aria-label={`Analytics for ${selectedRange}`}>
+    {overview.error ? <ErrorState message={overview.error.message} onRetry={() => { void overview.refetch(); }} /> : null}
+    {!report ? (overview.error ? null : <SectionLoadingState label="Loading dashboard metrics..." />) : <section className="metric-grid" aria-label={`Analytics for ${selectedRange}`}>
       <Metric icon={Users} label="New accounts" value={report.accounts.total} detail={`${report.accounts.by_status.active ?? 0} active`} range={selectedRange} onClick={openRange} />
       <Metric icon={Building2} label="Organizations" value={report.organizations.total} detail={`${report.organizations.by_verification.pending ?? 0} awaiting review`} range={selectedRange} onClick={openRange} />
       <Metric icon={BriefcaseBusiness} label="New jobs" value={report.jobs.total} detail={`${report.jobs.by_status.published ?? 0} published`} range={selectedRange} onClick={openRange} />
       <Metric icon={Send} label="Applications" value={report.applications.total} detail={`${report.applications.by_status.submitted ?? 0} submitted`} range={selectedRange} onClick={openRange} />
       <Metric icon={GraduationCap} label="Enrollments" value={report.courses.enrollments} detail={`${report.courses.created} courses created`} range={selectedRange} onClick={openRange} />
-    </section>
+    </section>}
     <section className="dashboard-grid">
       <article className="panel panel--wide analytics-panel">
         <div className="panel__header analytics-panel__header"><div><p className="eyebrow">{selectedRange}</p><h2>Application activity</h2><p>Daily application volume across the selected reporting window.</p></div><span className="panel__legend"><i /> Applications</span></div>
-        <AnalyticsChart ariaLabel="Application activity by date" color="#1d5ecc" empty="No application activity in this range." points={dailyTrendPoints(trend.applications, range.from, range.to)} />
+        {trends.error ? <ErrorState message={trends.error.message} onRetry={() => { void trends.refetch(); }} /> : null}
+        {!trend ? (trends.error ? null : <SectionLoadingState label="Loading application activity..." />) : <AnalyticsChart ariaLabel="Application activity by date" color="#1d5ecc" empty="No application activity in this range." points={dailyTrendPoints(trend.applications, range.from, range.to)} />}
       </article>
       <article className="panel accounts-panel">
+        {!report ? (overview.error ? <ErrorState message="Account metrics are unavailable." onRetry={() => { void overview.refetch(); }} /> : <SectionLoadingState label="Loading account metrics..." />) : <>
         <div className="panel__header"><div><p className="eyebrow">Account health</p><h2>New accounts</h2><p>{formatCount(report.accounts.total)} registrations in this range</p></div><span className="panel-value">{formatCount(report.accounts.total)}</span></div>
-        <AnalyticsChart ariaLabel="New accounts by date" color="#0f9f8f" compact variant="bar" empty="No new accounts in this range." points={dailyTrendPoints(trend.accounts, range.from, range.to)} />
+        {!trend ? (trends.error ? <ErrorState message="Account activity is unavailable." onRetry={() => { void trends.refetch(); }} /> : <SectionLoadingState label="Loading account activity..." />) : <AnalyticsChart ariaLabel="New accounts by date" color="#0f9f8f" compact variant="bar" empty="No new accounts in this range." points={dailyTrendPoints(trend.accounts, range.from, range.to)} />}
         <div className="account-breakdown" aria-label="New accounts by type">
           {accountTypes.length ? (accountTypes.map(([label, value], index) => {
             const percentage = report.accounts.total ? Math.round((value / report.accounts.total) * 100) : 0;
             return <Link key={label} to={`${adminPaths.users}?role=${encodeURIComponent(label)}`}><span className={`account-breakdown__dot account-breakdown__dot--${index % 3}`} /><span><strong>{humanize(label)}</strong><small>{percentage}% of new accounts · view accounts</small></span><b>{formatCount(value)}</b><ArrowRight size={16} /></Link>;
           })) : <EmptyState icon={UsersRound} size="compact" message="No account registrations in this range." />}
         </div>
+        </>}
       </article>
       <article className="panel review-panel">
+        {attention.error ? <ErrorState message={attention.error.message} onRetry={() => { void attention.refetch(); }} /> : null}
+        {!queues ? (attention.error ? null : <SectionLoadingState label="Loading review queues..." />) : <>
         <div className="panel__header"><div><p className="eyebrow">Needs attention</p><h2>Review queues</h2><p>Prioritized operational work across the platform.</p></div><span className="review-total"><strong>{reviewTotal}</strong><small>open</small></span></div>
         <div className="review-list">
           {reviewQueues.map((item) => {
@@ -117,6 +120,7 @@ export function DashboardPage() {
             return can(permission) ? <Link className={`review-item review-item--${item.tone}`} key={item.label} to={item.to}>{content}</Link> : <div className={`review-item review-item--${item.tone}`} key={item.label} aria-disabled="true" title="Your account does not have access to this queue.">{content}</div>;
           })}
         </div>
+        </>}
       </article>
     </section>
     {rangeOpen ? <RangeDialog draft={draftRange} onChange={setDraftRange} onClose={() => setRangeOpen(false)} onApply={() => { setRange(draftRange); setRangeOpen(false); }} /> : null}

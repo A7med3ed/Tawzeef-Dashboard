@@ -31,7 +31,7 @@ export function ApplicationDetailPage() {
   const [target, setTarget] = useState<string | null>(null);
   const [note, setNote] = useState("");
   const [feedback, setFeedback] = useState("");
-  const query = useQuery({ queryKey: ["admin-application", applicationId], queryFn: () => applicationsApi.detail(applicationId), enabled: Boolean(applicationId) });
+  const query = useQuery({ queryKey: ["admin-application", applicationId], queryFn: ({ signal }) => applicationsApi.detail(applicationId, signal), enabled: Boolean(applicationId) });
   const skills = useReferenceLabels("skills", query.data?.application.applicant?.profile?.skills.map((skill) => skill.skill_id) ?? []);
   const mutation = useMutation({
     mutationFn: () => applicationsApi.transition(applicationId, target ?? "", note),

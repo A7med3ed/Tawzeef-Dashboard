@@ -3,9 +3,9 @@ import type { AdminAttentionCounts, AdminReportOverview, AdminReportTrends } fro
 import { queryString } from "@/shared/lib/format";
 
 export const dashboardApi = {
-  overview: (from: string, to: string) =>
-    apiClient<{ report: AdminReportOverview }>(`/admin/reports/overview${queryString({ from, to, granularity: "day" })}`),
-  trends: (from: string, to: string) =>
-    apiClient<{ report: AdminReportTrends }>(`/admin/reports/trends${queryString({ from, to, granularity: "day" })}`),
-  attention: () => apiClient<{ counts: AdminAttentionCounts }>("/admin/reports/attention"),
+  overview: (from: string, to: string, signal?: AbortSignal) =>
+    apiClient<{ report: AdminReportOverview }>(`/admin/reports/overview${queryString({ from, to, granularity: "day" })}`, { signal }),
+  trends: (from: string, to: string, signal?: AbortSignal) =>
+    apiClient<{ report: AdminReportTrends }>(`/admin/reports/trends${queryString({ from, to, granularity: "day" })}`, { signal }),
+  attention: (signal?: AbortSignal) => apiClient<{ counts: AdminAttentionCounts }>("/admin/reports/attention", { signal }),
 };

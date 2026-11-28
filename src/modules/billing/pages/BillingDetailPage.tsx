@@ -30,10 +30,10 @@ export function BillingDetailPage() {
       invoice ? "invoice" : "subscription",
       id,
     ],
-    queryFn: async () =>
+    queryFn: async ({ signal }) =>
       invoice
-        ? (await billingApi.invoice(id)).invoice
-        : (await billingApi.subscription(id)).subscription,
+        ? (await billingApi.invoice(id, signal)).invoice
+        : (await billingApi.subscription(id, signal)).subscription,
     enabled: Boolean(id),
     refetchInterval: invoice ? false : 60_000,
     refetchIntervalInBackground: false,

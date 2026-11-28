@@ -50,7 +50,7 @@ export function CoursesPage() {
   const [pending, setPending] = useState<{ category: CourseCategory; dialog: ConfirmDialogState } | null>(null);
   const [feedback, setFeedback] = useState("");
   const courses = useQuery({ queryKey: ["admin-courses", filters], placeholderData: sameListPage(["admin-courses", filters]), queryFn: ({ signal }) => coursesApi.list(filters, signal), enabled: view === "courses" });
-  const categoryQuery = useQuery({ queryKey: ["course-categories"], queryFn: coursesApi.categories, enabled: view !== "hosts" });
+  const categoryQuery = useQuery({ queryKey: ["course-categories"], queryFn: ({ signal }) => coursesApi.categories(signal), enabled: view !== "hosts" });
   const categories = flattenCategories(categoryQuery.data?.items ?? []);
   const mutation = useMutation({ mutationFn: (run: () => Promise<unknown>) => run(), onSuccess: async () => { setFeedback("Changes saved."); setPending(null); await Promise.all([client.invalidateQueries({ queryKey: ["admin-courses"] }), client.invalidateQueries({ queryKey: ["course-categories"] })]); }, onError: (error: Error) => setFeedback(error.message) });
   const changeView = (next: string) => setParams(next === "courses" ? {} : { view: next });

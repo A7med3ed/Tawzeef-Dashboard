@@ -54,9 +54,9 @@ describe("dashboard reporting range", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "Latest 7 days" }));
     fireEvent.click(within(dialog).getByRole("button", { name: "Apply range" }));
 
-    await waitFor(() => expect(dashboardApi.overview).toHaveBeenLastCalledWith(sevenDaysAgo(), today()));
+    await waitFor(() => expect(dashboardApi.overview).toHaveBeenLastCalledWith(sevenDaysAgo(), today(), expect.any(AbortSignal)));
     await waitFor(() => expect(screen.getByRole("button", { name: /New accounts: 7.*Change reporting range/ })).toBeInTheDocument());
-    expect(dashboardApi.trends).toHaveBeenLastCalledWith(sevenDaysAgo(), today());
+    expect(dashboardApi.trends).toHaveBeenLastCalledWith(sevenDaysAgo(), today(), expect.any(AbortSignal));
     unmount();
     access.can.mockReturnValue(false);
     render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter><DashboardPage /></MemoryRouter></QueryClientProvider>);
@@ -64,6 +64,38 @@ describe("dashboard reporting range", () => {
     for (const [name] of destinations) expect(screen.queryByRole("link", { name: new RegExp(name!) })).toBeNull();
     expect(document.querySelectorAll('.review-item[aria-disabled="true"]')).toHaveLength(6);
   });
+  it("keeps review queues usable while analytics are pending or fail", async () => {
+    access.can.mockReturnValue(true);
+    vi.mocked(dashboardApi.overview).mockImplementation(() => new Promise(() => {}));
+    vi.mocked(dashboardApi.trends).mockRejectedValue(new Error("Analytics unavailable"));
+    vi.mocked(dashboardApi.attention).mockResolvedValue({ counts: {
+      pending_organizations: 4, restricted_accounts: 0, pending_ownership_transfers: 0,
+      past_due_subscriptions: 0, failed_payments: 0, pending_deletions: 0,
+    } });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={client}><MemoryRouter><DashboardPage /></MemoryRouter></QueryClientProvider>);
+    expect(await screen.findByRole("link", { name: /Organization verification/ })).toHaveAttribute("href", "/admin/organizations?verification_status=pending");
+    expect(await screen.findByText("Analytics unavailable")).toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "Loading dashboard metrics..." })).toBeInTheDocument();
+    expect(dashboardApi.attention).toHaveBeenCalledTimes(1);
+    cleanup();
+    client.clear();
+  });
+
+  it("replaces failed sections with retryable errors and releases their loaders", async () => {
+    vi.mocked(dashboardApi.overview).mockRejectedValue(new Error("Overview failed"));
+    vi.mocked(dashboardApi.trends).mockRejectedValue(new Error("Trends failed"));
+    vi.mocked(dashboardApi.attention).mockRejectedValue(new Error("Queues failed"));
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={client}><MemoryRouter><DashboardPage /></MemoryRouter></QueryClientProvider>);
+    await screen.findByText("Overview failed");
+    await screen.findByText("Trends failed");
+    await screen.findByText("Queues failed");
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.getAllByRole("button", { name: /Try again/i }).length).toBeGreaterThan(0);
+    cleanup(); client.clear();
+  });
+
 });
 
 function today() {

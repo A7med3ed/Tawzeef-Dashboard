@@ -56,8 +56,8 @@ export function CourseDetailPage() {
   const sectionForm = useAdminForm({ initialValues: { title: "" }, validationSchema: sectionSchema, onSubmit: ({ title }) => run(() => coursesApi.addSection(courseId, title.trim()).then((value) => { sectionForm.resetForm(); return value; }), "Section added.") });
   const sectionTitle = sectionForm.values.title; const setSectionTitle = (title: string) => void sectionForm.setFieldValue("title", title);
   const [feedback, setFeedback] = useState(""); const [pending, setPending] = useState<{ dialog: ConfirmDialogState; run: () => Promise<unknown>; leave?: boolean } | null>(null);
-  const query = useQuery({ queryKey: ["admin-course", courseId], queryFn: () => coursesApi.detail(courseId), enabled: Boolean(courseId) });
-  const categoryQuery = useQuery({ queryKey: ["course-categories"], queryFn: coursesApi.categories });
+  const query = useQuery({ queryKey: ["admin-course", courseId], queryFn: ({ signal }) => coursesApi.detail(courseId, signal), enabled: Boolean(courseId) });
+  const categoryQuery = useQuery({ queryKey: ["course-categories"], queryFn: ({ signal }) => coursesApi.categories(signal) });
   const mutation = useMutation({ mutationFn: ({ run }: { run: () => Promise<unknown> }) => run(), onSuccess: async () => { const leave = pending?.leave; setPending(null); setFeedback("Changes saved."); await client.invalidateQueries({ queryKey: ["admin-course", courseId] }); if (leave) navigate("/admin/courses"); }, onError: (error: Error) => setFeedback(error.message) });
   const run: RunMutation = (operation, success = "Changes saved.") => { setFeedback(""); mutation.mutate({ run: () => operation().then((value) => { setFeedback(success); return value; }) }); };
   const ask = (dialog: ConfirmDialogState, operation: () => Promise<unknown>, leave = false) => setPending({ dialog, run: operation, leave });

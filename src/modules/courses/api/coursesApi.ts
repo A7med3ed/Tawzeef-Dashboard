@@ -14,12 +14,12 @@ export type LessonMutation = { title: string; description: string | null; video_
 const course = (path: string, method: string, body?: unknown) => apiClient<{ course: AdminCourse }>(path, { method, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
 
 export const coursesApi = {
-  videoHosts: () => apiClient<{ items: CourseVideoHost[]; currency: string }>("/admin/course-video-hosts"),
+  videoHosts: (signal?: AbortSignal) => apiClient<{ items: CourseVideoHost[]; currency: string }>("/admin/course-video-hosts", { signal }),
   addVideoHost: (payload: Omit<CourseVideoHost, "id">) => apiClient<{ host: CourseVideoHost }>("/admin/course-video-hosts", { method: "POST", body: JSON.stringify(payload) }),
   updateVideoHost: (id: number, payload: Pick<CourseVideoHost, "name" | "is_active">) =>
     apiClient<{ host: CourseVideoHost }>(`/admin/course-video-hosts/${id}`, { method: "PUT", body: JSON.stringify(payload) }),
   list: async (filters: CourseFilters, signal?: AbortSignal) => { const response = await apiEnvelope<{ items: AdminCourse[] }>(`/admin/courses${queryString({ ...filters, per_page: 20 })}`, { signal }); return { items: response.data.items, pagination: response.meta?.pagination as Pagination | undefined }; },
-  detail: (id: string) => apiClient<{ course: AdminCourse }>(`/admin/courses/${id}`),
+  detail: (id: string, signal?: AbortSignal) => apiClient<{ course: AdminCourse }>(`/admin/courses/${id}`, { signal }),
   create: (payload: CourseMutation) => course("/admin/courses", "POST", payload),
   update: (id: string, payload: CourseMutation) => course(`/admin/courses/${id}`, "PUT", payload),
   publish: (id: string) => course(`/admin/courses/${id}/publish`, "POST"),
@@ -36,7 +36,7 @@ export const coursesApi = {
   removeLesson: (id: string, section: string, lesson: string) => course(`/admin/courses/${id}/sections/${section}/lessons/${lesson}`, "DELETE"),
   lessonStatus: (id: string, section: string, lesson: string, action: "publish" | "archive") => course(`/admin/courses/${id}/sections/${section}/lessons/${lesson}/${action}`, "POST"),
   reorderLessons: (id: string, section: string, ids: string[]) => course(`/admin/courses/${id}/sections/${section}/lessons-order`, "PUT", { ids }),
-  categories: () => apiClient<{ items: CourseCategory[] }>("/admin/course-categories"),
+  categories: (signal?: AbortSignal) => apiClient<{ items: CourseCategory[] }>("/admin/course-categories", { signal }),
   createCategory: (payload: { name: string; parent_id: number | null; is_active: boolean }) => apiClient<{ category: CourseCategory }>("/admin/course-categories", { method: "POST", body: JSON.stringify(payload) }),
   updateCategory: (id: number, payload: { name: string; parent_id: number | null; is_active: boolean }) => apiClient<{ category: CourseCategory }>(`/admin/course-categories/${id}`, { method: "PUT", body: JSON.stringify(payload) }),
   categoryDependencies: (id: number) => apiClient<{ dependencies: { child_categories: number; courses: number; can_delete: boolean } }>(`/admin/course-categories/${id}/dependencies`),
