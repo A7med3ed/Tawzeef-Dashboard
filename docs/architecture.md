@@ -52,16 +52,20 @@ Every domain module uses this shape when the folders are needed:
 
 ```text
 modules/<domain>/
-  api/          HTTP adapters using the shared client
+  services/     Concern folders (api/types/mappers) and thin public API composition
   components/   Domain-specific UI
   hooks/        Query/mutation orchestration
-  pages/        Route entry points
+  pages/        Route entry points grouped by list/detail/editor or other concern
   routes/       Lazy route definitions and builders
-  schemas/      Form and URL validation
+  validation/   Form and URL validation
   types/        View models not already generated
   utils/        Domain-only transformations
-  index.ts      Deliberately small public surface
+  publicApi.ts  Deliberately small cross-feature surface where needed
 ```
+
+See the [current source/test tree](structure-tree.txt) and [implemented refactor and checks](architecture-review.md). Tests live in top-level `tests/`, mirroring implementation concerns, with fixtures/setup under `tests/support` and cross-feature contracts under `tests/integration`. Production source must not import tests or test libraries. Feature page folders contain screen entry points; reusable editors and presentation helpers belong in components and utils.
+
+An existing `services/<feature>Api.ts` entry point combines concern APIs without constructing HTTP requests. Endpoint implementations belong in `services/<concern>/api.ts`; related types, constants and pure mapping helpers live beside them. Query keys and invalidation keep their existing ownership. Public imports remain stable while concern files can evolve independently.
 
 ## API workflow
 

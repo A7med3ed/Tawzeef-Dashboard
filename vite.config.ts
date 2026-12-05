@@ -24,12 +24,15 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
-    setupFiles: ["./src/test/setup.ts"],
+    include: ["tests/**/*.test.{ts,tsx}"],
+    setupFiles: ["./tests/support/setup.ts"],
     // Keep DOM-heavy form tests stable on development machines running Docker.
     maxWorkers: 2,
     testTimeout: 15000,
     coverage: {
       reporter: ["text", "html"],
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["src/shared/services/generated/**"],
     },
   },
 });

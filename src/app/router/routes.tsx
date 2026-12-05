@@ -1,6 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 import { createBrowserRouter, Navigate } from "react-router-dom";
-import { adminPaths } from "@/app/router/paths";
+import { adminPaths } from "@/shared/utils/navigation/adminPaths";
 import { RouteErrorPage } from "@/app/router/RouteErrorPage";
 import { RouteLoadingState } from "@/app/router/RouteLoadingState";
 import {
@@ -33,7 +33,7 @@ import {
   UsersPage,
 } from "@/app/router/lazyPages";
 import { AdminLayout } from "@/layouts/AdminLayout";
-import { AdminRouteGuard, PermissionGuard } from "@/modules/auth/components/AdminRouteGuard";
+import { AdminRouteGuard, PermissionGuard } from "@/modules/auth/components/access/AdminRouteGuard";
 
 function lazy(element: ReactNode) {
   return <Suspense fallback={<RouteLoadingState />}>{element}</Suspense>;

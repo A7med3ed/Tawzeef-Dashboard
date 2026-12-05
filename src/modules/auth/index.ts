@@ -1,1 +1,1 @@
-export { authApi, type AdminUser } from "@/modules/auth/api/authApi";
+export { authApi, type AdminUser } from "@/modules/auth/services/authApi";

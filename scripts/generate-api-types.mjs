@@ -11,7 +11,7 @@ const source =
   process.env.TAWZEEF_OPENAPI_PATH ??
   "contracts/tawzeef-api.yaml";
 const sourcePath = path.resolve(source);
-const outputPath = path.resolve("src/shared/api/generated");
+const outputPath = path.resolve("src/shared/services/generated");
 
 async function generate(output) {
   await createClient({

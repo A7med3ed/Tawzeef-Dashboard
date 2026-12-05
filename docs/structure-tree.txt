@@ -1,0 +1,598 @@
+src/
+|-- app/
+|   |-- providers/
+|   |   |-- AdminRealtime.tsx
+|   |   `-- AppProviders.tsx
+|   |-- router/
+|   |   |-- lazyPages.ts
+|   |   |-- RouteErrorPage.tsx
+|   |   |-- RouteLoadingState.tsx
+|   |   `-- routes.tsx
+|   |-- store/
+|   |   `-- index.ts
+|   `-- App.tsx
+|-- layouts/
+|   `-- AdminLayout.tsx
+|-- modules/
+|   |-- ads/
+|   |   |-- components/
+|   |   |   `-- campaigns/
+|   |   |       |-- CampaignEditor.tsx
+|   |   |       `-- CampaignPreview.tsx
+|   |   |-- pages/
+|   |   |   `-- list/
+|   |   |       `-- AdsPage.tsx
+|   |   |-- services/
+|   |   |   |-- campaigns/
+|   |   |   |   |-- api.ts
+|   |   |   |   |-- constants.ts
+|   |   |   |   |-- mappers.ts
+|   |   |   |   `-- types.ts
+|   |   |   `-- adsApi.ts
+|   |   `-- ads.css
+|   |-- announcements/
+|   |   |-- components/
+|   |   |   `-- delivery/
+|   |   |       `-- AnnouncementProgress.tsx
+|   |   |-- pages/
+|   |   |   `-- list/
+|   |   |       `-- AnnouncementsPage.tsx
+|   |   `-- services/
+|   |       |-- campaigns/
+|   |       |   |-- api.ts
+|   |       |   `-- types.ts
+|   |       |-- announcementsApi.ts
+|   |       |-- queryInvalidation.ts
+|   |       `-- queryKeys.ts
+|   |-- applications/
+|   |   |-- components/
+|   |   |   `-- avatars/
+|   |   |       `-- ApplicationAvatarBatch.tsx
+|   |   |-- hooks/
+|   |   |   `-- useApplicationsPage.ts
+|   |   |-- pages/
+|   |   |   |-- detail/
+|   |   |   |   `-- ApplicationDetailPage.tsx
+|   |   |   `-- list/
+|   |   |       `-- ApplicationsPage.tsx
+|   |   `-- services/
+|   |       |-- avatars/
+|   |       |   |-- api.ts
+|   |       |   `-- mappers.ts
+|   |       |-- records/
+|   |       |   |-- api.ts
+|   |       |   `-- types.ts
+|   |       `-- applicationsApi.ts
+|   |-- audit/
+|   |   |-- components/
+|   |   |   `-- changes/
+|   |   |       `-- AuditChanges.tsx
+|   |   |-- hooks/
+|   |   |   `-- useAuditLogsPage.ts
+|   |   |-- pages/
+|   |   |   |-- detail/
+|   |   |   |   `-- AuditLogDetailPage.tsx
+|   |   |   `-- list/
+|   |   |       `-- AuditLogsPage.tsx
+|   |   |-- services/
+|   |   |   |-- logs/
+|   |   |   |   |-- api.ts
+|   |   |   |   `-- types.ts
+|   |   |   `-- auditApi.ts
+|   |   `-- utils/
+|   |       `-- changes/
+|   |           `-- auditChanges.ts
+|   |-- auth/
+|   |   |-- components/
+|   |   |   |-- access/
+|   |   |   |   `-- AdminRouteGuard.tsx
+|   |   |   `-- session/
+|   |   |       `-- SignOutButton.tsx
+|   |   |-- context/
+|   |   |   |-- AdminSessionProvider.tsx
+|   |   |   `-- sessionContext.ts
+|   |   |-- pages/
+|   |   |   |-- access/
+|   |   |   |   `-- AccessDeniedPage.tsx
+|   |   |   `-- session/
+|   |   |       `-- LoginPage.tsx
+|   |   |-- services/
+|   |   |   |-- session/
+|   |   |   |   |-- api.ts
+|   |   |   |   `-- types.ts
+|   |   |   `-- authApi.ts
+|   |   `-- index.ts
+|   |-- billing/
+|   |   |-- components/
+|   |   |   |-- retention/
+|   |   |   |   `-- BillingRetentionReview.tsx
+|   |   |   `-- subscriptions/
+|   |   |       `-- SubscriptionAccessContext.tsx
+|   |   |-- hooks/
+|   |   |   `-- useBillingPage.ts
+|   |   |-- pages/
+|   |   |   |-- detail/
+|   |   |   |   `-- BillingDetailPage.tsx
+|   |   |   `-- list/
+|   |   |       `-- BillingPage.tsx
+|   |   `-- services/
+|   |       |-- records/
+|   |       |   |-- api.ts
+|   |       |   `-- types.ts
+|   |       |-- retention/
+|   |       |   `-- api.ts
+|   |       `-- billingApi.ts
+|   |-- courses/
+|   |   |-- components/
+|   |   |   `-- videoHosts/
+|   |   |       `-- CourseVideoHosts.tsx
+|   |   |-- pages/
+|   |   |   |-- detail/
+|   |   |   |   `-- CourseDetailPage.tsx
+|   |   |   |-- editor/
+|   |   |   |   `-- CourseCreatePage.tsx
+|   |   |   `-- list/
+|   |   |       `-- CoursesPage.tsx
+|   |   |-- services/
+|   |   |   |-- catalog/
+|   |   |   |   |-- api.ts
+|   |   |   |   |-- request.ts
+|   |   |   |   `-- types.ts
+|   |   |   |-- categories/
+|   |   |   |   `-- api.ts
+|   |   |   |-- curriculum/
+|   |   |   |   `-- api.ts
+|   |   |   |-- videoHosts/
+|   |   |   |   `-- api.ts
+|   |   |   `-- coursesApi.ts
+|   |   `-- validation/
+|   |       `-- courseSchemas.ts
+|   |-- dashboard/
+|   |   |-- components/
+|   |   |   `-- filters/
+|   |   |       `-- DashboardRangeDialog.tsx
+|   |   |-- hooks/
+|   |   |   `-- useDashboardPage.ts
+|   |   |-- pages/
+|   |   |   `-- overview/
+|   |   |       `-- DashboardPage.tsx
+|   |   |-- services/
+|   |   |   |-- reporting/
+|   |   |   |   `-- api.ts
+|   |   |   |-- dashboardApi.ts
+|   |   |   `-- queryKeys.ts
+|   |   |-- utils/
+|   |   |   |-- charts/
+|   |   |   |   `-- dailyTrendPoints.ts
+|   |   |   `-- dates/
+|   |   |       `-- dateRange.ts
+|   |   `-- publicApi.ts
+|   |-- jobs/
+|   |   |-- hooks/
+|   |   |   `-- useJobsPage.ts
+|   |   |-- pages/
+|   |   |   |-- detail/
+|   |   |   |   `-- JobDetailPage.tsx
+|   |   |   `-- list/
+|   |   |       `-- JobsPage.tsx
+|   |   `-- services/
+|   |       |-- listings/
+|   |       |   |-- api.ts
+|   |       |   `-- types.ts
+|   |       |-- moderation/
+|   |       |   `-- api.ts
+|   |       `-- jobsApi.ts
+|   |-- operations/
+|   |   |-- pages/
+|   |   |   `-- list/
+|   |   |       `-- OperationsPage.tsx
+|   |   `-- services/
+|   |       |-- health/
+|   |       |   |-- api.ts
+|   |       |   |-- mappers.ts
+|   |       |   `-- types.ts
+|   |       `-- operationsApi.ts
+|   |-- organizations/
+|   |   |-- components/
+|   |   |   |-- editor/
+|   |   |   |   `-- OrganizationEditForm.tsx
+|   |   |   |-- plans/
+|   |   |   |   `-- CompanyPlanDetails.tsx
+|   |   |   `-- records/
+|   |   |       `-- OrganizationRecords.tsx
+|   |   |-- hooks/
+|   |   |   `-- useOrganizationDetailPage.ts
+|   |   |-- pages/
+|   |   |   |-- detail/
+|   |   |   |   `-- OrganizationDetailPage.tsx
+|   |   |   `-- list/
+|   |   |       |-- OrganizationsPage.tsx
+|   |   |       `-- OwnershipTransfersPage.tsx
+|   |   |-- services/
+|   |   |   |-- directory/
+|   |   |   |   |-- api.ts
+|   |   |   |   `-- types.ts
+|   |   |   |-- moderation/
+|   |   |   |   `-- api.ts
+|   |   |   |-- ownership/
+|   |   |   |   `-- api.ts
+|   |   |   |-- records/
+|   |   |   |   `-- api.ts
+|   |   |   |-- supportContext/
+|   |   |   |   `-- api.ts
+|   |   |   |-- organizationsApi.ts
+|   |   |   |-- queryInvalidation.ts
+|   |   |   `-- queryKeys.ts
+|   |   `-- publicApi.ts
+|   |-- privacy/
+|   |   |-- components/
+|   |   |   `-- history/
+|   |   |       `-- PrivacyHistoryButton.tsx
+|   |   |-- pages/
+|   |   |   `-- list/
+|   |   |       `-- PrivacyPage.tsx
+|   |   `-- services/
+|   |       |-- deletionRequests/
+|   |       |   `-- api.ts
+|   |       |-- exports/
+|   |       |   `-- api.ts
+|   |       |-- legalHolds/
+|   |       |   `-- api.ts
+|   |       |-- queues/
+|   |       |   |-- api.ts
+|   |       |   `-- types.ts
+|   |       |-- privacyApi.ts
+|   |       |-- queryInvalidation.ts
+|   |       `-- queryKeys.ts
+|   |-- referenceData/
+|   |   |-- components/
+|   |   |   |-- editor/
+|   |   |   |   `-- ReferenceEditor.tsx
+|   |   |   `-- hierarchy/
+|   |   |       `-- ReferenceParentSelect.tsx
+|   |   |-- hooks/
+|   |   |   `-- useReferenceDataPage.ts
+|   |   |-- pages/
+|   |   |   `-- list/
+|   |   |       `-- ReferenceDataPage.tsx
+|   |   |-- services/
+|   |   |   |-- catalog/
+|   |   |   |   |-- api.ts
+|   |   |   |   |-- constants.ts
+|   |   |   |   `-- types.ts
+|   |   |   `-- referenceDataApi.ts
+|   |   `-- validation/
+|   |       `-- referenceForm.ts
+|   |-- reports/
+|   |   |-- components/
+|   |   |   `-- workspace/
+|   |   |       `-- ReportWorkspace.tsx
+|   |   |-- pages/
+|   |   |   `-- list/
+|   |   |       `-- ReportsPage.tsx
+|   |   `-- services/
+|   |       |-- analytics/
+|   |       |   |-- api.ts
+|   |       |   |-- constants.ts
+|   |       |   `-- types.ts
+|   |       |-- workspace/
+|   |       |   |-- exports/
+|   |       |   |   `-- api.ts
+|   |       |   |-- views/
+|   |       |   |   `-- api.ts
+|   |       |   `-- types.ts
+|   |       |-- reportsApi.ts
+|   |       `-- workspaceApi.ts
+|   |-- support/
+|   |   |-- components/
+|   |   |   |-- assignment/
+|   |   |   |   `-- SupportAssigneeSelect.tsx
+|   |   |   |-- attachments/
+|   |   |   |   `-- SupportAttachmentsPanel.tsx
+|   |   |   |-- context/
+|   |   |   |   `-- SupportPlatformContext.tsx
+|   |   |   `-- editor/
+|   |   |       `-- SupportCaseCreateForm.tsx
+|   |   |-- hooks/
+|   |   |   |-- useSupportCaseDetail.ts
+|   |   |   |-- useSupportCaseHistory.ts
+|   |   |   |-- useSupportCaseWorkflow.ts
+|   |   |   |-- useSupportInboxPage.ts
+|   |   |   `-- useSupportInboxQueries.ts
+|   |   |-- pages/
+|   |   |   |-- detail/
+|   |   |   |   `-- SupportCaseDetailPage.tsx
+|   |   |   `-- inbox/
+|   |   |       `-- SupportInboxPage.tsx
+|   |   |-- services/
+|   |   |   |-- assignees/
+|   |   |   |   `-- api.ts
+|   |   |   |-- attachments/
+|   |   |   |   `-- api.ts
+|   |   |   |-- cases/
+|   |   |   |   |-- api.ts
+|   |   |   |   |-- constants.ts
+|   |   |   |   |-- mappers.ts
+|   |   |   |   |-- paths.ts
+|   |   |   |   `-- types.ts
+|   |   |   |-- history/
+|   |   |   |   `-- api.ts
+|   |   |   |-- messages/
+|   |   |   |   `-- api.ts
+|   |   |   |-- reporting/
+|   |   |   |   `-- api.ts
+|   |   |   |-- queryInvalidation.ts
+|   |   |   |-- queryKeys.ts
+|   |   |   `-- supportApi.ts
+|   |   `-- validation/
+|   |       `-- supportWorkflowForm.ts
+|   `-- users/
+|       |-- components/
+|       |   `-- editor/
+|       |       |-- UserPermissionsEditor.tsx
+|       |       `-- UserRoleEditor.tsx
+|       |-- pages/
+|       |   |-- detail/
+|       |   |   `-- UserDetailPage.tsx
+|       |   `-- list/
+|       |       `-- UsersPage.tsx
+|       |-- services/
+|       |   |-- access/
+|       |   |   `-- api.ts
+|       |   |-- directory/
+|       |   |   |-- api.ts
+|       |   |   `-- types.ts
+|       |   |-- records/
+|       |   |   `-- api.ts
+|       |   |-- supportContext/
+|       |   |   `-- api.ts
+|       |   |-- queryInvalidation.ts
+|       |   |-- queryKeys.ts
+|       |   `-- usersApi.ts
+|       |-- utils/
+|       |   `-- presentation/
+|       |       |-- employerLabel.ts
+|       |       `-- userPresentation.ts
+|       `-- publicApi.ts
+|-- shared/
+|   |-- assets/
+|   |   `-- branding/
+|   |       |-- favicon.svg
+|   |       `-- tawzeef-logo.svg
+|   |-- components/
+|   |   |-- branding/
+|   |   |   `-- TawzeefLogo.tsx
+|   |   |-- data/
+|   |   |   |-- AdminDataTable.tsx
+|   |   |   `-- Pagination.tsx
+|   |   |-- feedback/
+|   |   |   |-- AppLoadingState.tsx
+|   |   |   |-- AsyncState.tsx
+|   |   |   `-- ConfirmDialog.tsx
+|   |   |-- filters/
+|   |   |   `-- ActiveFilters.tsx
+|   |   |-- forms/
+|   |   |   |-- AdminFormFields.tsx
+|   |   |   |-- DateInput.tsx
+|   |   |   |-- ReferenceSelect.tsx
+|   |   |   `-- ResponsiveSelect.tsx
+|   |   |-- layout/
+|   |   |   |-- AdminDetail.tsx
+|   |   |   `-- AdminPageHeader.tsx
+|   |   |-- locations/
+|   |   |   |-- LocationSelect.tsx
+|   |   |   `-- LocationText.tsx
+|   |   |-- navigation/
+|   |   |   |-- DetailTabs.tsx
+|   |   |   |-- HorizontalSelectionRow.tsx
+|   |   |   `-- RecordLink.tsx
+|   |   `-- records/
+|   |       |-- DetailAvatar.tsx
+|   |       `-- StatusPill.tsx
+|   |-- config/
+|   |   `-- env.ts
+|   |-- hooks/
+|   |   |-- forms/
+|   |   |   `-- useAdminForm.ts
+|   |   |-- references/
+|   |   |   `-- useReferenceLabels.ts
+|   |   `-- timing/
+|   |       `-- useDebouncedValue.ts
+|   |-- realtime/
+|   |   |-- runtime/
+|   |   |   |-- authorization.ts
+|   |   |   |-- interests.ts
+|   |   |   |-- invalidation.ts
+|   |   |   |-- protocol.ts
+|   |   |   |-- requestPolicy.ts
+|   |   |   |-- sharedConnection.ts
+|   |   |   `-- socket.worker.ts
+|   |   |-- adminRealtime.ts
+|   |   `-- adminRealtimeContext.ts
+|   |-- services/
+|   |   |-- generated/
+|   |   |   |-- index.ts
+|   |   |   `-- types.gen.ts
+|   |   |-- locations/
+|   |   |   `-- locationCatalog.ts
+|   |   |-- pagination/
+|   |   |   `-- listPage.ts
+|   |   `-- client.ts
+|   |-- styles/
+|   |   `-- index.css
+|   |-- utils/
+|   |   |-- access/
+|   |   |   `-- permissions.ts
+|   |   |-- dates/
+|   |   |   `-- formatDate.ts
+|   |   |-- filters/
+|   |   |   |-- filterSearchParams.ts
+|   |   |   `-- queryString.ts
+|   |   |-- loading/
+|   |   |   `-- pageLoadingLock.ts
+|   |   |-- money/
+|   |   |   `-- formatMoney.ts
+|   |   |-- navigation/
+|   |   |   |-- adminPaths.ts
+|   |   |   `-- centerRowSelection.ts
+|   |   |-- pagination/
+|   |   |   |-- backendPage.ts
+|   |   |   `-- pageTransition.ts
+|   |   |-- status/
+|   |   |   `-- statusPill.ts
+|   |   `-- text/
+|   |       `-- humanize.ts
+|   `-- validation/
+|       `-- filters/
+|           `-- filterSchema.ts
+`-- main.tsx
+
+tests/
+|-- app/
+|   `-- providers/
+|       `-- AdminRealtime.test.tsx
+|-- integration/
+|   `-- adminPagination.test.ts
+|-- layouts/
+|   `-- AdminLayout.test.tsx
+|-- modules/
+|   |-- ads/
+|   |   `-- pages/
+|   |       `-- list/
+|   |           `-- AdsPage.test.tsx
+|   |-- announcements/
+|   |   `-- pages/
+|   |       `-- list/
+|   |           `-- AnnouncementsPage.test.tsx
+|   |-- applications/
+|   |   |-- components/
+|   |   |   `-- avatars/
+|   |   |       `-- ApplicationAvatarBatch.test.tsx
+|   |   `-- pages/
+|   |       `-- list/
+|   |           `-- ApplicationsPage.test.tsx
+|   |-- audit/
+|   |   `-- pages/
+|   |       `-- list/
+|   |           `-- AuditPages.test.tsx
+|   |-- auth/
+|   |   |-- context/
+|   |   |   `-- AdminSessionProvider.test.tsx
+|   |   `-- services/
+|   |       `-- authApi.test.ts
+|   |-- billing/
+|   |   |-- components/
+|   |   |   `-- retention/
+|   |   |       `-- BillingRetentionReview.test.tsx
+|   |   `-- pages/
+|   |       `-- list/
+|   |           `-- BillingPage.test.tsx
+|   |-- courses/
+|   |   |-- pages/
+|   |   |   `-- editor/
+|   |   |       `-- CourseCreatePage.test.tsx
+|   |   `-- validation/
+|   |       `-- adminValidation.test.ts
+|   |-- dashboard/
+|   |   |-- pages/
+|   |   |   `-- overview/
+|   |   |       `-- DashboardPage.test.tsx
+|   |   `-- utils/
+|   |       `-- charts/
+|   |           `-- dailyTrendPoints.test.ts
+|   |-- jobs/
+|   |   `-- pages/
+|   |       |-- detail/
+|   |       |   `-- JobDetailPage.test.tsx
+|   |       `-- list/
+|   |           `-- JobsPage.test.tsx
+|   |-- operations/
+|   |   |-- pages/
+|   |   |   `-- list/
+|   |   |       `-- OperationsPage.test.tsx
+|   |   `-- services/
+|   |       `-- operationsApi.test.ts
+|   |-- organizations/
+|   |   `-- components/
+|   |       |-- editor/
+|   |       |   `-- OrganizationEditForm.test.tsx
+|   |       `-- plans/
+|   |           `-- CompanyPlanDetails.test.tsx
+|   |-- privacy/
+|   |   |-- pages/
+|   |   |   `-- list/
+|   |   |       `-- PrivacyPage.test.tsx
+|   |   `-- services/
+|   |       `-- privacyApi.test.ts
+|   |-- referenceData/
+|   |   |-- components/
+|   |   |   `-- hierarchy/
+|   |   |       `-- ReferenceParentSelect.test.tsx
+|   |   `-- pages/
+|   |       `-- list/
+|   |           |-- CountryManagementLocations.test.tsx
+|   |           `-- ReferenceDataPage.test.tsx
+|   |-- reports/
+|   |   |-- components/
+|   |   |   `-- workspace/
+|   |   |       `-- ReportWorkspace.test.tsx
+|   |   `-- pages/
+|   |       `-- list/
+|   |           `-- ReportsPage.test.tsx
+|   |-- support/
+|   |   |-- components/
+|   |   |   |-- attachments/
+|   |   |   |   `-- SupportAttachmentsPanel.test.tsx
+|   |   |   `-- context/
+|   |   |       `-- SupportPlatformContext.test.tsx
+|   |   |-- pages/
+|   |   |   `-- list/
+|   |   |       `-- SupportPages.test.tsx
+|   |   `-- services/
+|   |       |-- supportApi.test.ts
+|   |       `-- supportFiles.test.ts
+|   `-- users/
+|       |-- components/
+|       |   `-- editor/
+|       |       `-- UserRoleEditor.test.tsx
+|       `-- pages/
+|           |-- detail/
+|           |   `-- UserDetailPage.test.tsx
+|           `-- list/
+|               `-- UsersPage.test.tsx
+|-- shared/
+|   |-- api/
+|   |   `-- csvDownload.test.ts
+|   |-- components/
+|   |   |-- feedback/
+|   |   |   `-- AppLoadingState.test.tsx
+|   |   |-- forms/
+|   |   |   |-- DateInput.test.tsx
+|   |   |   |-- ReferenceSelect.test.tsx
+|   |   |   `-- ResponsiveSelect.test.tsx
+|   |   |-- locations/
+|   |   |   `-- LocationSelect.test.tsx
+|   |   |-- navigation/
+|   |   |   |-- HorizontalSelectionRow.test.tsx
+|   |   |   `-- RecordLink.test.tsx
+|   |   |-- records/
+|   |   |   |-- DetailAvatar.test.tsx
+|   |   |   `-- StatusPill.test.tsx
+|   |   |-- adminComponents.test.tsx
+|   |   `-- NavigationContext.test.tsx
+|   |-- hooks/
+|   |   `-- useReferenceLabels.test.tsx
+|   |-- realtime/
+|   |   `-- runtime/
+|   |       |-- authorization.test.ts
+|   |       `-- socket.worker.test.ts
+|   |-- services/
+|   |   `-- client.test.ts
+|   `-- utils/
+|       |-- access/
+|       |   `-- permissions.test.ts
+|       `-- filters/
+|           `-- filterSearchParams.test.ts
+`-- support/
+    |-- locationFixture.ts
+    `-- setup.ts

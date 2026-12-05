@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { PropsWithChildren } from "react";
 import { useCallback, useEffect, useMemo } from "react";
-import { authApi, type AdminUser } from "@/modules/auth/api/authApi";
+import { authApi, type AdminUser } from "@/modules/auth/services/authApi";
 import { SessionContext } from "@/modules/auth/context/sessionContext";
 
 const sessionKey = ["auth", "me"] as const;
@@ -67,15 +67,25 @@ export function AdminSessionProvider({ children }: PropsWithChildren) {
   }, [queryClient]);
 
   useEffect(() => {
-    const recheck = () => { void refresh(); };
-    const visible = () => { if (document.visibilityState === "visible") recheck(); };
-    window.addEventListener("focus", recheck);
+    let timer: number | undefined;
+    const scheduleRecheck = () => {
+      if (timer !== undefined) window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        timer = undefined;
+        void refresh();
+      }, 150);
+    };
+    const visible = () => {
+      if (document.visibilityState === "visible") scheduleRecheck();
+    };
+    window.addEventListener("focus", scheduleRecheck);
     document.addEventListener("visibilitychange", visible);
-    window.addEventListener("tawzeef-admin:session-check", recheck);
+    window.addEventListener("tawzeef-admin:session-check", scheduleRecheck);
     return () => {
-      window.removeEventListener("focus", recheck);
+      if (timer !== undefined) window.clearTimeout(timer);
+      window.removeEventListener("focus", scheduleRecheck);
       document.removeEventListener("visibilitychange", visible);
-      window.removeEventListener("tawzeef-admin:session-check", recheck);
+      window.removeEventListener("tawzeef-admin:session-check", scheduleRecheck);
     };
   }, [refresh]);
 
@@ -93,5 +103,9 @@ export function AdminSessionProvider({ children }: PropsWithChildren) {
     [login, logout, refresh, session.error, session.isPending, user],
   );
 
-  return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
+  return (
+    <SessionContext.Provider value={value}>
+      {children}
+    </SessionContext.Provider>
+  );
 }

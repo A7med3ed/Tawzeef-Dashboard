@@ -9,7 +9,7 @@ export default defineConfig([
   globalIgnores([
     "dist",
     "coverage",
-    "src/shared/api/generated",
+    "src/shared/services/generated",
   ]),
   {
     files: ["**/*.{ts,tsx}"],

@@ -1,6 +1,6 @@
-# Tawzeef admin web
+# Landaskab admin web
 
-Standalone React administration frontend for Tawzeef. It is intentionally independent from the customer-facing job-seeker/company frontend and consumes the existing Laravel `/api/v1/admin/*` API.
+Standalone React administration frontend for Landaskab. It is intentionally independent from the customer-facing job-seeker/company frontend and consumes the existing Laravel `/api/v1/admin/*` API.
 
 ## Technology
 
@@ -32,7 +32,7 @@ npm.cmd run api:generate
 npm.cmd run api:check
 ```
 
-Generated files under `src/shared/api/generated` are not edited manually.
+Generated files under `src/shared/services/generated` are not edited manually.
 
 ## Verification
 
@@ -45,7 +45,9 @@ See [location wiring and preservation rules](docs/location-wiring.md).
 npm.cmd run check
 ```
 
-This checks OpenAPI type drift, lint, tests, TypeScript, and the production build.
+This checks architecture boundaries, OpenAPI type drift, lint, tests, TypeScript, and the production build.
+
+See the [current source/test tree](docs/structure-tree.txt) and [concern-based refactor](docs/architecture-review.md) for feature ownership and workflow boundaries. Implementation lives under `src/`; tests and fixtures live under `tests/`, with separate TypeScript settings. Feature API entry points compose concern-owned `services/<concern>/api.ts` implementations. Regenerate the tree with `node scripts/print-structure.mjs --write`.
 
 ## Local production preview
 

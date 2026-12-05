@@ -1,6 +1,6 @@
 import { isRouteErrorResponse, Link, useRouteError } from "react-router-dom";
-import { ErrorState } from "@/shared/components/AsyncState";
-import { TawzeefLogo } from "@/shared/components/TawzeefLogo";
+import { ErrorState } from "@/shared/components/feedback/AsyncState";
+import { TawzeefLogo } from "@/shared/components/branding/TawzeefLogo";
 
 export function RouteErrorPage() {
   const error = useRouteError();

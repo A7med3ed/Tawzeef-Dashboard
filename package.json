@@ -16,7 +16,8 @@
     "api:sync": "node scripts/sync-api-contract.mjs",
     "api:generate": "node scripts/generate-api-types.mjs",
     "api:check": "node scripts/generate-api-types.mjs --check",
-    "check": "npm run api:check && npm run lint && npm run test && npm run build"
+    "check": "npm run architecture:check && npm run api:check && npm run lint && npm run test && npm run build",
+    "architecture:check": "node scripts/check-architecture.mjs"
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.12.0",
@@ -54,6 +55,7 @@
     "vitest": "^4.0.18"
   },
   "overrides": {
-    "js-yaml": "4.3.2"
+    "js-yaml": "4.3.2",
+    "cross-spawn": "7.1.0"
   }
 }

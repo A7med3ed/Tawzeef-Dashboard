@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import type { AdminUser } from "@/modules/auth/api/authApi";
+import type { AdminUser } from "@/modules/auth/services/authApi";
 
 export type AdminSession = {
   user: AdminUser | null;

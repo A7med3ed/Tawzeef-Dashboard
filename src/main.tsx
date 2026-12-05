@@ -7,7 +7,7 @@ import "@/shared/styles/index.css";
 const root = document.getElementById("root");
 
 if (!root) {
-  throw new Error("The Tawzeef admin root element is missing.");
+  throw new Error("The Landaskab admin root element is missing.");
 }
 
 createRoot(root).render(
