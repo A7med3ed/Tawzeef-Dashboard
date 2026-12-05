@@ -4,7 +4,7 @@ Status: accepted for Phase 0 on 30 September 2026.
 
 ## Boundary
 
-`tawzeef-admin-web` is an independent browser application. It does not import source files from the Tawzeef customer frontend and does not connect to the database. Laravel remains the only business API and authorization authority.
+`landaskab-admin-web` is an independent browser application. It does not import source files from the Landaskab customer frontend and does not connect to the database. Laravel remains the only business API and authorization authority.
 
 The project owns its package lock, environment contract, tests, CI, build artifact, releases, and rollback process. Local development runs directly with Vite at `http://localhost:5174`; the production deployment uses a dedicated admin origin.
 
@@ -63,7 +63,7 @@ modules/<domain>/
   publicApi.ts  Deliberately small cross-feature surface where needed
 ```
 
-See the [current source/test tree](structure-tree.txt) and [implemented refactor and checks](architecture-review.md). Tests live in top-level `tests/`, mirroring implementation concerns, with fixtures/setup under `tests/support` and cross-feature contracts under `tests/integration`. Production source must not import tests or test libraries. Feature page folders contain screen entry points; reusable editors and presentation helpers belong in components and utils.
+See the [current source/test tree](structure-tree.txt). Tests live in top-level `tests/`, mirroring implementation concerns, with fixtures/setup under `tests/support` and cross-feature contracts under `tests/integration`. Production source must not import tests or test libraries. Feature page folders contain screen entry points; reusable editors and presentation helpers belong in components and utils.
 
 An existing `services/<feature>Api.ts` entry point combines concern APIs without constructing HTTP requests. Endpoint implementations belong in `services/<concern>/api.ts`; related types, constants and pure mapping helpers live beside them. Query keys and invalidation keep their existing ownership. Public imports remain stable while concern files can evolve independently.
 

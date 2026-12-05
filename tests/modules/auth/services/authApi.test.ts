@@ -53,24 +53,24 @@ it("surfaces a failed logout request instead of falsely confirming server logout
 it("requests a session recheck for forbidden protected reads without broadcasting logout", async () => {
   const recheck = vi.fn();
   const expired = vi.fn();
-  window.addEventListener("tawzeef-admin:session-check", recheck);
-  window.addEventListener("tawzeef-admin:unauthorized", expired);
+  window.addEventListener("landaskab-admin:session-check", recheck);
+  window.addEventListener("landaskab-admin:unauthorized", expired);
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ message: "Permission denied" }), { status: 403, headers: { "Content-Type": "application/json" } })));
   try {
     await expect(apiClient("/admin/users")).rejects.toMatchObject({ status: 403 });
     expect(recheck).toHaveBeenCalledTimes(1);
     expect(expired).not.toHaveBeenCalled();
   } finally {
-    window.removeEventListener("tawzeef-admin:session-check", recheck);
-    window.removeEventListener("tawzeef-admin:unauthorized", expired);
+    window.removeEventListener("landaskab-admin:session-check", recheck);
+    window.removeEventListener("landaskab-admin:unauthorized", expired);
   }
 });
 it("does not turn a forbidden current-user response into guest state or a session-check loop", async () => {
   const recheck = vi.fn();
-  window.addEventListener("tawzeef-admin:session-check", recheck);
+  window.addEventListener("landaskab-admin:session-check", recheck);
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ message: "Account unavailable" }), { status: 403, headers: { "Content-Type": "application/json" } })));
   try {
     await expect(authApi.me()).rejects.toMatchObject({ status: 403 });
     expect(recheck).not.toHaveBeenCalled();
-  } finally { window.removeEventListener("tawzeef-admin:session-check", recheck); }
+  } finally { window.removeEventListener("landaskab-admin:session-check", recheck); }
 });

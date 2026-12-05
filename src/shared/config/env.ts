@@ -50,7 +50,7 @@ export const appConfig = Object.freeze({
   releaseVersion: text("VITE_RELEASE_VERSION", "development"),
   features: features(text("VITE_ADMIN_FEATURES", "foundation")),
   reverb: Object.freeze({
-    key: text("VITE_REVERB_APP_KEY", "tawzeef-local-key"),
+    key: text("VITE_REVERB_APP_KEY", "landaskab-local-key"),
     host: text("VITE_REVERB_HOST", "localhost"),
     port: positiveNumber("VITE_REVERB_PORT", 8080),
     scheme: text("VITE_REVERB_SCHEME", "http"),

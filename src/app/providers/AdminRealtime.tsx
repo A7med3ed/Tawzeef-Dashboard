@@ -194,11 +194,11 @@ export function AdminRealtime({
       },
     );
 
-    window.addEventListener("tawzeef:realtime-reconcile", reconcile);
+    window.addEventListener("landaskab:realtime-reconcile", reconcile);
     return () => {
       scheduler.dispose();
       stopInterests();
-      window.removeEventListener("tawzeef:realtime-reconcile", reconcile);
+      window.removeEventListener("landaskab:realtime-reconcile", reconcile);
       authorizationController.abort();
       stopConnectionListener();
       notifications.stopListening(".notifications.changed", onNotification);

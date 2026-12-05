@@ -358,10 +358,10 @@ src/
 |   |-- assets/
 |   |   `-- branding/
 |   |       |-- favicon.svg
-|   |       `-- tawzeef-logo.svg
+|   |       `-- landaskab-logo.svg
 |   |-- components/
 |   |   |-- branding/
-|   |   |   `-- TawzeefLogo.tsx
+|   |   |   `-- LandaskabLogo.tsx
 |   |   |-- data/
 |   |   |   |-- AdminDataTable.tsx
 |   |   |   `-- Pagination.tsx

@@ -8,8 +8,8 @@ const args = process.argv.slice(2);
 const checkOnly = args.includes("--check");
 const source =
   args.find((argument) => argument !== "--check") ??
-  process.env.TAWZEEF_OPENAPI_PATH ??
-  "contracts/tawzeef-api.yaml";
+  process.env.LANDASKAB_OPENAPI_PATH ??
+  "contracts/landaskab-api.yaml";
 const sourcePath = path.resolve(source);
 const outputPath = path.resolve("src/shared/services/generated");
 
@@ -23,7 +23,7 @@ async function generate(output) {
 
 if (checkOnly) {
   const temporaryRoot = await mkdtemp(
-    path.join(os.tmpdir(), "tawzeef-admin-api-check-"),
+    path.join(os.tmpdir(), "landaskab-admin-api-check-"),
   );
   try {
     await generate(temporaryRoot);

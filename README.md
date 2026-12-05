@@ -27,7 +27,7 @@ Keep the backend development stack running on port `8080`, then run this fronten
 The project pins a versioned snapshot of the Laravel OpenAPI document. Refresh it and regenerate types with:
 
 ```powershell
-npm.cmd run api:sync -- C:\path\to\Tawzeef\docs\openapi.yaml
+npm.cmd run api:sync -- C:\path\to\Landaskab\docs\openapi.yaml
 npm.cmd run api:generate
 npm.cmd run api:check
 ```
@@ -47,7 +47,7 @@ npm.cmd run check
 
 This checks architecture boundaries, OpenAPI type drift, lint, tests, TypeScript, and the production build.
 
-See the [current source/test tree](docs/structure-tree.txt) and [concern-based refactor](docs/architecture-review.md) for feature ownership and workflow boundaries. Implementation lives under `src/`; tests and fixtures live under `tests/`, with separate TypeScript settings. Feature API entry points compose concern-owned `services/<concern>/api.ts` implementations. Regenerate the tree with `node scripts/print-structure.mjs --write`.
+See the [current source/test tree](docs/structure-tree.txt) for feature ownership and workflow boundaries. Implementation lives under `src/`; tests and fixtures live under `tests/`, with separate TypeScript settings. Feature API entry points compose concern-owned `services/<concern>/api.ts` implementations. Regenerate the tree with `node scripts/print-structure.mjs --write`.
 
 ## Local production preview
 
@@ -62,7 +62,7 @@ npm.cmd run preview
 
 The preview is served at `http://localhost:4174`. Normal development remains at `http://localhost:5174` with hot reload.
 
-See [Architecture](docs/architecture.md), [Phase 0 completion](docs/phase-0-completion.md), [Phase 1–2 implementation](docs/phase-1-2-implementation.md), [wireframes](docs/wireframes.md), [backend contract](docs/backend-contract.md), and [security decisions](docs/security-decisions.md).
+See [Architecture](docs/architecture.md), [wireframes](docs/wireframes.md), [backend contract](docs/backend-contract.md), and [security decisions](docs/security-decisions.md).
 
 ## Company plans and support alignment (20 October 2026)
 

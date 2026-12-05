@@ -56,7 +56,7 @@ const rootReducer = combineReducers({
 
 const persistedReducer = persistReducer(
   {
-    key: "tawzeef-admin-ui",
+    key: "landaskab-admin-ui",
     storage: browserStorage,
     whitelist: ["preferences"],
     version: 1,

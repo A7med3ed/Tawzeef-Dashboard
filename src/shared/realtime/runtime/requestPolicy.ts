@@ -3,7 +3,7 @@ import { sharedReadConnection } from "./sharedConnection";
 const cooldowns = new Map<string, number>(), scopes = new Map<string, string>();
 const queue: { run: () => void; reject: (reason: unknown) => void; signal?: AbortSignal | null }[] = [];
 let active = 0;
-if (typeof window !== "undefined" && typeof window.addEventListener === "function") window.addEventListener("tawzeef:request-cooldown", event => { const value = (event as CustomEvent<{key: string; scope: string; until: number}>).detail; if (value && typeof value.key === "string" && typeof value.scope === "string" && Number.isFinite(value.until)) { scopes.set(value.key, value.scope); cooldowns.set(value.scope, Math.max(value.until, cooldowns.get(value.scope) ?? 0)); } });
+if (typeof window !== "undefined" && typeof window.addEventListener === "function") window.addEventListener("landaskab:request-cooldown", event => { const value = (event as CustomEvent<{key: string; scope: string; until: number}>).detail; if (value && typeof value.key === "string" && typeof value.scope === "string" && Number.isFinite(value.until)) { scopes.set(value.key, value.scope); cooldowns.set(value.scope, Math.max(value.until, cooldowns.get(value.scope) ?? 0)); } });
 function drain() { while (active < 4 && queue.length) { const task = queue.shift()!; if (task.signal?.aborted) { task.reject(task.signal.reason); continue; } active++; task.run(); } }
 function limitedFetch(url: string, init: RequestInit): Promise<Response> {
   init.signal?.throwIfAborted();

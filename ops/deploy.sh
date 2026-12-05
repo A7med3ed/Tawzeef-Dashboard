@@ -2,9 +2,9 @@
 set -Eeuo pipefail
 sha=${1:?} archive=${2:?}
 [[ "$sha" =~ ^[a-f0-9]{40}$ ]]
-exec 9>/var/lock/tawzeef-release.lock
+exec 9>/var/lock/landaskab-release.lock
 flock -w 1800 9
-base=/var/www/tawzeef-admin
+base=/var/www/landaskab-admin
 release="$base/releases/$sha"
 install -d -m 755 "$release"
 chmod 755 "$base" "$base/releases"

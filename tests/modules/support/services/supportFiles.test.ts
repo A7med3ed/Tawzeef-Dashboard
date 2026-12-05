@@ -19,7 +19,7 @@ it("rejects successful HTML responses and preserves server inspection errors", a
 
 it("signals an expired session instead of treating its response as a file", async () => {
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ message: "Sign in again" }), { status: 401, headers: { "Content-Type": "application/json" } })));
-  const unauthorized = vi.fn(); window.addEventListener("tawzeef-admin:unauthorized", unauthorized, { once: true });
+  const unauthorized = vi.fn(); window.addEventListener("landaskab-admin:unauthorized", unauthorized, { once: true });
   await expect(apiFile("/admin/support-cases/case-id/attachments/file-id/download")).rejects.toMatchObject({ status: 401 });
   expect(unauthorized).toHaveBeenCalledTimes(1);
 });

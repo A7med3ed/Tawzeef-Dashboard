@@ -23,7 +23,7 @@ import { Link, NavLink, Outlet } from "react-router-dom";
 import { adminPaths } from "@/shared/utils/navigation/adminPaths";
 import { useAdminSession } from "@/modules/auth/context/sessionContext";
 import { SignOutButton } from "@/modules/auth/components/session/SignOutButton";
-import { TawzeefLogo } from "@/shared/components/branding/TawzeefLogo";
+import { LandaskabLogo } from "@/shared/components/branding/LandaskabLogo";
 
 const navigation: Array<{ label: string; path: string; permission?: string; permissions?: string[]; icon: typeof LayoutDashboard }> = [
   { label: "Dashboard", path: adminPaths.dashboard, permission: "reports.view", icon: LayoutDashboard },
@@ -76,7 +76,7 @@ export function AdminLayout() {
       />
       <aside className={`sidebar ${open ? "sidebar--open" : ""}`}>
         <div className="sidebar__header">
-          <TawzeefLogo light />
+          <LandaskabLogo light />
           <button aria-label="Close navigation" className="icon-button sidebar__close" onClick={() => setOpen(false)} type="button"><X /></button>
         </div>
         <nav className="sidebar__nav" aria-label="Admin navigation">
@@ -100,7 +100,7 @@ export function AdminLayout() {
         <header className="topbar">
           <button aria-label="Open navigation" className="icon-button mobile-menu" onClick={() => setOpen(true)} type="button"><Menu /></button>
           <div className="topbar__identity">
-            <Link aria-label="Landaskab admin dashboard" className="topbar__logo" to={adminPaths.dashboard}><TawzeefLogo compact /></Link>
+            <Link aria-label="Landaskab admin dashboard" className="topbar__logo" to={adminPaths.dashboard}><LandaskabLogo compact /></Link>
             <div className="topbar__context"><span>Administration</span><strong>Control center</strong></div>
           </div>
           <div className="profile-menu" ref={profileMenu}>

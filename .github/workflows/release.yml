@@ -67,4 +67,4 @@ jobs:
         run: |
           [[ "$VPS_HOST" =~ ^[A-Za-z0-9.-]+$ && "$VPS_USER" =~ ^[A-Za-z0-9_-]+$ && "$VPS_PORT" =~ ^[0-9]+$ ]]
           destination="$VPS_USER@$VPS_HOST"
-          ssh -p "$VPS_PORT" "tawzeef-deploy@$VPS_HOST" "dashboard $GITHUB_SHA" < dashboard.tar.gz
+          ssh -p "$VPS_PORT" "landaskab-deploy@$VPS_HOST" "dashboard $GITHUB_SHA" < dashboard.tar.gz

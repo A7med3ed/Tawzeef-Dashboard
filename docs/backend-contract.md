@@ -52,4 +52,4 @@ The pinned OpenAPI snapshot is the executable Phase 0 baseline. It documents ava
 
 ## Billing decision
 
-Tawzeef billing is card-payment-gateway only. The admin product will not introduce cash, bank-transfer, wallet, or manual offline-payment controls. The `local` gateway remains development/test-only. A production provider adapter and its commercial account are a required approval gate before Phase 4 mutation work; the UI and domain contract remain provider-neutral until that selection is made.
+Landaskab billing is card-payment-gateway only. The admin product will not introduce cash, bank-transfer, wallet, or manual offline-payment controls. The `local` gateway remains development/test-only. A production provider adapter and its commercial account are a required approval gate before Phase 4 mutation work; the UI and domain contract remain provider-neutral until that selection is made.

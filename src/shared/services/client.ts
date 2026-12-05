@@ -179,10 +179,10 @@ export async function apiEnvelope<T>(
     if (!response.ok) {
       const error = errorPayload(payload);
       if (response.status === 401 && !suppressUnauthorizedEvent) {
-        window.dispatchEvent(new CustomEvent("tawzeef-admin:unauthorized"));
+        window.dispatchEvent(new CustomEvent("landaskab-admin:unauthorized"));
       }
       if (response.status === 403 && !suppressUnauthorizedEvent) {
-        window.dispatchEvent(new CustomEvent("tawzeef-admin:session-check"));
+        window.dispatchEvent(new CustomEvent("landaskab-admin:session-check"));
       }
       throw new ApiError(
         response.status,
@@ -246,8 +246,8 @@ export async function apiImage(path: string, signal?: AbortSignal): Promise<Blob
     signal: AbortSignal.any([...(signal ? [signal] : []), AbortSignal.timeout(appConfig.apiTimeoutMs)]),
     cache: "no-store",
   });
-  if (response.status === 401) window.dispatchEvent(new CustomEvent("tawzeef-admin:unauthorized"));
-  if (response.status === 403) window.dispatchEvent(new CustomEvent("tawzeef-admin:session-check"));
+  if (response.status === 401) window.dispatchEvent(new CustomEvent("landaskab-admin:unauthorized"));
+  if (response.status === 403) window.dispatchEvent(new CustomEvent("landaskab-admin:session-check"));
   if (!response.ok) throw new ApiError(response.status, "The image is not available.");
   if (!/^image\/(png|jpeg|webp)(;|$)/i.test(response.headers.get("content-type") ?? "")) {
     throw new ApiError(0, "The API returned an invalid image.", "INVALID_API_RESPONSE");
@@ -258,8 +258,8 @@ export async function apiImage(path: string, signal?: AbortSignal): Promise<Blob
 /** Case-authorized private file streams; reject HTML/login pages. */
 export async function apiFile(path: string, signal?: AbortSignal): Promise<Blob> {
   const response = await policyFetch(apiUrl(path), { credentials: "include", headers: { Accept: "application/pdf, image/jpeg, image/png, image/webp, application/octet-stream, application/json", "X-Request-ID": crypto.randomUUID() }, signal: AbortSignal.any([...(signal ? [signal] : []), AbortSignal.timeout(appConfig.apiTimeoutMs)]), cache: "no-store" });
-  if (response.status === 401) window.dispatchEvent(new CustomEvent("tawzeef-admin:unauthorized"));
-  if (response.status === 403) window.dispatchEvent(new CustomEvent("tawzeef-admin:session-check"));
+  if (response.status === 401) window.dispatchEvent(new CustomEvent("landaskab-admin:unauthorized"));
+  if (response.status === 403) window.dispatchEvent(new CustomEvent("landaskab-admin:session-check"));
   if (!response.ok) {
     const payload = await response.json().catch(() => undefined);
     const error = errorPayload(payload);
@@ -272,8 +272,8 @@ export async function apiFile(path: string, signal?: AbortSignal): Promise<Blob>
 /** Owner-authorized aggregate CSV only; reject HTML/login responses. */
 export async function apiCsv(path: string, signal?: AbortSignal): Promise<Blob> {
   const response = await policyFetch(apiUrl(path), { credentials: "include", headers: { Accept: "text/csv, application/json", "X-Request-ID": crypto.randomUUID() }, signal: AbortSignal.any([...(signal ? [signal] : []), AbortSignal.timeout(appConfig.apiTimeoutMs)]), cache: "no-store" });
-  if (response.status === 401) window.dispatchEvent(new CustomEvent("tawzeef-admin:unauthorized"));
-  if (response.status === 403) window.dispatchEvent(new CustomEvent("tawzeef-admin:session-check"));
+  if (response.status === 401) window.dispatchEvent(new CustomEvent("landaskab-admin:unauthorized"));
+  if (response.status === 403) window.dispatchEvent(new CustomEvent("landaskab-admin:session-check"));
   if (!response.ok) {
     const error = errorPayload(await response.json().catch(() => undefined));
     throw new ApiError(response.status, error.message ?? "Export download is unavailable.", error.code);

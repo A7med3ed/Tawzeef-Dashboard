@@ -44,8 +44,8 @@ export function AdminSessionProvider({ children }: PropsWithChildren) {
 
   useEffect(() => {
     const clear = () => { void clearSession(); };
-    window.addEventListener("tawzeef-admin:unauthorized", clear);
-    return () => window.removeEventListener("tawzeef-admin:unauthorized", clear);
+    window.addEventListener("landaskab-admin:unauthorized", clear);
+    return () => window.removeEventListener("landaskab-admin:unauthorized", clear);
   }, [clearSession]);
 
   const login = useCallback(
@@ -80,12 +80,12 @@ export function AdminSessionProvider({ children }: PropsWithChildren) {
     };
     window.addEventListener("focus", scheduleRecheck);
     document.addEventListener("visibilitychange", visible);
-    window.addEventListener("tawzeef-admin:session-check", scheduleRecheck);
+    window.addEventListener("landaskab-admin:session-check", scheduleRecheck);
     return () => {
       if (timer !== undefined) window.clearTimeout(timer);
       window.removeEventListener("focus", scheduleRecheck);
       document.removeEventListener("visibilitychange", visible);
-      window.removeEventListener("tawzeef-admin:session-check", scheduleRecheck);
+      window.removeEventListener("landaskab-admin:session-check", scheduleRecheck);
     };
   }, [refresh]);
 

@@ -4,7 +4,7 @@ import { BackLink } from "@/shared/components/navigation/RecordLink";
 import { useAdminSession } from "@/modules/auth/context/sessionContext";
 import { SignOutButton } from "@/modules/auth/components/session/SignOutButton";
 import { ErrorState } from "@/shared/components/feedback/AsyncState";
-import { TawzeefLogo } from "@/shared/components/branding/TawzeefLogo";
+import { LandaskabLogo } from "@/shared/components/branding/LandaskabLogo";
 
 export function AccessDeniedPage() {
   const { user } = useAdminSession();
@@ -13,7 +13,7 @@ export function AccessDeniedPage() {
     <main className="route-error-page">
       <div className="route-error-page__content">
         <div className="route-error-page__brand">
-          <TawzeefLogo compact />
+          <LandaskabLogo compact />
         </div>
         <ErrorState
           variant="page"

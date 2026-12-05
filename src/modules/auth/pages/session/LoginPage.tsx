@@ -8,7 +8,7 @@ import * as yup from "yup";
 import { useAdminSession } from "@/modules/auth/context/sessionContext";
 import { ApiError } from "@/shared/services/client";
 import { AppLoadingState } from "@/shared/components/feedback/AppLoadingState";
-import { TawzeefLogo } from "@/shared/components/branding/TawzeefLogo";
+import { LandaskabLogo } from "@/shared/components/branding/LandaskabLogo";
 
 const schema = yup.object({
   email: yup.string().email("Enter a valid email address.").required("Email is required."),
@@ -33,7 +33,7 @@ export function LoginPage() {
     <main className="login-page">
       <section className="login-panel login-panel--brand">
         <header className="flex shrink-0 flex-col items-start gap-3">
-          <TawzeefLogo />
+          <LandaskabLogo />
           <p className="eyebrow mb-0">Internal workspace</p>
         </header>
         <div>

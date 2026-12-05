@@ -8,7 +8,7 @@ import { AdminLayout } from "@/layouts/AdminLayout";
 const access = vi.hoisted(() => ({ denied: new Set<string>() }));
 vi.mock("@/modules/auth/context/sessionContext", () => ({
   useAdminSession: () => ({
-    user: { first_name: "Demo", last_name: "Administrator", email: "admin.demo@tawzeef.test" },
+    user: { first_name: "Demo", last_name: "Administrator", email: "admin.demo@landaskab.test" },
     can: (permission: string) => !access.denied.has(permission),
   }),
 }));

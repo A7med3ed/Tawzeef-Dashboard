@@ -26,7 +26,7 @@ export class SharedConnection {
 
   constructor(app: string, actor: string, config: SocketConfiguration, authorize: Authorize, fallbackFactory: () => Pusher) {
     this.actor = actor; this.config = config; this.authorize = authorize; this.fallbackFactory = fallbackFactory;
-    this.worker = new SharedWorker(new URL("./socket.worker.ts", import.meta.url), { type: "module", name: `tawzeef-${app}-realtime-v1` });
+    this.worker = new SharedWorker(new URL("./socket.worker.ts", import.meta.url), { type: "module", name: `landaskab-${app}-realtime-v1` });
     this.stopInterests = onInterestChange(() => {
       for (const [name, emitter] of this.channels) {
         const needed = channelNeeded(name);
@@ -69,9 +69,9 @@ export class SharedConnection {
       this.pending.delete(String(message.id)); request.cleanup();
       if (message.type === "error") request.reject(new TypeError(String(message.error)));
       else { const response = message.response as WireResponse; request.resolve(new Response(response.body, { status: response.status, headers: response.headers })); }
-    } else if (message.type === "reconcile") window.dispatchEvent(new CustomEvent("tawzeef:realtime-reconcile", { detail: message.channels }));
-    else if (message.type === "cooldown") window.dispatchEvent(new CustomEvent("tawzeef:request-cooldown", { detail: message }));
-    else if (message.type === "reset" || message.type === "session-check") { window.dispatchEvent(new Event("tawzeef:session-check")); window.dispatchEvent(new Event("tawzeef-admin:session-check")); if (message.type === "reset") this.disconnect(); }
+    } else if (message.type === "reconcile") window.dispatchEvent(new CustomEvent("landaskab:realtime-reconcile", { detail: message.channels }));
+    else if (message.type === "cooldown") window.dispatchEvent(new CustomEvent("landaskab:request-cooldown", { detail: message }));
+    else if (message.type === "reset" || message.type === "session-check") { window.dispatchEvent(new Event("landaskab:session-check")); window.dispatchEvent(new Event("landaskab-admin:session-check")); if (message.type === "reset") this.disconnect(); }
   }
 
   subscribe(name: string) {

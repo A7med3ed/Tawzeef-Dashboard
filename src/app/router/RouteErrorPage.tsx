@@ -1,6 +1,6 @@
 import { isRouteErrorResponse, Link, useRouteError } from "react-router-dom";
 import { ErrorState } from "@/shared/components/feedback/AsyncState";
-import { TawzeefLogo } from "@/shared/components/branding/TawzeefLogo";
+import { LandaskabLogo } from "@/shared/components/branding/LandaskabLogo";
 
 export function RouteErrorPage() {
   const error = useRouteError();
@@ -13,7 +13,7 @@ export function RouteErrorPage() {
     <main className="route-error-page">
       <div className="route-error-page__content">
         <div className="route-error-page__brand">
-          <TawzeefLogo compact />
+          <LandaskabLogo compact />
         </div>
         <ErrorState
           variant="page"

@@ -4441,7 +4441,7 @@ components:
     cookieAuth:
       type: apiKey
       in: cookie
-      name: tawzeef_session
+      name: landaskab_session
       description: First-party Sanctum session cookie with CSRF protection.
     bearerAuth:
       type: http

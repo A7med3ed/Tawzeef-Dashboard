@@ -6,7 +6,7 @@ Status: accepted structural wireframes. These define hierarchy and responsive be
 
 ```text
 ┌───────────────┬────────────────────────────────────────────────────────────┐
-│ Tawzeef Admin │ Global search                  ENV   Alerts   Administrator │
+│ Landaskab Admin │ Global search                  ENV   Alerts   Administrator │
 ├───────────────┼────────────────────────────────────────────────────────────┤
 │ Dashboard     │ Dashboard                       Date range · Granularity    │
 │ Marketplace   │ ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐       │

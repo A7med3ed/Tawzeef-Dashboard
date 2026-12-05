@@ -97,7 +97,7 @@ it("also returns to login when signing out from access-denied", async () => {
 
 it("purges sensitive cached data when another tab ends the shared session", async () => {
   const client = mount();
-  act(() => window.dispatchEvent(new CustomEvent("tawzeef-admin:unauthorized")));
+  act(() => window.dispatchEvent(new CustomEvent("landaskab-admin:unauthorized")));
   expect(await screen.findByRole("heading", { name: "Admin login" })).toBeInTheDocument();
   expect(client.getQueryData(["admin-users"])).toBeUndefined();
 });
@@ -155,7 +155,7 @@ it("coalesces simultaneous focus, visibility, and explicit session checks", asyn
   act(() => {
     window.dispatchEvent(new Event("focus"));
     document.dispatchEvent(new Event("visibilitychange"));
-    window.dispatchEvent(new CustomEvent("tawzeef-admin:session-check"));
+    window.dispatchEvent(new CustomEvent("landaskab-admin:session-check"));
   });
   await waitFor(() => expect(authApi.me).toHaveBeenCalledTimes(1));
 });
@@ -187,7 +187,7 @@ it("rechecks a forbidden response without treating a real administrator permissi
   vi.mocked(authApi.me).mockResolvedValue({ user });
   const client = mount("/admin/users");
   expect(screen.getByText("You don’t have permission to open this view.")).toBeInTheDocument();
-  act(() => window.dispatchEvent(new CustomEvent("tawzeef-admin:session-check")));
+  act(() => window.dispatchEvent(new CustomEvent("landaskab-admin:session-check")));
   await waitFor(() => expect(authApi.me).toHaveBeenCalledTimes(1));
   await waitFor(() => expect(client.isFetching()).toBe(0));
   expect(screen.getByText("You don’t have permission to open this view.")).toBeInTheDocument();
@@ -197,7 +197,7 @@ it("rechecks a forbidden response without treating a real administrator permissi
 it("recovers an already-open access-denied screen after the shared account changes", async () => {
   vi.mocked(authApi.me).mockResolvedValue({ user: customer });
   const client = mount("/access-denied");
-  act(() => window.dispatchEvent(new CustomEvent("tawzeef-admin:session-check")));
+  act(() => window.dispatchEvent(new CustomEvent("landaskab-admin:session-check")));
   await screen.findByRole("heading", { name: "Admin login" });
   expect(client.getQueryData(["auth", "me"])).toEqual({ user: customer });
   expect(authApi.logout).not.toHaveBeenCalled();
