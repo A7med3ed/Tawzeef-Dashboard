@@ -2797,6 +2797,99 @@ export type CourseProgress = CourseProgressRequest;
 
 export type CourseManualCompletion = CourseManualCompletionRequest;
 
+export type RegisterExpoPushDeviceData = {
+    body: {
+        installation_id: string;
+        /**
+         * ExpoPushToken or ExponentPushToken from the configured project
+         */
+        token: string;
+        project_id: string;
+        platform: 'android' | 'ios';
+        language: 'en' | 'ar';
+    };
+    path?: never;
+    query?: never;
+    url: '/me/push-devices';
+};
+
+export type RegisterExpoPushDeviceErrors = {
+    /**
+     * Authentication is required or no longer valid.
+     */
+    401: ErrorResponse;
+    /**
+     * Account is unavailable or the operation is not authorized.
+     */
+    403: ErrorResponse;
+    /**
+     * Input is invalid or the supplied identity/code/token is not accepted.
+     */
+    422: ErrorResponse;
+    /**
+     * Device operation rate limit reached
+     */
+    429: unknown;
+    /**
+     * Expo push is not configured
+     */
+    503: unknown;
+};
+
+export type RegisterExpoPushDeviceError = RegisterExpoPushDeviceErrors[keyof RegisterExpoPushDeviceErrors];
+
+export type RegisterExpoPushDeviceResponses = {
+    /**
+     * Idempotently registered for this session
+     */
+    200: {
+        data: {
+            registered: boolean;
+        };
+    };
+};
+
+export type RegisterExpoPushDeviceResponse = RegisterExpoPushDeviceResponses[keyof RegisterExpoPushDeviceResponses];
+
+export type UnregisterExpoPushDeviceData = {
+    body?: never;
+    path: {
+        installation: string;
+    };
+    query?: never;
+    url: '/me/push-devices/{installation}';
+};
+
+export type UnregisterExpoPushDeviceErrors = {
+    /**
+     * Authentication is required or no longer valid.
+     */
+    401: ErrorResponse;
+    /**
+     * Account is unavailable or the operation is not authorized.
+     */
+    403: ErrorResponse;
+    /**
+     * Device operation rate limit reached
+     */
+    429: unknown;
+};
+
+export type UnregisterExpoPushDeviceError = UnregisterExpoPushDeviceErrors[keyof UnregisterExpoPushDeviceErrors];
+
+export type UnregisterExpoPushDeviceResponses = {
+    /**
+     * Registration removed or already absent
+     */
+    200: {
+        data: {
+            registered: boolean;
+        };
+    };
+};
+
+export type UnregisterExpoPushDeviceResponse = UnregisterExpoPushDeviceResponses[keyof UnregisterExpoPushDeviceResponses];
+
 export type GetApiStatusData = {
     body?: never;
     path?: never;

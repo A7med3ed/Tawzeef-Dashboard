@@ -41,6 +41,70 @@ tags:
   - name: Operations
   - name: Advertising
 paths:
+  /me/push-devices:
+    post:
+      operationId: registerExpoPushDevice
+      tags: [Notifications]
+      summary: Register or rotate this native installation for the authenticated bearer session
+      description: Explicit device consent is required. Supports Expo push on Android and iOS. Maximum ten devices per user. The Expo token is encrypted at rest and bound to the current personal access token; revoking that token removes the registration. Returns 503 unless Expo delivery and its project ID are configured.
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [installation_id, token, project_id, platform, language]
+              properties:
+                installation_id: {type: string, format: uuid}
+                token: {type: string, maxLength: 300, description: ExpoPushToken or ExponentPushToken from the configured project}
+                project_id: {type: string, format: uuid}
+                platform: {type: string, enum: [android, ios]}
+                language: {type: string, enum: [en, ar]}
+      responses:
+        '200':
+          description: Idempotently registered for this session
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [registered]
+                    properties:
+                      registered: {type: boolean}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '429': {description: Device operation rate limit reached}
+        '503': {description: Expo push is not configured}
+  /me/push-devices/{installation}:
+    delete:
+      operationId: unregisterExpoPushDevice
+      tags: [Notifications]
+      summary: Remove this native installation only for its current authenticated session
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: installation, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Registration removed or already absent
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [registered]
+                    properties:
+                      registered: {type: boolean}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '429': {description: Device operation rate limit reached}
   /status:
     get:
       operationId: getApiStatus
