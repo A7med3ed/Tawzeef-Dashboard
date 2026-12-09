@@ -25,32 +25,31 @@ import { kinds,useBillingPage } from '../../hooks/useBillingPage';
 
 import { BillingRetentionReview } from "@/modules/billing/components/retention/BillingRetentionReview";
 import { SubscriptionAccessContext } from "@/modules/billing/components/subscriptions/SubscriptionAccessContext";
+import { tr } from "@/i18n";
+import { useT } from "@/i18n/react";
 
 
 
 export function BillingPage() {
+  useT();
   const {kind, filters, draftForm, draft, setDraft, query, apply} = useBillingPage();
   return (
     <>
       <AdminPageHeader
         filters={filters}
-        eyebrow="Financial operations"
-        title="Billing"
-        description="Review subscriptions, invoices, payments and payment updates."
+        eyebrow={tr("billing:billingPage.financialOperations")}
+        title={tr("billing:billingPage.billing")}
+        description={tr("billing:billingPage.reviewSubscriptionsInvoicesPaymentsAndPayment")}
       />
 
       {kind === "subscriptions" ? (
-        <p className="muted text-xs leading-5" role="note">
-          Provider status and price describe the stored billing record. Current
-          access is shown separately. Free Starter companies with no billing
-          history appear in Organizations, not as artificial paid subscriptions.
-        </p>
+        <p className="muted text-xs leading-5" role="note">{tr("billing:billingPage.providerStatusAndPriceDescribeThe")}</p>
       ) : null}
       <HorizontalSelectionRow
         as="nav"
         selection={kind}
         className="detail-tabs"
-        aria-label="Billing collections"
+        aria-label={tr("billing:billingPage.billingCollections")}
       >
         {kinds.map((item) => (
           <button
@@ -72,9 +71,9 @@ export function BillingPage() {
         onSubmit={draftForm.handleSubmit}
       >
         <label className="filter-bar__search">
-          <span>Search</span>
+          <span>{tr("billing:billingPage.search")}</span>
           <input
-            placeholder="Company, owner, number, or provider ID"
+            placeholder={tr("billing:billingPage.companyOwnerNumberOrProviderId")}
             value={draft.search}
             onChange={(event) =>
               setDraft({ ...draft, search: event.target.value })
@@ -82,10 +81,10 @@ export function BillingPage() {
           />
         </label>
         <label>
-          <span>Status</span>
+          <span>{tr("billing:billingPage.status")}</span>
           <input
             placeholder={
-              kind === "customers" ? "Not applicable" : "Filter by status"
+              kind === "customers" ? tr("billing:billingPage.notApplicable") : tr("billing:billingPage.filterByStatus")
             }
             disabled={kind === "customers"}
             value={draft.status}
@@ -95,9 +94,9 @@ export function BillingPage() {
           />
         </label>
         <label>
-          <span>Provider</span>
+          <span>{tr("billing:billingPage.provider")}</span>
           <input
-            placeholder="Provider name"
+            placeholder={tr("billing:billingPage.providerName")}
             value={draft.provider}
             onChange={(event) =>
               setDraft({ ...draft, provider: event.target.value })
@@ -105,12 +104,11 @@ export function BillingPage() {
           />
         </label>
         <button className="button button--primary" type="submit">
-          <Search size={16} /> Apply
-        </button>
+          <Search size={16} />{" "}{tr("billing:billingPage.apply")}</button>
       </form>
       <AdminFormErrors form={draftForm} />
       {query.isPending ? (
-        <LoadingState label="Loading billing records…" />
+        <LoadingState label={tr("billing:billingPage.loadingBillingRecords")} />
       ) : query.error ? (
         <ErrorState
           error={query.error}
@@ -119,8 +117,8 @@ export function BillingPage() {
         />
       ) : (
         <AdminDataTable
-          emptyTitle={`No ${humanize(kind)} found`}
-          emptyMessage="Try another search, status, or date range."
+          emptyTitle={tr("billing:billingPage.noFound", { value: humanize(kind) })}
+          emptyMessage={tr("billing:billingPage.tryAnotherSearchStatusOrDate")}
           emptyIcon={
             {
               subscriptions: BadgeCheck,
@@ -162,7 +160,7 @@ export function BillingPage() {
             },
             {
               key: "company",
-              label: "Organization",
+              label: tr("billing:billingPage.organization"),
               render: (item) =>
                 item.organization_id ? (
                   <Link
@@ -172,12 +170,12 @@ export function BillingPage() {
                     {item.organization_name ?? `#${item.organization_id}`}
                   </Link>
                 ) : (
-                  "Platform"
+                  tr("billing:billingPage.platform")
                 ),
             },
             {
               key: "status",
-              label: kind === "subscriptions" ? "Provider status" : "Status",
+              label: kind === "subscriptions" ? tr("billing:billingPage.providerStatus") : tr("billing:billingPage.status"),
               render: (item) => (
                 <StatusPill
                   value={item.status}
@@ -189,7 +187,7 @@ export function BillingPage() {
               ? [
                   {
                     key: "access",
-                    label: "Current access",
+                    label: tr("billing:billingPage.currentAccess"),
                     render: (item: BillingRecord) => (
                       <SubscriptionAccessContext record={item} />
                     ),
@@ -198,7 +196,7 @@ export function BillingPage() {
               : []),
             {
               key: "amount",
-              label: "Amount",
+              label: tr("billing:billingPage.amount"),
               render: (item) =>
                 item.currency &&
                 (item.total ??
@@ -217,12 +215,12 @@ export function BillingPage() {
             },
             {
               key: "created",
-              label: "Created",
+              label: tr("billing:billingPage.created"),
               render: (item) => formatDate(item.created_at, true),
             },
             {
               key: "retention",
-              label: "Data retention",
+              label: tr("billing:billingPage.dataRetention"),
               render: (item) => (
                 <BillingRetentionReview kind={kind} item={item} />
               ),
@@ -232,15 +230,11 @@ export function BillingPage() {
               label: "",
               render: (item) =>
                 kind === "invoices" && item.public_id ? (
-                  <DetailLink to={`/admin/billing/invoices/${item.public_id}`}>
-                    Inspect
-                  </DetailLink>
+                  <DetailLink to={`/admin/billing/invoices/${item.public_id}`}>{tr("billing:billingPage.inspect")}</DetailLink>
                 ) : kind === "subscriptions" && item.public_id ? (
                   <DetailLink
                     to={`/admin/billing/subscriptions/${item.public_id}`}
-                  >
-                    Inspect
-                  </DetailLink>
+                  >{tr("billing:billingPage.inspect")}</DetailLink>
                 ) : null,
             },
           ]}

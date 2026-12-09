@@ -13,9 +13,12 @@ import { StatusPill } from "@/shared/components/records/StatusPill";
 import {formatDate} from "@/shared/utils/dates/formatDate";
 
 import { Pagination } from "@/shared/components/data/Pagination";
-import {backendPage} from "@/shared/utils/pagination/backendPage";
+import {backendPage} from "@/shared/utils/pagination/backendPage";import { tr } from "@/i18n";
+import { useT } from "@/i18n/react";
+
 
 export function OwnershipTransfersPage() {
+  useT();
   const client = useQueryClient();
   const [params, setParams] = useSearchParams();
   const page = backendPage(params.get("page"));
@@ -23,12 +26,12 @@ export function OwnershipTransfersPage() {
   const [selected, setSelected] = useState<number | null>(null);
   const mutation = useMutation({ mutationFn: organizationsApi.confirmTransfer, onSuccess: async () => { setSelected(null); await invalidateOwnershipTransferMutation(client); } });
   return <>
-    <AdminPageHeader eyebrow="Governed handoff" title="Ownership transfers" description="Confirm transfers accepted by the target owner. The confirming administrator must be unrelated to the request." actions={<Link className="button button--secondary" to="/admin/organizations"><ArrowLeft size={17} /> Organizations</Link>} />
+    <AdminPageHeader eyebrow={tr("organizations:ownershipTransfersPage.governedHandoff")} title={tr("organizations:ownershipTransfersPage.ownershipTransfers")} description={tr("organizations:ownershipTransfersPage.confirmTransfersAcceptedByTheTarget")} actions={<Link className="button button--secondary" to="/admin/organizations"><ArrowLeft size={17} />{" "}{tr("organizations:ownershipTransfersPage.organizations")}</Link>} />
     
-    {query.isPending ? <LoadingState label="Loading ownership transfers…" /> : query.error ? <ErrorState error={query.error} message={query.error.message} onRetry={() => void query.refetch()} /> : <section className="table-panel">
-      {query.data.items.length ? <div className="table-scroll"><table><thead><tr><th>Organization</th><th>From owner</th><th>To owner</th><th>Status</th><th>Accepted</th><th>Expires</th><th /></tr></thead><tbody>{query.data.items.map((transfer) => <tr key={transfer.id}><td><Link className="text-link" to={`/admin/organizations/${transfer.organization_id}`}>#{transfer.organization_id}</Link></td><td>{transfer.from_owner_id ?? "—"}</td><td>{transfer.to_owner_id ?? "—"}</td><td><StatusPill value={transfer.status} /></td><td>{formatDate(transfer.target_responded_at, true)}</td><td>{formatDate(transfer.expires_at, true)}</td><td><button className="button button--primary button--small" onClick={() => setSelected(transfer.id)} type="button">Confirm</button></td></tr>)}</tbody></table></div> : <EmptyState icon={ArrowRightLeft} title="No transfers awaiting confirmation" message="Accepted ownership transfers will appear here." />}
+    {query.isPending ? <LoadingState label={tr("organizations:ownershipTransfersPage.loadingOwnershipTransfers")} /> : query.error ? <ErrorState error={query.error} message={query.error.message} onRetry={() => void query.refetch()} /> : <section className="table-panel">
+      {query.data.items.length ? <div className="table-scroll"><table><thead><tr><th>{tr("organizations:ownershipTransfersPage.organization")}</th><th>{tr("organizations:ownershipTransfersPage.fromOwner")}</th><th>{tr("organizations:ownershipTransfersPage.toOwner")}</th><th>{tr("organizations:ownershipTransfersPage.status")}</th><th>{tr("organizations:ownershipTransfersPage.accepted")}</th><th>{tr("organizations:ownershipTransfersPage.expires")}</th><th /></tr></thead><tbody>{query.data.items.map((transfer) => <tr key={transfer.id}><td><Link className="text-link" to={`/admin/organizations/${transfer.organization_id}`}>#{transfer.organization_id}</Link></td><td>{transfer.from_owner_id ?? "—"}</td><td>{transfer.to_owner_id ?? "—"}</td><td><StatusPill value={transfer.status} /></td><td>{formatDate(transfer.target_responded_at, true)}</td><td>{formatDate(transfer.expires_at, true)}</td><td><button className="button button--primary button--small" onClick={() => setSelected(transfer.id)} type="button">{tr("organizations:ownershipTransfersPage.confirm")}</button></td></tr>)}</tbody></table></div> : <EmptyState icon={ArrowRightLeft} title={tr("organizations:ownershipTransfersPage.noTransfersAwaitingConfirmation")} message={tr("organizations:ownershipTransfersPage.acceptedOwnershipTransfersWillAppearHere")} />}
       <Pagination busy={query.isPlaceholderData} currentPage={page} value={query.data.pagination} onChange={(next) => { const value = new URLSearchParams(params); value.set("page", String(next)); setParams(value); }} />
     </section>}
-    <ConfirmDialog state={selected ? { title: "Confirm ownership transfer?", message: "Ownership changes immediately and the action is permanently audited.", confirmLabel: "Confirm transfer" } : null} reason="" onReasonChange={() => undefined} busy={mutation.isPending} onCancel={() => setSelected(null)} onConfirm={() => { if (selected) mutation.mutate(selected); }} />
+    <ConfirmDialog state={selected ? { title: tr("organizations:ownershipTransfersPage.confirmOwnershipTransfer"), message: tr("organizations:ownershipTransfersPage.ownershipChangesImmediatelyAndTheAction"), confirmLabel: tr("organizations:ownershipTransfersPage.confirmTransfer") } : null} reason="" onReasonChange={() => undefined} busy={mutation.isPending} onCancel={() => setSelected(null)} onConfirm={() => { if (selected) mutation.mutate(selected); }} />
   </>;
 }

@@ -32,7 +32,7 @@ describe("named reference selection", () => {
     expect(apiClient).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Country: Not selected" }));
     await waitFor(() => expect(apiClient).toHaveBeenCalledTimes(1));
-    expect(apiClient).toHaveBeenCalledWith("/references/locations?catalog=administrative-v2", expect.objectContaining({ suppressUnauthorizedEvent: true }));
+    expect(apiClient).toHaveBeenCalledWith("/references/locations?catalog=administrative-v3", expect.objectContaining({ suppressUnauthorizedEvent: true }));
     expect(apiEnvelope).not.toHaveBeenCalled();
     fireEvent.click(await screen.findByRole("option", { name: "Not specified" }));
     expect(change).toHaveBeenCalledWith("");

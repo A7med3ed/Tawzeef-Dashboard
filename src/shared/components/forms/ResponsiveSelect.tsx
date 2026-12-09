@@ -13,6 +13,8 @@ import {
   type SelectHTMLAttributes,
 } from "react";
 import { createPortal } from "react-dom";
+import { tr } from "@/i18n";
+import { useT } from "@/i18n/react";
 
 type SelectOption = {
   label: string;
@@ -70,7 +72,7 @@ export function ResponsiveSelect({
   const value = String(props.value ?? props.defaultValue ?? "");
   const selected = options.find((option) => option.value === value);
   const title =
-    mobileTitle ?? props["aria-label"] ?? props.name ?? "Choose an option";
+    mobileTitle ?? props["aria-label"] ?? props.name ?? tr("ui:responsiveSelect.chooseOption");
 
   const selectOption = (nextValue: string) => {
     const select = selectRef.current;
@@ -98,7 +100,7 @@ export function ResponsiveSelect({
         <ChevronDown size={16} />
       </span>
       <button
-        aria-label={`${title}: ${selected?.label ?? "Not selected"}`}
+        aria-label={`${title}: ${selected?.label ?? tr("ui:referenceOptions.notSelected")}`}
         aria-expanded={open}
         aria-haspopup="dialog"
         className={`responsive-select__trigger ${className}`}
@@ -149,6 +151,7 @@ export function SelectionModal({
     onPage: (page: number) => void;
   };
 }) {
+  useT();
   const titleId = useId();
   const modalRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
@@ -232,7 +235,7 @@ export function SelectionModal({
           </span>
           <h2 id={titleId}>{title}</h2>
           <button
-            aria-label="Close options"
+            aria-label={tr("ui:selectionModal.closeOptions")}
             className="selection-modal__close"
             onClick={onClose}
             type="button"
@@ -242,7 +245,7 @@ export function SelectionModal({
         </header>
         {searchable ? (
           <label className="selection-modal__search">
-            <span className="visually-hidden">Search options</span>
+            <span className="visually-hidden">{tr("ui:selectionModal.searchOptions")}</span>
             <Search size={17} aria-hidden="true" />
             <input
               autoFocus
@@ -252,7 +255,7 @@ export function SelectionModal({
                   : setQuery(event.target.value)
               }
               maxLength={remote ? 100 : undefined}
-              placeholder="Search options"
+              placeholder={tr("ui:selectionModal.searchOptions")}
               type="search"
               value={remote?.search ?? query}
             />
@@ -264,15 +267,13 @@ export function SelectionModal({
           role="listbox"
         >
           {remote?.loading ? (
-            <p className="selection-modal__empty" role="status">
-              Loading options...
-            </p>
+            <p className="selection-modal__empty" role="status">{tr("ui:selectionModal.loadingOptions")}</p>
           ) : remote?.error ? (
             <ErrorState
               variant="inline"
-              message={<>Options could not be loaded. </>}
+              message={<>{tr("ui:selectionModal.optionsCouldNotBeLoaded")}</>}
               onRetry={remote.onRetry}
-              retryLabel={<>Retry</>}
+              retryLabel={<>{tr("ui:selectionModal.retry")}</>}
             />
           ) : (
             visible.map((option) => (
@@ -298,32 +299,26 @@ export function SelectionModal({
             <EmptyState
               icon={Search}
               size="compact"
-              message="No options found"
+              message={tr("ui:selectionModal.noOptionsFound")}
             />
           ) : null}
         </div>
         {remote ? (
           <footer className="selection-modal__pagination">
-            <span>
-              Page {remote.page} of {remote.pages} · {remote.total} results
-            </span>
+            <span>{tr("ui:selectionModal.pageOfResults", { page: remote.page, pages: remote.pages, total: remote.total })}</span>
             <div className="button-row">
               <button
                 className="button button--secondary button--small"
                 type="button"
                 disabled={remote.loading || remote.page <= 1}
                 onClick={() => remote.onPage(remote.page - 1)}
-              >
-                Previous
-              </button>
+              >{tr("ui:selectionModal.previous")}</button>
               <button
                 className="button button--secondary button--small"
                 type="button"
                 disabled={remote.loading || remote.page >= remote.pages}
                 onClick={() => remote.onPage(remote.page + 1)}
-              >
-                Next
-              </button>
+              >{tr("ui:selectionModal.next")}</button>
             </div>
           </footer>
         ) : null}

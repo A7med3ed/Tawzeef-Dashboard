@@ -28,8 +28,11 @@ import {
 } from "lucide-react";
 import { OrganizationRecords } from "@/modules/organizations/components/records/OrganizationRecords";
 import useOrganizationDetailPage from "../../hooks/useOrganizationDetailPage";
+import { tr } from "@/i18n";
+import { useT } from "@/i18n/react";
 
 export function OrganizationDetailPage() {
+  useT();
   const {
     detail,
     supportNeeded,
@@ -51,13 +54,13 @@ export function OrganizationDetailPage() {
   } = useOrganizationDetailPage();
 
   if (detail.isPending || (supportNeeded && support.isPending))
-    return <LoadingState label="Loading organization context…" />;
+    return <LoadingState label={tr("organizations:organizationDetailPage.loadingOrganizationContext")} />;
   if (detail.error || (supportNeeded && support.error))
     return (
       <ErrorState
         message={
           (detail.error ?? (supportNeeded ? support.error : null))?.message ??
-          "Organization request failed."
+          tr("organizations:organizationDetailPage.organizationRequestFailed")
         }
         onRetry={() => {
           void detail.refetch();
@@ -68,19 +71,19 @@ export function OrganizationDetailPage() {
   const organization = detail.data.organization;
   const context = support.data?.context;
   const tabs = [
-    { id: "overview", label: "Overview" },
+    { id: "overview", label: tr("organizations:organizationDetailPage.overview") },
     ...(can("organizations.override")
-      ? [{ id: "profile", label: "Profile" }]
+      ? [{ id: "profile", label: tr("organizations:organizationDetailPage.profile") }]
       : []),
-    { id: "team", label: "Team", count: context?.team.member_count },
-    { id: "vacancies", label: "Vacancies", count: context?.jobs.total },
+    { id: "team", label: tr("organizations:organizationDetailPage.team"), count: context?.team.member_count },
+    { id: "vacancies", label: tr("organizations:organizationDetailPage.vacancies"), count: context?.jobs.total },
     {
       id: "applications",
-      label: "Applications",
+      label: tr("organizations:organizationDetailPage.applications"),
       count: context?.applications.total,
     },
-    { id: "billing", label: "Billing" },
-    { id: "activity", label: "Activity" },
+    { id: "billing", label: tr("organizations:organizationDetailPage.billing") },
+    { id: "activity", label: tr("organizations:organizationDetailPage.activity") },
   ];
   const activeTab = tabs.some((tab) => tab.id === requestedTab)
     ? requestedTab
@@ -104,25 +107,21 @@ export function OrganizationDetailPage() {
   return (
     <div className="record-detail">
       <AdminPageHeader
-        eyebrow={`Organization #${organization.id}`}
+        eyebrow={tr("organizations:organizationDetailPage.organization", { id: organization.id })}
         title={organization.name}
         description={`${humanize(organization.type)} · ${organization.slug}`}
         actions={
           <>
-            <BackLink to="/admin/organizations">All organizations</BackLink>
+            <BackLink to="/admin/organizations">{tr("organizations:organizationDetailPage.allOrganizations")}</BackLink>
             {can("support.view") ? (
               <DetailLink
                 to={`/admin/support?organization_id=${organization.id}`}
-              >
-                View support cases
-              </DetailLink>
+              >{tr("organizations:organizationDetailPage.viewSupportCases")}</DetailLink>
             ) : null}
             {can("support.view") && can("support.manage") ? (
               <DetailLink
                 to={`/admin/support?create=1&organization_id=${organization.id}&requester_id=${organization.owner_id ?? ""}`}
-              >
-                Open support case
-              </DetailLink>
+              >{tr("organizations:organizationDetailPage.openSupportCase")}</DetailLink>
             ) : null}
           </>
         }
@@ -135,11 +134,11 @@ export function OrganizationDetailPage() {
             : undefined
         }
         icon={Building2}
-        eyebrow="Organization"
+        eyebrow={tr("organizations:organizationDetailPage.organization_519255")}
         title={organization.name}
         description={`${humanize(organization.type)} · ${organization.slug}`}
         status={organization.lifecycle_status}
-        reference={`Organization #${organization.id}`}
+        reference={tr("organizations:organizationDetailPage.organization", { id: organization.id })}
         meta={
           <>
             {organization.city || organization.country_id ? (
@@ -160,9 +159,7 @@ export function OrganizationDetailPage() {
             </span>
             {organization.trusted ? (
               <span>
-                <BadgeCheck size={14} aria-hidden="true" />
-                Trusted organization
-              </span>
+                <BadgeCheck size={14} aria-hidden="true" />{tr("organizations:organizationDetailPage.trustedOrganization")}</span>
             ) : null}
           </>
         }
@@ -170,22 +167,22 @@ export function OrganizationDetailPage() {
       <AdminDetailMetrics
         items={[
           {
-            label: "Team members",
+            label: tr("organizations:organizationDetailPage.teamMembers"),
             value: context?.team.member_count ?? "—",
             icon: Users,
           },
           {
-            label: "Vacancies",
+            label: tr("organizations:organizationDetailPage.vacancies"),
             value: context?.jobs.total ?? "—",
             icon: BriefcaseBusiness,
           },
           {
-            label: "Applications",
+            label: tr("organizations:organizationDetailPage.applications"),
             value: context?.applications.total ?? "—",
             icon: Send,
           },
           {
-            label: "Subscription",
+            label: tr("organizations:organizationDetailPage.subscription"),
             value: context?.billing.subscription.name ?? "—",
             icon: CreditCard,
           },
@@ -204,7 +201,7 @@ export function OrganizationDetailPage() {
             <aside className="application-detail-side">
               <article className="panel">
                 <div className="panel__header">
-                  <h2>Governance state</h2>
+                  <h2>{tr("organizations:organizationDetailPage.governanceState")}</h2>
                   <ShieldCheck aria-hidden="true" />
                 </div>
                 <div className="pill-row">
@@ -221,15 +218,15 @@ export function OrganizationDetailPage() {
                 </div>
                 <dl className="detail-list">
                   <div>
-                    <dt>Verified at</dt>
+                    <dt>{tr("organizations:organizationDetailPage.verifiedAt")}</dt>
                     <dd>{formatDate(organization.verified_at, true)}</dd>
                   </div>
                   <div>
-                    <dt>Verification note</dt>
+                    <dt>{tr("organizations:organizationDetailPage.verificationNote")}</dt>
                     <dd>{organization.verification_reason ?? "—"}</dd>
                   </div>
                   <div>
-                    <dt>Lifecycle note</dt>
+                    <dt>{tr("organizations:organizationDetailPage.lifecycleNote")}</dt>
                     <dd>{organization.lifecycle_reason ?? "—"}</dd>
                   </div>
                 </dl>
@@ -241,18 +238,16 @@ export function OrganizationDetailPage() {
                       onClick={() =>
                         ask(
                           {
-                            title: "Verify organization?",
+                            title: tr("organizations:organizationDetailPage.verifyOrganization"),
                             message:
-                              "This marks the organization identity as verified.",
-                            confirmLabel: "Verify",
+                              tr("organizations:organizationDetailPage.thisMarksTheOrganizationIdentityAs"),
+                            confirmLabel: tr("organizations:organizationDetailPage.verify"),
                           },
                           () => actions.verify(),
                         )
                       }
                       type="button"
-                    >
-                      Verify
-                    </button>
+                    >{tr("organizations:organizationDetailPage.verify")}</button>
                   ) : null}
                   {can("organizations.verify") &&
                   organization.verification_status !== "rejected" ? (
@@ -261,19 +256,17 @@ export function OrganizationDetailPage() {
                       onClick={() =>
                         ask(
                           {
-                            title: "Reject verification?",
+                            title: tr("organizations:organizationDetailPage.rejectVerification"),
                             message:
-                              "Record why this organization could not be verified.",
-                            confirmLabel: "Reject",
+                              tr("organizations:organizationDetailPage.recordWhyThisOrganizationCouldNot"),
+                            confirmLabel: tr("organizations:organizationDetailPage.reject"),
                             requireReason: true,
                           },
                           (nextReason) => actions.reject(nextReason),
                         )
                       }
                       type="button"
-                    >
-                      Reject
-                    </button>
+                    >{tr("organizations:organizationDetailPage.reject")}</button>
                   ) : null}
                   {can("organizations.trust") &&
                   organization.verification_status === "verified" &&
@@ -284,20 +277,20 @@ export function OrganizationDetailPage() {
                         ask(
                           {
                             title: organization.trusted
-                              ? "Remove trusted status?"
-                              : "Mark organization trusted?",
+                              ? tr("organizations:organizationDetailPage.removeTrustedStatus")
+                              : tr("organizations:organizationDetailPage.markTrusted"),
                             message:
-                              "Trusted status controls the company trust badge. Changing it does not grant or revoke permission to publish jobs, change verification, or reactivate the organization.",
+                              tr("organizations:organizationDetailPage.trustedStatusControlsTheCompanyTrust"),
                             confirmLabel: organization.trusted
-                              ? "Remove trust"
-                              : "Trust organization",
+                              ? tr("organizations:organizationDetailPage.removeTrust")
+                              : tr("organizations:organizationDetailPage.trustOrganization"),
                           },
                           () => actions.trust(!organization.trusted),
                         )
                       }
                       type="button"
                     >
-                      {organization.trusted ? "Remove trust" : "Trust"}
+                      {organization.trusted ? tr("organizations:organizationDetailPage.removeTrust") : tr("organizations:organizationDetailPage.trust")}
                     </button>
                   ) : null}
                 </div>
@@ -305,11 +298,8 @@ export function OrganizationDetailPage() {
               <article className="panel panel--wide">
                 <div className="panel__header">
                   <div>
-                    <h2>Lifecycle actions</h2>
-                    <p>
-                      Suspension removes trust. Archived organizations must be
-                      restored before other changes.
-                    </p>
+                    <h2>{tr("organizations:organizationDetailPage.lifecycleActions")}</h2>
+                    <p>{tr("organizations:organizationDetailPage.suspensionRemovesTrustArchivedOrganizationsMust")}</p>
                   </div>
                 </div>
                 <div className="button-row button-row--wrap">
@@ -320,19 +310,17 @@ export function OrganizationDetailPage() {
                       onClick={() =>
                         ask(
                           {
-                            title: "Suspend organization?",
+                            title: tr("organizations:organizationDetailPage.suspendOrganization"),
                             message:
-                              "Operations and trusted status will be suspended.",
-                            confirmLabel: "Suspend",
+                              tr("organizations:organizationDetailPage.operationsAndTrustedStatusWillBe"),
+                            confirmLabel: tr("organizations:organizationDetailPage.suspend"),
                             requireReason: true,
                           },
                           (nextReason) => actions.suspend(nextReason),
                         )
                       }
                       type="button"
-                    >
-                      Suspend
-                    </button>
+                    >{tr("organizations:organizationDetailPage.suspend")}</button>
                   ) : null}
                   {can("organizations.archive") &&
                   organization.lifecycle_status !== "archived" ? (
@@ -341,10 +329,10 @@ export function OrganizationDetailPage() {
                       onClick={() =>
                         ask(
                           {
-                            title: "Archive organization?",
+                            title: tr("organizations:organizationDetailPage.archiveOrganization"),
                             message:
-                              "The organization will be removed from active operations.",
-                            confirmLabel: "Archive",
+                              tr("organizations:organizationDetailPage.theOrganizationWillBeRemovedFrom"),
+                            confirmLabel: tr("organizations:organizationDetailPage.archive"),
                             tone: "danger",
                             requireReason: true,
                           },
@@ -352,9 +340,7 @@ export function OrganizationDetailPage() {
                         )
                       }
                       type="button"
-                    >
-                      Archive
-                    </button>
+                    >{tr("organizations:organizationDetailPage.archive")}</button>
                   ) : null}
                   {can("organizations.archive") &&
                   organization.lifecycle_status !== "active" ? (
@@ -363,18 +349,16 @@ export function OrganizationDetailPage() {
                       onClick={() =>
                         ask(
                           {
-                            title: "Restore organization?",
+                            title: tr("organizations:organizationDetailPage.restoreOrganization"),
                             message:
-                              "This returns the organization to active state without restoring trust.",
-                            confirmLabel: "Restore",
+                              tr("organizations:organizationDetailPage.thisReturnsTheOrganizationToActive"),
+                            confirmLabel: tr("organizations:organizationDetailPage.restore"),
                           },
                           () => actions.restore(),
                         )
                       }
                       type="button"
-                    >
-                      Restore
-                    </button>
+                    >{tr("organizations:organizationDetailPage.restore")}</button>
                   ) : null}
                   {can("organizations.archive") &&
                   organization.lifecycle_status === "archived" ? (
@@ -383,10 +367,10 @@ export function OrganizationDetailPage() {
                       onClick={() =>
                         ask(
                           {
-                            title: "Permanently delete organization?",
+                            title: tr("organizations:organizationDetailPage.permanentlyDeleteOrganization"),
                             message:
-                              "This cannot be undone. Ownership constraints are enforced by the server.",
-                            confirmLabel: "Permanently delete",
+                              tr("organizations:organizationDetailPage.thisCannotBeUndoneOwnershipConstraints"),
+                            confirmLabel: tr("organizations:organizationDetailPage.permanentlyDelete"),
                             tone: "danger",
                           },
                           () => actions.remove(),
@@ -394,9 +378,7 @@ export function OrganizationDetailPage() {
                         )
                       }
                       type="button"
-                    >
-                      Permanently delete
-                    </button>
+                    >{tr("organizations:organizationDetailPage.permanentlyDelete")}</button>
                   ) : null}
                 </div>
               </article>
@@ -405,8 +387,8 @@ export function OrganizationDetailPage() {
               <article className="panel">
                 <AdminDetailPanelHeader
                   icon={UserRound}
-                  eyebrow="Account context"
-                  title="Owner"
+                  eyebrow={tr("organizations:organizationDetailPage.accountContext")}
+                  title={tr("organizations:organizationDetailPage.owner")}
                 />
                 <strong className="large-label">
                   {context.owner.first_name} {context.owner.last_name}
@@ -414,36 +396,34 @@ export function OrganizationDetailPage() {
                 <p>{context.owner.email}</p>
                 <dl className="detail-list">
                   <div>
-                    <dt>Status</dt>
+                    <dt>{tr("organizations:organizationDetailPage.status")}</dt>
                     <dd>
                       <StatusPill value={context.owner.status} />
                     </dd>
                   </div>
                   <div>
-                    <dt>Phone</dt>
+                    <dt>{tr("organizations:organizationDetailPage.phone")}</dt>
                     <dd>{context.owner.phone}</dd>
                   </div>
                 </dl>
                 <DetailLink
                   className="owner-account-link"
                   to={`/admin/users/${context.owner.id}`}
-                >
-                  Open owner account
-                </DetailLink>
+                >{tr("organizations:organizationDetailPage.openOwnerAccount")}</DetailLink>
               </article>
               <article className="panel">
                 <AdminDetailPanelHeader
                   icon={BriefcaseBusiness}
-                  eyebrow="Marketplace activity"
-                  title="Hiring snapshot"
+                  eyebrow={tr("organizations:organizationDetailPage.marketplaceActivity")}
+                  title={tr("organizations:organizationDetailPage.hiringSnapshot")}
                 />
                 <dl className="detail-list">
                   <div>
-                    <dt>Vacancies</dt>
+                    <dt>{tr("organizations:organizationDetailPage.vacancies")}</dt>
                     <dd>{context.jobs.total}</dd>
                   </div>
                   <div>
-                    <dt>Applications</dt>
+                    <dt>{tr("organizations:organizationDetailPage.applications")}</dt>
                     <dd>{context.applications.total}</dd>
                   </div>
                 </dl>
@@ -451,7 +431,7 @@ export function OrganizationDetailPage() {
                   {Object.entries(context.jobs.by_status).map(
                     ([status, count]) => (
                       <div key={status}>
-                        <span>{humanize(status)} jobs</span>
+                        <span>{tr("organizations:organizationDetailPage.jobs", { value: humanize(status) })}</span>
                         <strong>{count}</strong>
                       </div>
                     ),
@@ -461,8 +441,8 @@ export function OrganizationDetailPage() {
               <article className="panel">
                 <AdminDetailPanelHeader
                   icon={CreditCard}
-                  eyebrow="Subscription context"
-                  title="Current company plan"
+                  eyebrow={tr("organizations:organizationDetailPage.subscriptionContext")}
+                  title={tr("organizations:organizationDetailPage.currentCompanyPlan")}
                 />
                 <CompanyPlanDetails
                   subscription={context.billing.subscription}
@@ -472,18 +452,13 @@ export function OrganizationDetailPage() {
           </section>
         ) : (
           <article className="panel">
-            <h2>Account and operational context</h2>
-            <p>
-              Load owner, marketplace activity, and subscription details when
-              needed.
-            </p>
+            <h2>{tr("organizations:organizationDetailPage.accountAndOperationalContext")}</h2>
+            <p>{tr("organizations:organizationDetailPage.loadOwnerMarketplaceActivityAndSubscription")}</p>
             <button
               className="button button--secondary"
               onClick={() => setOverviewContextRequested(true)}
               type="button"
-            >
-              Load account and activity context
-            </button>
+            >{tr("organizations:organizationDetailPage.loadAccountAndActivityContext")}</button>
           </article>
         )
       ) : null}
@@ -492,11 +467,8 @@ export function OrganizationDetailPage() {
         <article className="panel">
           <div className="panel__header">
             <div>
-              <h2>Edit organization profile</h2>
-              <p>
-                Administrative changes use the same domain validation and audit
-                trail.
-              </p>
+              <h2>{tr("organizations:organizationDetailPage.editOrganizationProfile")}</h2>
+              <p>{tr("organizations:organizationDetailPage.administrativeChangesUseTheSameDomain")}</p>
             </div>
           </div>
           <OrganizationEditForm
@@ -510,15 +482,9 @@ export function OrganizationDetailPage() {
 
       {activeTab === "team" ? (
         <section className="related-grid">
-          <p className="muted col-span-full text-xs leading-5">
-            Member and invitation roles below are stored records. Outside active
-            Business, new invitations use Recruiter and elevated non-owner
-            permissions are capped; more restrictive existing roles are not
-            promoted. Old nonstandard invitations require Business or reissue as
-            Recruiter. Owners retain control on every plan.
-          </p>
+          <p className="muted col-span-full text-xs leading-5">{tr("organizations:organizationDetailPage.memberAndInvitationRolesBelowAre")}</p>
           <div>
-            <h2>Members</h2>
+            <h2>{tr("organizations:organizationDetailPage.members")}</h2>
             <OrganizationRecords
               organizationId={organizationId}
               resource="members"
@@ -527,7 +493,7 @@ export function OrganizationDetailPage() {
             />
           </div>
           <div>
-            <h2>Pending invitations</h2>
+            <h2>{tr("organizations:organizationDetailPage.pendingInvitations")}</h2>
             <OrganizationRecords
               organizationId={organizationId}
               resource="invitations"
@@ -567,11 +533,8 @@ export function OrganizationDetailPage() {
           <article className="panel billing-overview">
             <div className="panel__header">
               <div>
-                <h2>Subscription</h2>
-                <p>
-                  Current plan access; provider records below preserve financial
-                  history.
-                </p>
+                <h2>{tr("organizations:organizationDetailPage.subscription")}</h2>
+                <p>{tr("organizations:organizationDetailPage.currentPlanAccessProviderRecordsBelow")}</p>
               </div>
               <CreditCard />
             </div>
@@ -579,7 +542,7 @@ export function OrganizationDetailPage() {
           </article>
           <section className="related-grid">
             <div>
-              <h2>Invoices</h2>
+              <h2>{tr("organizations:organizationDetailPage.invoices")}</h2>
               <OrganizationRecords
                 organizationId={organizationId}
                 resource="invoices"
@@ -588,7 +551,7 @@ export function OrganizationDetailPage() {
               />
             </div>
             <div>
-              <h2>Card payments</h2>
+              <h2>{tr("organizations:organizationDetailPage.cardPayments")}</h2>
               <OrganizationRecords
                 organizationId={organizationId}
                 resource="payments"

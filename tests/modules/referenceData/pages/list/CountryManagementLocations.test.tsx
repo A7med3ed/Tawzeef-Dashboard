@@ -25,11 +25,16 @@ async function create(code: string) {
   fireEvent.change(screen.getByLabelText(/^ISO country code/), { target: { value: code } });
   fireEvent.click(screen.getByRole("button", { name: "Create item" }));
 }
-it("rejects non-Arab country codes before sending an administration write", async () => {
+it("rejects codes that are not countries before sending an administration write", async () => {
+  mount();
+  await create("QQ");
+  expect((await screen.findAllByText("Use a valid ISO 3166-1 country code.")).length).toBeGreaterThan(0);
+  expect(referenceDataApi.create).not.toHaveBeenCalled();
+});
+it("accepts countries outside the Arab region", async () => {
   mount();
   await create("US");
-  expect((await screen.findAllByText("Only Arab-country codes are supported.")).length).toBeGreaterThan(0);
-  expect(referenceDataApi.create).not.toHaveBeenCalled();
+  await waitFor(() => expect(referenceDataApi.create).toHaveBeenCalledWith("countries", expect.objectContaining({ code: "US" })));
 });
 it("invalidates the shared region snapshot after a successful country mutation", async () => {
   const invalidate = mount();

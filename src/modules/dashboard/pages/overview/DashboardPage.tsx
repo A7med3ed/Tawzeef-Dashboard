@@ -1,3 +1,4 @@
+import { formatNumber } from "@/i18n/format";
 import { useAdminSession } from "@/modules/auth/context/sessionContext";
 import { dailyTrendPoints,type TrendPoint } from "@/modules/dashboard/utils/charts/dailyTrendPoints";
 import { AdminPageHeader } from "@/shared/components/layout/AdminPageHeader";
@@ -10,10 +11,13 @@ import { Link } from "react-router-dom";
 import { RangeDialog } from "@/modules/dashboard/components/filters/DashboardRangeDialog";
 import { useDashboardPage } from "../../hooks/useDashboardPage";
 import { rangeLabel,shortDate } from "@/modules/dashboard/utils/dates/dateRange";
+import { tr } from "@/i18n";
+import { useT } from "@/i18n/react";
 
-const formatCount = (count: number) => count.toLocaleString("en-US");
+const formatCount = (count: number) => formatNumber(count);
 
 export function DashboardPage() {
+  useT();
   const { can } = useAdminSession();
   const {range, draftRange, setDraftRange, rangeOpen, setRangeOpen, overview, trends, attention, openRange, applyRange} = useDashboardPage();
 
@@ -24,52 +28,52 @@ export function DashboardPage() {
   const updating = overview.isFetching || trends.isFetching;
   const accountTypes = Object.entries(report?.accounts.by_type ?? {});
   const reviewQueues = queues ? [
-    { label: "Organization verification", helper: "Companies waiting for identity review", count: queues.pending_organizations, icon: ShieldQuestion, tone: "brand", to: `${adminPaths.organizations}?verification_status=pending` },
-    { label: "Restricted accounts", helper: "Suspended and blocked accounts", count: queues.restricted_accounts, icon: UserRoundX, tone: "danger", to: `${adminPaths.users}?status=restricted` },
-    { label: "Ownership transfers", helper: "Open control-change requests", count: queues.pending_ownership_transfers, icon: Hourglass, tone: "warning", to: adminPaths.ownershipTransfers },
-    { label: "Past-due billing records", helper: "Provider payment issues; current access falls back to free Starter", count: queues.past_due_subscriptions, icon: ReceiptText, tone: "warning", to: `${adminPaths.billing}?view=subscriptions&status=past_due` },
-    { label: "Failed card payments", helper: "Payments that need follow-up", count: queues.failed_payments, icon: CreditCard, tone: "danger", to: `${adminPaths.billing}?view=payments&status=failed` },
-    { label: "Pending deletion requests", helper: "Privacy requests awaiting action", count: queues.pending_deletions, icon: ShieldAlert, tone: "brand", to: `${adminPaths.privacy}?view=deletion-requests&status=pending` },
+    { label: tr("dashboard:dashboardPage.organizationVerification"), helper: tr("dashboard:dashboardPage.companiesWaitingForIdentityReview"), count: queues.pending_organizations, icon: ShieldQuestion, tone: "brand", to: `${adminPaths.organizations}?verification_status=pending` },
+    { label: tr("dashboard:dashboardPage.restrictedAccounts"), helper: tr("dashboard:dashboardPage.suspendedAndBlockedAccounts"), count: queues.restricted_accounts, icon: UserRoundX, tone: "danger", to: `${adminPaths.users}?status=restricted` },
+    { label: tr("dashboard:dashboardPage.ownershipTransfers"), helper: tr("dashboard:dashboardPage.openControlChangeRequests"), count: queues.pending_ownership_transfers, icon: Hourglass, tone: "warning", to: adminPaths.ownershipTransfers },
+    { label: tr("dashboard:dashboardPage.pastDueBillingRecords"), helper: tr("dashboard:dashboardPage.providerPaymentIssuesCurrentAccessFalls"), count: queues.past_due_subscriptions, icon: ReceiptText, tone: "warning", to: `${adminPaths.billing}?view=subscriptions&status=past_due` },
+    { label: tr("dashboard:dashboardPage.failedCardPayments"), helper: tr("dashboard:dashboardPage.paymentsThatNeedFollowUp"), count: queues.failed_payments, icon: CreditCard, tone: "danger", to: `${adminPaths.billing}?view=payments&status=failed` },
+    { label: tr("dashboard:dashboardPage.pendingDeletionRequests"), helper: tr("dashboard:dashboardPage.privacyRequestsAwaitingAction"), count: queues.pending_deletions, icon: ShieldAlert, tone: "brand", to: `${adminPaths.privacy}?view=deletion-requests&status=pending` },
   ] : [];
   const reviewTotal = reviewQueues.reduce((total, item) => total + item.count, 0);
 
   return <>
     <AdminPageHeader
-      eyebrow="Operations overview"
-      title="Dashboard"
-      description={`Activity from ${selectedRange}.${updating ? " Updating analytics…" : ""}`}
-      actions={<button className="button button--secondary" onClick={openRange} type="button"><CalendarDays size={17} /> Change date range</button>}
+      eyebrow={tr("dashboard:dashboardPage.operationsOverview")}
+      title={tr("dashboard:dashboardPage.dashboard")}
+      description={tr("dashboard:dashboardPage.activityFrom", { selectedRange: selectedRange, value: updating ? tr("dashboard:dashboardPage.updatingAnalytics") : "" })}
+      actions={<button className="button button--secondary" onClick={openRange} type="button"><CalendarDays size={17} />{" "}{tr("dashboard:dashboardPage.changeDateRange")}</button>}
     />
     {overview.error ? <ErrorState message={overview.error.message} onRetry={() => { void overview.refetch(); }} /> : null}
-    {!report ? (overview.error ? null : <SectionLoadingState label="Loading dashboard metrics..." />) : <section className="metric-grid" aria-label={`Analytics for ${selectedRange}`}>
-      <Metric icon={Users} label="New accounts" value={report.accounts.total} detail={`${report.accounts.by_status.active ?? 0} active`} range={selectedRange} onClick={openRange} />
-      <Metric icon={Building2} label="Organizations" value={report.organizations.total} detail={`${report.organizations.by_verification.pending ?? 0} awaiting review`} range={selectedRange} onClick={openRange} />
-      <Metric icon={BriefcaseBusiness} label="New jobs" value={report.jobs.total} detail={`${report.jobs.by_status.published ?? 0} published`} range={selectedRange} onClick={openRange} />
-      <Metric icon={Send} label="Applications" value={report.applications.total} detail={`${report.applications.by_status.submitted ?? 0} submitted`} range={selectedRange} onClick={openRange} />
-      <Metric icon={GraduationCap} label="Enrollments" value={report.courses.enrollments} detail={`${report.courses.created} courses created`} range={selectedRange} onClick={openRange} />
+    {!report ? (overview.error ? null : <SectionLoadingState label={tr("dashboard:dashboardPage.loadingDashboardMetrics")} />) : <section className="metric-grid" aria-label={tr("dashboard:dashboardPage.analyticsFor", { selectedRange: selectedRange })}>
+      <Metric icon={Users} label={tr("dashboard:dashboardPage.newAccounts")} value={report.accounts.total} detail={tr("dashboard:dashboardPage.active", { value: report.accounts.by_status.active ?? 0 })} range={selectedRange} onClick={openRange} />
+      <Metric icon={Building2} label={tr("dashboard:dashboardPage.organizations")} value={report.organizations.total} detail={tr("dashboard:dashboardPage.awaitingReview", { value: report.organizations.by_verification.pending ?? 0 })} range={selectedRange} onClick={openRange} />
+      <Metric icon={BriefcaseBusiness} label={tr("dashboard:dashboardPage.newJobs")} value={report.jobs.total} detail={tr("dashboard:dashboardPage.published", { value: report.jobs.by_status.published ?? 0 })} range={selectedRange} onClick={openRange} />
+      <Metric icon={Send} label={tr("dashboard:dashboardPage.applications")} value={report.applications.total} detail={tr("dashboard:dashboardPage.submitted", { value: report.applications.by_status.submitted ?? 0 })} range={selectedRange} onClick={openRange} />
+      <Metric icon={GraduationCap} label={tr("dashboard:dashboardPage.enrollments")} value={report.courses.enrollments} detail={tr("dashboard:dashboardPage.coursesCreated", { created: report.courses.created })} range={selectedRange} onClick={openRange} />
     </section>}
     <section className="dashboard-grid">
       <article className="panel panel--wide analytics-panel">
-        <div className="panel__header analytics-panel__header"><div><p className="eyebrow">{selectedRange}</p><h2>Application activity</h2><p>Daily application volume across the selected reporting window.</p></div><span className="panel__legend"><i /> Applications</span></div>
+        <div className="panel__header analytics-panel__header"><div><p className="eyebrow">{selectedRange}</p><h2>{tr("dashboard:dashboardPage.applicationActivity")}</h2><p>{tr("dashboard:dashboardPage.dailyApplicationVolumeAcrossTheSelected")}</p></div><span className="panel__legend"><i />{" "}{tr("dashboard:dashboardPage.applications")}</span></div>
         {trends.error ? <ErrorState message={trends.error.message} onRetry={() => { void trends.refetch(); }} /> : null}
-        {!trend ? (trends.error ? null : <SectionLoadingState label="Loading application activity..." />) : <AnalyticsChart ariaLabel="Application activity by date" color="#1d5ecc" empty="No application activity in this range." points={dailyTrendPoints(trend.applications, range.from, range.to)} />}
+        {!trend ? (trends.error ? null : <SectionLoadingState label={tr("dashboard:dashboardPage.loadingApplicationActivity")} />) : <AnalyticsChart ariaLabel={tr("dashboard:dashboardPage.applicationActivityByDate")} color="#1d5ecc" empty={tr("dashboard:dashboardPage.noApplicationActivityInThisRange")} points={dailyTrendPoints(trend.applications, range.from, range.to)} />}
       </article>
       <article className="panel accounts-panel">
-        {!report ? (overview.error ? <ErrorState message="Account metrics are unavailable." onRetry={() => { void overview.refetch(); }} /> : <SectionLoadingState label="Loading account metrics..." />) : <>
-        <div className="panel__header"><div><p className="eyebrow">Account health</p><h2>New accounts</h2><p>{formatCount(report.accounts.total)} registrations in this range</p></div><span className="panel-value">{formatCount(report.accounts.total)}</span></div>
-        {!trend ? (trends.error ? <ErrorState message="Account activity is unavailable." onRetry={() => { void trends.refetch(); }} /> : <SectionLoadingState label="Loading account activity..." />) : <AnalyticsChart ariaLabel="New accounts by date" color="#0f9f8f" compact variant="bar" empty="No new accounts in this range." points={dailyTrendPoints(trend.accounts, range.from, range.to)} />}
-        <div className="account-breakdown" aria-label="New accounts by type">
+        {!report ? (overview.error ? <ErrorState message={tr("dashboard:dashboardPage.accountMetricsAreUnavailable")} onRetry={() => { void overview.refetch(); }} /> : <SectionLoadingState label={tr("dashboard:dashboardPage.loadingAccountMetrics")} />) : <>
+        <div className="panel__header"><div><p className="eyebrow">{tr("dashboard:dashboardPage.accountHealth")}</p><h2>{tr("dashboard:dashboardPage.newAccounts")}</h2><p>{tr("dashboard:dashboardPage.registrationsInThisRange", { value: formatCount(report.accounts.total) })}</p></div><span className="panel-value">{formatCount(report.accounts.total)}</span></div>
+        {!trend ? (trends.error ? <ErrorState message={tr("dashboard:dashboardPage.accountActivityIsUnavailable")} onRetry={() => { void trends.refetch(); }} /> : <SectionLoadingState label={tr("dashboard:dashboardPage.loadingAccountActivity")} />) : <AnalyticsChart ariaLabel={tr("dashboard:dashboardPage.newAccountsByDate")} color="#0f9f8f" compact variant="bar" empty={tr("dashboard:dashboardPage.noNewAccountsInThisRange")} points={dailyTrendPoints(trend.accounts, range.from, range.to)} />}
+        <div className="account-breakdown" aria-label={tr("dashboard:dashboardPage.newAccountsByType")}>
           {accountTypes.length ? (accountTypes.map(([label, value], index) => {
             const percentage = report.accounts.total ? Math.round((value / report.accounts.total) * 100) : 0;
-            return <Link key={label} to={`${adminPaths.users}?role=${encodeURIComponent(label)}`}><span className={`account-breakdown__dot account-breakdown__dot--${index % 3}`} /><span><strong>{humanize(label)}</strong><small>{percentage}% of new accounts · view accounts</small></span><b>{formatCount(value)}</b><ArrowRight size={16} /></Link>;
-          })) : <EmptyState icon={UsersRound} size="compact" message="No account registrations in this range." />}
+            return <Link key={label} to={`${adminPaths.users}?role=${encodeURIComponent(label)}`}><span className={`account-breakdown__dot account-breakdown__dot--${index % 3}`} /><span><strong>{humanize(label)}</strong><small>{tr("dashboard:dashboardPage.ofNewAccountsViewAccounts", { percentage: percentage })}</small></span><b>{formatCount(value)}</b><ArrowRight size={16} /></Link>;
+          })) : <EmptyState icon={UsersRound} size="compact" message={tr("dashboard:dashboardPage.noAccountRegistrationsInThisRange")} />}
         </div>
         </>}
       </article>
       <article className="panel review-panel">
         {attention.error ? <ErrorState message={attention.error.message} onRetry={() => { void attention.refetch(); }} /> : null}
-        {!queues ? (attention.error ? null : <SectionLoadingState label="Loading review queues..." />) : <>
-        <div className="panel__header"><div><p className="eyebrow">Needs attention</p><h2>Review queues</h2><p>Prioritized operational work across the platform.</p></div><span className="review-total"><strong>{reviewTotal}</strong><small>open</small></span></div>
+        {!queues ? (attention.error ? null : <SectionLoadingState label={tr("dashboard:dashboardPage.loadingReviewQueues")} />) : <>
+        <div className="panel__header"><div><p className="eyebrow">{tr("dashboard:dashboardPage.needsAttention")}</p><h2>{tr("dashboard:dashboardPage.reviewQueues")}</h2><p>{tr("dashboard:dashboardPage.prioritizedOperationalWorkAcrossThePlatform")}</p></div><span className="review-total"><strong>{reviewTotal}</strong><small>{tr("dashboard:dashboardPage.open")}</small></span></div>
         <div className="review-list">
           {reviewQueues.map((item) => {
             const Icon = item.icon;
@@ -80,7 +84,7 @@ export function DashboardPage() {
               <span className="review-item__count">{item.count}</span>
               <ArrowRight className="review-item__arrow" size={17} />
             </>;
-            return can(permission) ? <Link className={`review-item review-item--${item.tone}`} key={item.label} to={item.to}>{content}</Link> : <div className={`review-item review-item--${item.tone}`} key={item.label} aria-disabled="true" title="Your account does not have access to this queue.">{content}</div>;
+            return can(permission) ? <Link className={`review-item review-item--${item.tone}`} key={item.label} to={item.to}>{content}</Link> : <div className={`review-item review-item--${item.tone}`} key={item.label} aria-disabled="true" title={tr("dashboard:dashboardPage.yourAccountDoesNotHaveAccess")}>{content}</div>;
           })}
         </div>
         </>}
@@ -91,7 +95,8 @@ export function DashboardPage() {
 }
 
 function Metric({ icon: Icon, label, value, detail, range, onClick }: { icon: typeof Users; label: string; value: number; detail: string; range: string; onClick: () => void }) {
-  return <button aria-label={`${label}: ${formatCount(value)}. ${range}. Change reporting range.`} className="metric-card" onClick={onClick} type="button">
+  useT();
+  return <button aria-label={tr("dashboard:metric.changeReportingRange", { label: label, value: formatCount(value), range: range })} className="metric-card" onClick={onClick} type="button">
     <span className="metric-card__top"><span className="metric-card__icon"><Icon size={21} /></span><CalendarDays className="metric-card__calendar" size={16} /></span>
     <span className="metric-card__body"><span className="metric-card__label">{label}</span><strong>{formatCount(value)}</strong><small>{detail}</small></span>
     <span className="metric-card__range">{range}</span>
@@ -99,6 +104,7 @@ function Metric({ icon: Icon, label, value, detail, range, onClick }: { icon: ty
 }
 
 function AnalyticsChart({ points, color, ariaLabel, empty, compact = false, variant = "line" }: { points: TrendPoint[]; color: string; ariaLabel: string; empty: string; compact?: boolean; variant?: "line" | "bar" }) {
+  useT();
   const gradientId = useId().replaceAll(":", "");
   if (!points.length) return <EmptyState icon={variant === "bar" ? UsersRound : ChartNoAxesCombined} size="compact" message={empty} className="analytics-chart-empty" />;
   const width = compact ? 720 : 1000;
@@ -135,6 +141,6 @@ function AnalyticsChart({ points, color, ariaLabel, empty, compact = false, vari
       </>}
       {xTicks.map((index) => { const point = points[index]; return point ? <text className="analytics-chart__axis-label analytics-chart__axis-label--x" key={point.period} textAnchor={index === 0 ? "start" : index === points.length - 1 ? "end" : "middle"} x={x(index)} y={height - 14}>{shortDate(point.period)}</text> : null; })}
     </svg>
-    <p className="analytics-chart__hint">Swipe the chart to see all dates</p>
+    <p className="analytics-chart__hint">{tr("dashboard:analyticsChart.swipeTheChartToSeeAll")}</p>
   </div>;
 }

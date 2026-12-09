@@ -23,6 +23,8 @@ export const CourseCreatePage = lazy(() => import("@/modules/courses/pages/edito
 export const CourseDetailPage = lazy(() => import("@/modules/courses/pages/detail/CourseDetailPage").then((module) => ({ default: module.CourseDetailPage })));
 export const ReferenceDataPage = lazy(() => import("@/modules/referenceData/pages/list/ReferenceDataPage").then((module) => ({ default: module.ReferenceDataPage })));
 export const BillingPage = lazy(() => import("@/modules/billing/pages/list/BillingPage").then((module) => ({ default: module.BillingPage })));
+export const HiresPage = lazy(() => import("@/modules/placements/pages/list/HiresPage").then((module) => ({ default: module.HiresPage })));
+export const AdminPlansPage = lazy(() => import("@/modules/billing/pages/plans/AdminPlansPage").then((module) => ({ default: module.AdminPlansPage })));
 export const BillingDetailPage = lazy(() => import("@/modules/billing/pages/detail/BillingDetailPage").then((module) => ({ default: module.BillingDetailPage })));
 export const PrivacyPage = lazy(() => import("@/modules/privacy/pages/list/PrivacyPage").then((module) => ({ default: module.PrivacyPage })));
 export const SupportInboxPage = lazy(() => import("@/modules/support/pages/inbox/SupportInboxPage").then((module) => ({ default: module.SupportInboxPage })));

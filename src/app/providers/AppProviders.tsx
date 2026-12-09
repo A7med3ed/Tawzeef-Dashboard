@@ -7,8 +7,11 @@ import { persistor, store } from "@/app/store/index";
 import { AdminSessionProvider } from "@/modules/auth/context/AdminSessionProvider";
 import { useAdminSession } from "@/modules/auth/context/sessionContext";
 import { AdminRealtime } from "./AdminRealtime";
+import { LocaleRefetch } from "./LocaleRefetch";
 import { ApiError } from "@/shared/services/client";
-import { AppLoadingState } from "@/shared/components/feedback/AppLoadingState";
+import { AppLoadingState } from "@/shared/components/feedback/AppLoadingState";import { tr } from "@/i18n";
+import { useT } from "@/i18n/react";
+
 
 function SessionRealtime({ children }: PropsWithChildren) {
   const { user } = useAdminSession();
@@ -16,6 +19,7 @@ function SessionRealtime({ children }: PropsWithChildren) {
 }
 
 export function AppProviders({ children }: PropsWithChildren) {
+  useT();
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -40,8 +44,9 @@ export function AppProviders({ children }: PropsWithChildren) {
 
   return (
     <Provider store={store}>
-      <PersistGate loading={<AppLoadingState label="Restoring your admin workspace…" />} persistor={persistor}>
+      <PersistGate loading={<AppLoadingState label={tr("ui:appProviders.restoringYourAdminWorkspace")} />} persistor={persistor}>
         <QueryClientProvider client={queryClient}>
+          <LocaleRefetch />
           <AdminSessionProvider><SessionRealtime>{children}</SessionRealtime></AdminSessionProvider>
         </QueryClientProvider>
       </PersistGate>

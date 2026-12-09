@@ -1,7 +1,8 @@
+import { formatNumber } from "@/i18n/format";
 
 export function formatMoney(minorUnits: number, currency = "USD") {
-  return new Intl.NumberFormat("en", {
+  return formatNumber(minorUnits / 100, {
     style: "currency",
     currency: currency.toUpperCase(),
-  }).format(minorUnits / 100);
+  });
 }

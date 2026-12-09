@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   supportLinkPermissions,
   supportLinkedHref,
@@ -41,15 +42,16 @@ import {
 import { useParams } from "react-router-dom";
 import useSupportCaseWorkflow from "../../hooks/useSupportCaseWorkflow";
 import { invalidateSupportCaseMutation } from "../../services/queryInvalidation";
+import {
+  defaultReplyTemplateLanguage,
+  isReplyTemplateId,
+  isReplyTemplateLanguage,
+  replyTemplateText,
+  type ReplyTemplateLanguage,
+} from "../../utils/templates/replyTemplates";
+import { tr } from "@/i18n";
+import { useT } from "@/i18n/react";
 
-const replyTemplates = {
-  acknowledge:
-    "Thank you for contacting support. We have received your request and are reviewing the details.",
-  details:
-    "Please share the steps that led to the issue and the time it occurred. Do not send passwords, verification codes, or payment card details.",
-  update:
-    "We are still investigating your request and will update this case when we have more information.",
-};
 
 const display = (value: unknown) =>
   value == null
@@ -64,6 +66,8 @@ export function SupportCaseDetailPage() {
 }
 
 function SupportCaseContent({ supportId }: { supportId: string }) {
+  useT();
+  const [templateLanguage, setTemplateLanguage] = useState<ReplyTemplateLanguage>(defaultReplyTemplateLanguage);
   const {
     query,
     workflow,
@@ -94,7 +98,7 @@ function SupportCaseContent({ supportId }: { supportId: string }) {
     setFailure,
     confirmWorkflow,
   } = useSupportCaseWorkflow({ supportId });
-  if (query.isPending) return <LoadingState label="Loading support case…" />;
+  if (query.isPending) return <LoadingState label={tr("support:supportCaseContent.loadingSupportCase")} />;
   if (query.error)
     return (
       <ErrorState
@@ -132,7 +136,7 @@ function SupportCaseContent({ supportId }: { supportId: string }) {
   return (
     <div className="record-detail support-page support-case-page">
       <AdminPageHeader
-        eyebrow="Support case"
+        eyebrow={tr("support:supportCaseContent.supportCase")}
         title={item.subject}
         description={`${item.public_id} · ${humanize(item.type)}`}
         actions={
@@ -150,16 +154,15 @@ function SupportCaseContent({ supportId }: { supportId: string }) {
                 ])
               }
             >
-              <RefreshCw size={16} /> Refresh case
-            </button>
-            <BackLink to="/admin/support">Back to inbox</BackLink>
+              <RefreshCw size={16} />{" "}{tr("support:supportCaseContent.refreshCase")}</button>
+            <BackLink to="/admin/support">{tr("support:supportCaseContent.backToInbox")}</BackLink>
           </div>
         }
       />
 
       <AdminDetailHero
         icon={MessageSquare}
-        eyebrow="Support case"
+        eyebrow={tr("support:supportCaseContent.supportCase")}
         title={item.subject}
         description={humanize(item.type)}
         status={item.status}
@@ -168,39 +171,32 @@ function SupportCaseContent({ supportId }: { supportId: string }) {
         meta={<StatusPill value={item.priority} />}
       />
       {item.plan_support ? (
-        <p className="muted text-xs leading-5" role="note">
-          Current{" "}
-          {item.plan_support.plan
-            ? `${humanize(item.plan_support.plan)} plan`
-            : "personal account"}
-          : {humanize(item.plan_support.support_level)} support; new tickets
-          start {humanize(item.plan_support.default_priority)}. This ticket
-          keeps its stored priority, staff overrides and SLA escalations. Plan
-          changes do not rewrite ticket history or response deadlines.
-        </p>
+        <p className="muted text-xs leading-5" role="note">{tr("support:supportCaseContent.currentSupportNewTicketsStartThis", { value: item.plan_support.plan
+            ? tr("support:supportCaseContent.plan", { value: humanize(item.plan_support.plan) })
+            : tr("support:supportCaseContent.personalAccount"), value2: humanize(item.plan_support.support_level), value3: humanize(item.plan_support.default_priority) })}</p>
       ) : null}
       <AdminDetailMetrics
         items={[
           {
-            label: "Opened",
+            label: tr("support:supportCaseContent.opened"),
             value: formatDate(item.created_at, true),
             icon: CalendarDays,
           },
           {
-            label: "First response due",
+            label: tr("support:supportCaseContent.firstResponseDue"),
             value: formatDate(item.first_response_due_at, true),
             icon: Clock3,
           },
           {
-            label: "Resolution due",
+            label: tr("support:supportCaseContent.resolutionDue"),
             value: formatDate(item.resolution_due_at, true),
             icon: History,
           },
           {
-            label: "Assignee",
+            label: tr("support:supportCaseContent.assignee"),
             value: item.assignee
               ? `${item.assignee.first_name} ${item.assignee.last_name}`
-              : "Unassigned",
+              : tr("support:supportCaseContent.unassigned"),
             icon: UserRound,
           },
         ]}
@@ -232,93 +228,89 @@ function SupportCaseContent({ supportId }: { supportId: string }) {
             organizationId={item.organization_id}
           />
           <section className="panel">
-            <h2>Requester</h2>
+            <h2>{tr("support:supportCaseContent.requester")}</h2>
             <dl className="detail-list">
               <div>
-                <dt>Name</dt>
+                <dt>{tr("support:supportCaseContent.name")}</dt>
                 <dd>
                   {item.requester
                     ? `${item.requester.first_name} ${item.requester.last_name}`
-                    : `User #${item.requester_id}`}
+                    : tr("support:supportCaseContent.user", { requester_id: item.requester_id })}
                 </dd>
               </div>
               <div>
-                <dt>Email</dt>
+                <dt>{tr("support:supportCaseContent.email")}</dt>
                 <dd>{item.requester?.email ?? "—"}</dd>
               </div>
               <div>
-                <dt>Organization</dt>
-                <dd>{item.organization?.name ?? "Personal case"}</dd>
+                <dt>{tr("support:supportCaseContent.organization")}</dt>
+                <dd>{item.organization?.name ?? tr("support:supportCaseContent.personalCase")}</dd>
               </div>
             </dl>
             <div className="button-row button-row--wrap">
               {can("users.view") ? (
-                <DetailLink to={`/admin/users/${item.requester_id}`}>
-                  View requester
-                </DetailLink>
+                <DetailLink to={`/admin/users/${item.requester_id}`}>{tr("support:supportCaseContent.viewRequester")}</DetailLink>
               ) : null}
               {item.organization && can("organizations.view") ? (
-                <DetailLink to={`/admin/organizations/${item.organization.id}`}>
-                  View organization
-                </DetailLink>
+                <DetailLink to={`/admin/organizations/${item.organization.id}`}>{tr("support:supportCaseContent.viewOrganization")}</DetailLink>
               ) : null}
             </div>
           </section>
           <section className="panel">
-            <h2>SLA and lifecycle</h2>
+            <h2>{tr("support:supportCaseContent.slaAndLifecycle")}</h2>
             <dl className="detail-list">
               <div>
-                <dt>First response due</dt>
+                <dt>{tr("support:supportCaseContent.firstResponseDue")}</dt>
                 <dd
                   className={
                     item.sla?.first_response_breached ? "danger-text" : ""
                   }
                 >
                   {formatDate(item.first_response_due_at, true)}
-                  {item.sla?.first_response_breached ? " · Breached" : ""}
+                  {item.sla?.first_response_breached ? tr("support:supportCaseContent.breached") : ""}
                 </dd>
               </div>
               <div>
-                <dt>Resolution due</dt>
+                <dt>{tr("support:supportCaseContent.resolutionDue")}</dt>
                 <dd
                   className={item.sla?.resolution_breached ? "danger-text" : ""}
                 >
                   {formatDate(item.resolution_due_at, true)}
-                  {item.sla?.resolution_breached ? " · Breached" : ""}
+                  {item.sla?.resolution_breached ? tr("support:supportCaseContent.breached") : ""}
                 </dd>
               </div>
               <div>
-                <dt>First response</dt>
+                <dt>{tr("support:supportCaseContent.firstResponse")}</dt>
                 <dd>{formatDate(item.first_responded_at, true)}</dd>
               </div>
               <div>
-                <dt>Resolved</dt>
+                <dt>{tr("support:supportCaseContent.resolved")}</dt>
                 <dd>{formatDate(item.resolved_at, true)}</dd>
               </div>
               <div>
-                <dt>Closed</dt>
+                <dt>{tr("support:supportCaseContent.closed")}</dt>
                 <dd>{formatDate(item.closed_at, true)}</dd>
               </div>
             </dl>
           </section>
           {can("support.manage") ? (
             <section className="panel support-workflow">
-              <h2>Workflow</h2>
+              <h2>{tr("support:supportCaseContent.workflow")}</h2>
               <div className="support-workflow__current">
                 <div>
-                  <span>Current status</span>
+                  <span>{tr("support:supportCaseContent.currentStatus")}</span>
                   <StatusPill value={item.status} domain="support" />
                 </div>
                 <div>
-                  <span>Current priority</span>
+                  <span>{tr("support:supportCaseContent.currentPriority")}</span>
                   <StatusPill value={item.priority} />
                 </div>
               </div>
               {values.status && values.status !== item.status ? (
                 <p className="support-workflow__preview" role="status">
-                  Selected status{" "}
-                  <StatusPill value={values.status} domain="support" /> — save
-                  the workflow to apply.
+                  {tr("support:supportCaseDetailPage.selectedStatus")}{" "}
+                  <StatusPill value={values.status} domain="support" />{" "}
+                  {tr("support:supportCaseDetailPage.saveTheWorkflowToApply")}
                 </p>
               ) : null}
               <form
@@ -327,9 +319,9 @@ function SupportCaseContent({ supportId }: { supportId: string }) {
                 className="form-stack"
               >
                 <label className="field">
-                  <span>Status</span>
+                  <span>{tr("support:supportCaseContent.status")}</span>
                   <ResponsiveSelect
-                    mobileTitle="Select support status"
+                    mobileTitle={tr("support:supportCaseContent.selectSupportStatus")}
                     disabled={mutation.isPending}
                     value={values.status || item.status}
                     onChange={(event) =>
@@ -344,9 +336,9 @@ function SupportCaseContent({ supportId }: { supportId: string }) {
                   </ResponsiveSelect>
                 </label>
                 <label className="field">
-                  <span>Priority</span>
+                  <span>{tr("support:supportCaseContent.priority")}</span>
                   <ResponsiveSelect
-                    mobileTitle="Select support priority"
+                    mobileTitle={tr("support:supportCaseContent.selectSupportPriority")}
                     disabled={mutation.isPending}
                     value={values.priority || item.priority}
                     onChange={(event) =>
@@ -362,7 +354,7 @@ function SupportCaseContent({ supportId }: { supportId: string }) {
                 </label>
                 {can("support.assign") ? (
                   <label className="field">
-                    <span>Assignee</span>
+                    <span>{tr("support:supportCaseContent.assignee")}</span>
                     <SupportAssigneeSelect
                       value={assigneeValue}
                       initialLabel={
@@ -371,16 +363,16 @@ function SupportCaseContent({ supportId }: { supportId: string }) {
                           ? `${item.assignee.first_name} ${item.assignee.last_name}`
                           : undefined
                       }
-                      emptyLabel="Unassigned"
+                      emptyLabel={tr("support:supportCaseContent.unassigned")}
                       disabled={mutation.isPending}
                       onChange={(value) => setWorkflow("assignee_id", value)}
                     />
                   </label>
                 ) : null}
                 <label className="field">
-                  <span>Linked type</span>
+                  <span>{tr("support:supportCaseContent.linkedType")}</span>
                   <ResponsiveSelect
-                    mobileTitle="Select linked platform record"
+                    mobileTitle={tr("support:supportCaseContent.selectLinkedPlatformRecord")}
                     disabled={mutation.isPending}
                     value={linkedType}
                     onChange={(event) => {
@@ -393,7 +385,7 @@ function SupportCaseContent({ supportId }: { supportId: string }) {
                       );
                     }}
                   >
-                    <option value="">No linked record</option>
+                    <option value="">{tr("support:supportCaseContent.noLinkedRecord")}</option>
                     {(Object.keys(supportLinkPermissions) as SupportLinkType[])
                       .filter((type) => can(supportLinkPermissions[type]))
                       .map((type) => (
@@ -404,15 +396,15 @@ function SupportCaseContent({ supportId }: { supportId: string }) {
                   </ResponsiveSelect>
                 </label>
                 <label className="field">
-                  <span>Linked record ID</span>
+                  <span>{tr("support:supportCaseContent.linkedRecordId")}</span>
                   <input
                     maxLength={191}
                     disabled={mutation.isPending || !linkedType}
                     value={linkedId}
                     placeholder={
                       ["user", "organization"].includes(linkedType)
-                        ? "Numeric ID"
-                        : "Public UUID"
+                        ? tr("support:supportCaseContent.numericId")
+                        : tr("support:supportCaseContent.publicUuid")
                     }
                     onChange={(event) => {
                       if (values.linked_type === "__unchanged")
@@ -421,17 +413,13 @@ function SupportCaseContent({ supportId }: { supportId: string }) {
                     }}
                   />
                 </label>
-                <p className="muted text-xs">
-                  Preservation:{" "}
-                  {item.retention_blocked
-                    ? "Investigation / appeal blocks cleanup"
-                    : "Standard policy"}
-                  . Extended until: {formatDate(item.retention_until, true)}.
-                </p>
+                <p className="muted text-xs">{tr("support:supportCaseContent.preservationExtendedUntil", { value: item.retention_blocked
+                    ? tr("support:supportCaseContent.investigationAppealBlocksCleanup")
+                    : tr("support:supportCaseContent.standardPolicy"), value2: formatDate(item.retention_until, true) })}</p>
                 <label className="field">
-                  <span>Investigation / appeal preservation</span>
+                  <span>{tr("support:supportCaseContent.investigationAppealPreservation")}</span>
                   <ResponsiveSelect
-                    mobileTitle="Preserve case evidence"
+                    mobileTitle={tr("support:supportCaseContent.preserveCaseEvidence")}
                     value={
                       values.retention_blocked === "__unchanged"
                         ? item.retention_blocked
@@ -444,14 +432,12 @@ function SupportCaseContent({ supportId }: { supportId: string }) {
                     }
                     disabled={mutation.isPending}
                   >
-                    <option value="no">Standard retention checks</option>
-                    <option value="yes">
-                      Preserve for investigation / appeal
-                    </option>
+                    <option value="no">{tr("support:supportCaseContent.standardRetentionChecks")}</option>
+                    <option value="yes">{tr("support:supportCaseContent.preserveForInvestigationAppeal")}</option>
                   </ResponsiveSelect>
                 </label>
                 <label className="field">
-                  <span>Extend preservation until (local time)</span>
+                  <span>{tr("support:supportCaseContent.extendPreservationUntilLocalTime")}</span>
                   <DateInput
                     type="datetime-local"
                     disabled={mutation.isPending}
@@ -460,14 +446,10 @@ function SupportCaseContent({ supportId }: { supportId: string }) {
                       setWorkflow("retention_until", event.target.value)
                     }
                   />
-                  <small>
-                    Only a later future deadline is accepted; leave blank to
-                    keep the existing extension.
-                  </small>
+                  <small>{tr("support:supportCaseContent.onlyALaterFutureDeadlineIs")}</small>
                 </label>
                 <label className="field">
-                  <span>
-                    Change reason <RequiredMark />
+                  <span>{tr("support:supportCaseContent.changeReason")}{" "}<RequiredMark />
                   </span>
                   <textarea
                     rows={3}
@@ -484,7 +466,7 @@ function SupportCaseContent({ supportId }: { supportId: string }) {
                   disabled={mutation.isPending}
                   type="submit"
                 >
-                  {mutation.isPending ? "Saving…" : "Save workflow"}
+                  {mutation.isPending ? tr("support:supportCaseContent.saving") : tr("support:supportCaseContent.saveWorkflow")}
                 </button>
                 <AdminFormErrors form={workflow} />
               </form>
@@ -493,8 +475,8 @@ function SupportCaseContent({ supportId }: { supportId: string }) {
           <section className="panel">
             <AdminDetailPanelHeader
               icon={UserRound}
-              eyebrow="Related record"
-              title="Linked context"
+              eyebrow={tr("support:supportCaseContent.relatedRecord")}
+              title={tr("support:supportCaseContent.linkedContext")}
             />
             {linkedContext ? (
               <>
@@ -512,18 +494,16 @@ function SupportCaseContent({ supportId }: { supportId: string }) {
                   ))}
                 </dl>
                 {linkedHref ? (
-                  <DetailLink to={linkedHref}>View linked record</DetailLink>
+                  <DetailLink to={linkedHref}>{tr("support:supportCaseContent.viewLinkedRecord")}</DetailLink>
                 ) : null}
               </>
             ) : item.linked_type ? (
-              <p className="muted">
-                Linked record unavailable or access restricted.
-              </p>
+              <p className="muted">{tr("support:supportCaseContent.linkedRecordUnavailableOrAccessRestricted")}</p>
             ) : (
               <EmptyState
                 icon={Link2}
                 size="compact"
-                message="No linked platform record."
+                message={tr("support:supportCaseContent.noLinkedPlatformRecord")}
               />
             )}
           </section>
@@ -532,10 +512,8 @@ function SupportCaseContent({ supportId }: { supportId: string }) {
           <section className="panel">
             <div className="panel__header">
               <div>
-                <h2>Conversation</h2>
-                <p>
-                  Internal notes are separate from the customer conversation.
-                </p>
+                <h2>{tr("support:supportCaseContent.conversation")}</h2>
+                <p>{tr("support:supportCaseContent.internalNotesAreSeparateFromThe")}</p>
               </div>
               <MessageSquare />
             </div>
@@ -549,7 +527,7 @@ function SupportCaseContent({ supportId }: { supportId: string }) {
                     <strong>
                       {entry.sender
                         ? `${entry.sender.first_name} ${entry.sender.last_name}`
-                        : "System"}
+                        : tr("support:supportCaseContent.system")}
                     </strong>
                     <StatusPill value={entry.visibility} />
                   </header>
@@ -580,52 +558,65 @@ function SupportCaseContent({ supportId }: { supportId: string }) {
                     disabled={mutation.isPending}
                     onClick={() => setVisibility("customer")}
                     type="button"
-                  >
-                    Public reply
-                  </button>
+                  >{tr("support:supportCaseContent.publicReply")}</button>
                   <button
                     className={`detail-tab ${visibility === "internal" ? "detail-tab--active" : ""}`}
                     aria-pressed={visibility === "internal"}
                     disabled={mutation.isPending}
                     onClick={() => setVisibility("internal")}
                     type="button"
-                  >
-                    Internal note
-                  </button>
+                  >{tr("support:supportCaseContent.internalNote")}</button>
                 </HorizontalSelectionRow>
                 {visibility === "customer" ? (
                   <label className="field">
-                    <span>Reply template</span>
+                    <span>{tr("support:supportCaseContent.replyTemplate")}</span>
                     <ResponsiveSelect
-                      aria-label="Reply template"
-                      mobileTitle="Choose reply template"
+                      aria-label={tr("support:supportCaseContent.replyTemplate")}
+                      mobileTitle={tr("support:supportCaseContent.chooseReplyTemplate")}
                       value=""
                       disabled={mutation.isPending || closed}
                       onChange={(event) => {
-                        const template =
-                          replyTemplates[
-                            event.target.value as keyof typeof replyTemplates
-                          ];
-                        if (template) setMessage(template);
+                        const id = event.target.value;
+                        if (isReplyTemplateId(id))
+                          void replyTemplateText(id, templateLanguage)
+                            .then(setMessage)
+                            .catch(() => undefined);
                       }}
                     >
-                      <option value="">Choose a template</option>
-                      <option value="acknowledge">Acknowledge request</option>
-                      <option value="details">Request safe details</option>
-                      <option value="update">Investigation update</option>
+                      <option value="">{tr("support:supportCaseContent.chooseATemplate")}</option>
+                      <option value="acknowledge">{tr("support:supportCaseContent.acknowledgeRequest")}</option>
+                      <option value="details">{tr("support:supportCaseContent.requestSafeDetails")}</option>
+                      <option value="update">{tr("support:supportCaseContent.investigationUpdate")}</option>
+                    </ResponsiveSelect>
+                  </label>
+                ) : null}
+                {visibility === "customer" ? (
+                  <label className="field">
+                    <span>{tr("support:supportCaseContent.templateLanguage")}</span>
+                    <ResponsiveSelect
+                      aria-label={tr("support:supportCaseContent.templateLanguage")}
+                      mobileTitle={tr("support:supportCaseContent.templateLanguage")}
+                      value={templateLanguage}
+                      disabled={mutation.isPending || closed}
+                      onChange={(event) => {
+                        if (isReplyTemplateLanguage(event.target.value))
+                          setTemplateLanguage(event.target.value);
+                      }}
+                    >
+                      <option value="en">{tr("support:supportCaseContent.templateLanguageEnglish")}</option>
+                      <option value="ar">{tr("support:supportCaseContent.templateLanguageArabic")}</option>
+                      <option value="both">{tr("support:supportCaseContent.templateLanguageBoth")}</option>
                     </ResponsiveSelect>
                   </label>
                 ) : null}
                 {closed && visibility === "customer" ? (
-                  <p className="muted">
-                    Reopen the case before sending a public reply.
-                  </p>
+                  <p className="muted">{tr("support:supportCaseContent.reopenTheCaseBeforeSendingA")}</p>
                 ) : null}
                 <textarea
                   aria-label={
                     visibility === "internal"
-                      ? "Internal note message"
-                      : "Public reply message"
+                      ? tr("support:supportCaseContent.internalNoteMessage")
+                      : tr("support:supportCaseContent.publicReplyMessage")
                   }
                   aria-required="true"
                   maxLength={10000}
@@ -644,8 +635,8 @@ function SupportCaseContent({ supportId }: { supportId: string }) {
                   type="submit"
                 >
                   {visibility === "internal"
-                    ? "Add internal note"
-                    : "Send reply"}
+                    ? tr("support:supportCaseContent.addInternalNote")
+                    : tr("support:supportCaseContent.sendReply")}
                 </button>
                 <AdminFormErrors form={messageForm} />
               </form>
@@ -654,8 +645,8 @@ function SupportCaseContent({ supportId }: { supportId: string }) {
           <section className="panel">
             <AdminDetailPanelHeader
               icon={History}
-              eyebrow="Audit trail"
-              title="Case events"
+              eyebrow={tr("support:supportCaseContent.auditTrail")}
+              title={tr("support:supportCaseContent.caseEvents")}
             />
             <div className="timeline">
               {(events.data?.items ?? item.events)?.map((event) => (
@@ -663,7 +654,7 @@ function SupportCaseContent({ supportId }: { supportId: string }) {
                   <span />
                   <div>
                     <strong>{humanize(event.type)}</strong>
-                    <p>{event.reason ?? "System event"}</p>
+                    <p>{event.reason ?? tr("support:supportCaseContent.systemEvent")}</p>
                     <small>
                       {event.actor
                         ? `${event.actor.first_name} ${event.actor.last_name} · `
@@ -672,7 +663,7 @@ function SupportCaseContent({ supportId }: { supportId: string }) {
                     </small>
                     {event.old_values || event.new_values ? (
                       <details className="support-event-change">
-                        <summary>View change</summary>
+                        <summary>{tr("support:supportCaseContent.viewChange")}</summary>
                         <pre>
                           {JSON.stringify(
                             {
@@ -697,7 +688,7 @@ function SupportCaseContent({ supportId }: { supportId: string }) {
             />
           </section>
           <section className="panel">
-            <h2>Attachments</h2>
+            <h2>{tr("support:supportCaseContent.attachments")}</h2>
             <SupportAttachmentsPanel
               caseId={supportId}
               attachments={attachments.data?.items ?? item.attachments ?? []}
@@ -729,14 +720,14 @@ function SupportCaseContent({ supportId }: { supportId: string }) {
             ? {
                 title:
                   confirmation.status === "closed"
-                    ? "Close this support case?"
-                    : "Resolve this support case?",
+                    ? tr("support:supportCaseDetailPage.closeTitle")
+                    : tr("support:supportCaseDetailPage.resolveTitle"),
                 message:
-                  "The requester will be notified. The change and your recorded reason are retained in the case audit trail.",
+                  tr("support:supportCaseContent.theRequesterWillBeNotifiedThe"),
                 confirmLabel:
                   confirmation.status === "closed"
-                    ? "Confirm closure"
-                    : "Mark resolved",
+                    ? tr("support:supportCaseDetailPage.confirmClosure")
+                    : tr("support:supportCaseDetailPage.markResolved"),
               }
             : null
         }

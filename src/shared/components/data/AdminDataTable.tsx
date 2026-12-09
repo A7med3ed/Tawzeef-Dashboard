@@ -3,6 +3,8 @@ import type { LucideIcon } from "lucide-react";
 import { EmptyState } from "@/shared/components/feedback/AsyncState";
 import { Pagination } from "@/shared/components/data/Pagination";
 import type { Pagination as PaginationData } from "@/shared/services/generated/types.gen";
+import { tr } from "@/i18n";
+import { useT } from "@/i18n/react";
 
 export type AdminDataColumn<T> = {
   key: string;
@@ -18,8 +20,8 @@ export function AdminDataTable<T>({
   pagination,
   paginationBusy,
   onPageChange,
-  emptyTitle = "No records found",
-  emptyMessage = "There are no records to show.",
+  emptyTitle = tr("ui:adminDataTable.noRecordsFound"),
+  emptyMessage = tr("ui:adminDataTable.noRecordsToShow"),
   emptyIcon,
   label,
   className = "",
@@ -36,6 +38,7 @@ export function AdminDataTable<T>({
   label?: string;
   className?: string;
 }) {
+  useT();
   return (
     <section className={`table-panel admin-data-table-panel ${className}`.trim()} aria-label={label}>
       {items.length ? (

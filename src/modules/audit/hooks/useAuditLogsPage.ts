@@ -7,9 +7,11 @@ import { sameListPage } from "@/shared/utils/pagination/pageTransition";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import * as yup from "yup";
+import { tr } from "@/i18n";
+import { useT } from "@/i18n/react";
 const auditDate = yup
   .string()
-  .test("date", "Choose a valid filter date.", (value) => {
+  .test("date", () => tr("audit:useAuditLogsPage.chooseAValidFilterDate"), (value) => {
     if (!value) return true;
     const parsed = new Date(`${value}T00:00:00Z`);
     return (
@@ -20,6 +22,7 @@ const auditDate = yup
   });
 
 export function useAuditLogsPage() {
+  useT();
   const [params, setParams] = useSearchParams();
   const initial: AuditFilters = {
     action: params.get("action") ?? "",
@@ -36,7 +39,7 @@ export function useAuditLogsPage() {
   const validation = filterSchema(initial)
     .shape({
       action: yup.string().max(100),
-      subject_id: positiveId("Subject ID"),
+      subject_id: positiveId(() => tr("audit:useAuditLogsPage.subjectId")),
       request_id: yup.string().max(128),
       date_from: auditDate,
       date_to: auditDate,
@@ -45,7 +48,7 @@ export function useAuditLogsPage() {
     })
     .test(
       "dates",
-      "The end date must be on or after the start date.",
+      () => tr("audit:useAuditLogsPage.theEndDateMustBeOn"),
       function (value) {
         const dates = value as AuditFilters;
         return (
@@ -54,7 +57,7 @@ export function useAuditLogsPage() {
           dates.date_from <= dates.date_to ||
           this.createError({
             path: "date_to",
-            message: "The end date must be on or after the start date.",
+            message: tr("audit:useAuditLogsPage.theEndDateMustBeOn"),
           })
         );
       },

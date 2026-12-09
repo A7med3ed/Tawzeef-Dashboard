@@ -1,10 +1,9 @@
+import { formatDate as formatLocalizedDate } from "@/i18n/format";
 
+/** Localized medium date, optionally with a short time. Unparseable text is shown as received. */
 export function formatDate(value: string | null | undefined, withTime = false) {
-  if (!value) return "—";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("en", {
+  return formatLocalizedDate(value, {
     dateStyle: "medium",
     ...(withTime ? { timeStyle: "short" as const } : {}),
-  }).format(date);
+  });
 }

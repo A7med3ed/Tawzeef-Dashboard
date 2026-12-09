@@ -1472,6 +1472,7 @@ export type OrganizationDashboardResponse = {
                 submitted: number;
                 viewed: number;
                 in_consideration: number;
+                hired: number;
                 rejected: number;
                 withdrawn: number;
             };
@@ -1526,7 +1527,10 @@ export type AdminBillingSubscription = {
 
 export type OrganizationSubscription = {
     plan: 'starter' | 'professional' | 'business';
-    name: 'Starter' | 'Professional' | 'Business';
+    /**
+     * Administrator-controlled plan display name.
+     */
+    name: string;
     /**
      * Whole currency units, not cents. Legacy field name for the 30-day plan price; Starter is zero.
      */
@@ -1671,7 +1675,13 @@ export type OrganizationSubscriptionPlanOption = {
      */
     checkout_enabled?: boolean;
     id: 'starter' | 'professional' | 'business';
-    name: 'Starter' | 'Professional' | 'Business';
+    /**
+     * Administrator-controlled display name, in the Arabic wording when Accept-Language is ar.
+     */
+    name: string;
+    /**
+     * Plan description, in the Arabic wording when Accept-Language is ar.
+     */
     description: string;
     /**
      * Whole currency units, not cents. Legacy field name for the 30-day plan price; Starter is zero.
@@ -1683,11 +1693,101 @@ export type OrganizationSubscriptionPlanOption = {
         team_members: number;
         applications_per_vacancy: number | null;
         /**
-         * Fixed vacancy duration for Starter; null permits paid custom deadlines
+         * Fixed vacancy duration for plans that fix it (Starter by default); null permits custom deadlines
          */
         vacancy_duration_days: number | null;
         support: 'basic' | 'priority';
         team_roles: boolean;
+        /**
+         * AI CV ranking is included in this plan and available on this deployment.
+         */
+        cv_ranking: boolean;
+        /**
+         * AI ranking explanations are included in this plan and available on this deployment.
+         */
+        cv_explanations: boolean;
+    };
+};
+
+export type AdminBillingPlan = {
+    id: 'starter' | 'professional' | 'business';
+    name: string;
+    description: string;
+    /**
+     * Arabic display name shown to Arabic readers.
+     */
+    name_ar: string;
+    /**
+     * Arabic description shown to Arabic readers.
+     */
+    description_ar: string;
+    /**
+     * Whole currency units for the 30-day plan price.
+     */
+    monthly_price: number;
+    recommended: boolean;
+    /**
+     * Disabled plans are hidden and cannot be purchased; current subscribers keep their paid access.
+     */
+    enabled: boolean;
+    active_vacancies: number;
+    team_members: number;
+    applications_per_vacancy: number | null;
+    vacancy_duration_days: number | null;
+    support: 'basic' | 'priority';
+    team_roles: boolean;
+    cv_ranking: boolean;
+    cv_explanations: boolean;
+    /**
+     * True for the built-in free Starter plan.
+     */
+    free: boolean;
+    /**
+     * True once an administrator has stored settings for the plan.
+     */
+    customized: boolean;
+    paid_subscribers: number;
+    /**
+     * Active 30-day gateway price rows kept in step with monthly_price.
+     */
+    price_rows: Array<{
+        provider: string;
+        currency: string;
+        /**
+         * Minor units.
+         */
+        unit_amount: number;
+        provider_price_id: string | null;
+    }>;
+};
+
+export type AdminBillingPlanUpdate = {
+    name: string;
+    description: string;
+    name_ar: string;
+    description_ar: string;
+    monthly_price: number;
+    recommended: boolean;
+    enabled: boolean;
+    active_vacancies: number;
+    team_members: number;
+    applications_per_vacancy: number | null;
+    vacancy_duration_days: number | null;
+    support: 'basic' | 'priority';
+    team_roles: boolean;
+    cv_ranking: boolean;
+    cv_explanations: boolean;
+};
+
+export type AdminBillingPlansResponse = {
+    data: {
+        plans: Array<AdminBillingPlan>;
+    };
+};
+
+export type AdminBillingPlanResponse = {
+    data: {
+        plan: AdminBillingPlan;
     };
 };
 
@@ -1811,6 +1911,7 @@ export type AdminJob = Job & {
         applications: number;
         viewed: number;
         in_consideration: number;
+        hired: number;
     };
     history?: Array<{
         id: number;
@@ -1934,8 +2035,8 @@ export type ApplicationProfessionalProfile = {
 export type ApplicationHistory = {
     id: number;
     actor_id: number | null;
-    from_status: 'submitted' | 'viewed' | 'in_consideration' | 'rejected' | 'withdrawn' | null;
-    to_status: 'submitted' | 'viewed' | 'in_consideration' | 'rejected' | 'withdrawn';
+    from_status: 'submitted' | 'viewed' | 'in_consideration' | 'hired' | 'rejected' | 'withdrawn' | null;
+    to_status: 'submitted' | 'viewed' | 'in_consideration' | 'hired' | 'rejected' | 'withdrawn';
     note: string | null;
     admin_override: boolean;
     occurred_at: string;
@@ -1946,7 +2047,7 @@ export type Application = {
     job_id: string;
     organization_id: number;
     applicant_id: number;
-    status: 'submitted' | 'viewed' | 'in_consideration' | 'rejected' | 'withdrawn';
+    status: 'submitted' | 'viewed' | 'in_consideration' | 'hired' | 'rejected' | 'withdrawn';
     cover_letter: string | null;
     applied_at: string;
     viewed_at: string | null;
@@ -1955,6 +2056,10 @@ export type Application = {
      */
     contacts_accessed_at: string | null;
     in_consideration_at: string | null;
+    /**
+     * Set when the company marks the applicant hired. Hired is final for the employer and applicant.
+     */
+    hired_at: string | null;
     rejected_at: string | null;
     withdrawn_at: string | null;
     job: ApplicationJob;
@@ -1978,13 +2083,13 @@ export type EmployerApplication = Application & {
      */
     cv_file_id: number;
     ranking?: CvApplicationMatch | null;
-    allowed_transitions?: Array<'viewed' | 'in_consideration' | 'rejected'>;
+    allowed_transitions?: Array<'viewed' | 'in_consideration' | 'hired' | 'rejected'>;
     privacy_notice?: string;
 };
 
 export type InAppNotification = {
     id: string;
-    type: 'application_submitted' | 'application_viewed' | 'application_in_consideration' | 'application_rejected' | 'application_withdrawn' | 'application_applicant_milestone' | 'membership_invitation_accepted' | 'subscription_team_limit_warning' | 'subscription_team_limit_reached' | 'subscription_vacancy_limit_warning' | 'subscription_vacancy_limit_reached' | 'vacancy_expiring' | 'vacancy_expired' | 'support_case_activity' | 'operational_announcement';
+    type: 'application_submitted' | 'application_viewed' | 'application_in_consideration' | 'application_hired' | 'placement_shared' | 'application_rejected' | 'application_withdrawn' | 'application_applicant_milestone' | 'membership_invitation_accepted' | 'subscription_team_limit_warning' | 'subscription_team_limit_reached' | 'subscription_vacancy_limit_warning' | 'subscription_vacancy_limit_reached' | 'vacancy_expiring' | 'vacancy_expired' | 'support_case_activity' | 'operational_announcement';
     category: 'application' | 'vacancy' | 'team' | 'support' | 'announcement';
     title: string;
     body: string;
@@ -2083,6 +2188,124 @@ export type LocationCity = {
 export type LocationCatalog = {
     countries: Array<ReferenceItem>;
     cities: Array<LocationCity>;
+};
+
+export type PlacementCountry = {
+    code: string;
+    name_en: string;
+    name_ar: string;
+} | null;
+
+export type PlacementHire = {
+    application_id: string;
+    applied_at: string;
+    hired_at: string;
+    candidate: {
+        name: string;
+        email: string;
+        phone: string;
+        gender: 'male' | 'female' | 'other' | 'prefer_not_to_say' | null;
+        age: number | null;
+        nationality: PlacementCountry;
+        country: PlacementCountry;
+        city: string | null;
+    };
+    job: {
+        id: string;
+        title: string;
+        city: string | null;
+        country: PlacementCountry;
+        employment_type: string;
+        workplace_type: string;
+        salary_min: string | null;
+        salary_max: string | null;
+        currency: string | null;
+    };
+    company: {
+        id: number;
+        name: string;
+        email: string | null;
+        phone: string | null;
+        city: string | null;
+        country: {
+            name_en: string;
+            name_ar: string;
+        } | null;
+    };
+    shared_count: number;
+    last_shared: {
+        office_name: string;
+        sent_at: string;
+    } | null;
+};
+
+export type PlacementBreakdownItem = {
+    key: string | null;
+    label_en: string | null;
+    label_ar: string | null;
+    count: number;
+    emails?: number;
+};
+
+export type PlacementAnalytics = {
+    range: {
+        from: string;
+        to: string;
+    };
+    totals: {
+        hires_all_time: number;
+        hires_in_range: number;
+        shared_in_range: number;
+        not_shared_all_time: number;
+        emails_in_range: number;
+        average_days_to_hire: number | null;
+    };
+    monthly: Array<{
+        month: string;
+        count: number;
+    }>;
+    by_company: Array<PlacementBreakdownItem>;
+    by_job_title: Array<PlacementBreakdownItem>;
+    by_nationality: Array<PlacementBreakdownItem>;
+    by_job_country: Array<PlacementBreakdownItem>;
+    by_gender: Array<PlacementBreakdownItem>;
+    by_office: Array<PlacementBreakdownItem>;
+};
+
+export type PlacementOffice = {
+    id: string;
+    name: string;
+    email: string;
+    phone: string | null;
+    notes: string | null;
+    status: 'active' | 'inactive';
+    created_at: string | null;
+    updated_at: string | null;
+};
+
+export type PlacementOfficeInput = {
+    name?: string;
+    email?: string;
+    phone?: string | null;
+    notes?: string | null;
+    status?: 'active' | 'inactive';
+};
+
+export type PlacementDispatch = {
+    id: string;
+    office: {
+        id: string;
+        name: string;
+    };
+    recipient_email: string;
+    note: string | null;
+    application_count: number;
+    sent_by: string | null;
+    sent_at: string;
+    applications: Array<{
+        id: string;
+        name: string;
+    }>;
 };
 
 export type Pagination = {
@@ -3403,7 +3626,7 @@ export type PublicMainLocationCatalogData = {
 
 export type PublicMainLocationCatalogResponses = {
     /**
-     * Cached bilingual first-level administrative regions for all 22 Arab countries; legacy cities are not offered as new choices. The cities property name is retained for compatibility.
+     * Cached bilingual catalog of every active ISO 3166-1 country and its active first-level administrative regions. The 22 Arab countries use hand-reviewed regions; other countries use open-data regions whose Arabic name falls back to the English name when no Arabic name exists. Legacy cities are not offered as new choices. The cities property name is retained for compatibility.
      */
     200: {
         data: LocationCatalog;
@@ -7365,7 +7588,7 @@ export type ListMyApplicationsData = {
     body?: never;
     path?: never;
     query?: {
-        status?: 'submitted' | 'viewed' | 'in_consideration' | 'rejected' | 'withdrawn';
+        status?: 'submitted' | 'viewed' | 'in_consideration' | 'hired' | 'rejected' | 'withdrawn';
         scope?: 'active' | 'withdrawn';
         search?: string;
         job_id?: string;
@@ -7488,7 +7711,7 @@ export type ListOrganizationApplicationsData = {
     body?: never;
     path?: never;
     query?: {
-        status?: 'submitted' | 'viewed' | 'in_consideration' | 'rejected' | 'withdrawn';
+        status?: 'submitted' | 'viewed' | 'in_consideration' | 'hired' | 'rejected' | 'withdrawn';
         job_id?: string;
         sort?: 'applied_at' | 'updated_at' | 'status' | 'rank';
         ranking_run_id?: string;
@@ -7723,6 +7946,33 @@ export type ConsiderOrganizationApplicationResponses = {
 
 export type ConsiderOrganizationApplicationResponse = ConsiderOrganizationApplicationResponses[keyof ConsiderOrganizationApplicationResponses];
 
+export type HireOrganizationApplicationData = {
+    body?: OptionalNote;
+    path: {
+        application: string;
+    };
+    query?: never;
+    url: '/me/organization/applications/{application}/hired';
+};
+
+export type HireOrganizationApplicationErrors = {
+    /**
+     * The operation violates a hierarchy, uniqueness, deletion, or administrator safeguard.
+     */
+    409: ErrorResponse;
+};
+
+export type HireOrganizationApplicationError = HireOrganizationApplicationErrors[keyof HireOrganizationApplicationErrors];
+
+export type HireOrganizationApplicationResponses = {
+    /**
+     * Employer application detail including applicant identity and CV snapshot ID.
+     */
+    200: EmployerApplicationResponse;
+};
+
+export type HireOrganizationApplicationResponse = HireOrganizationApplicationResponses[keyof HireOrganizationApplicationResponses];
+
 export type RejectOrganizationApplicationData = {
     body?: OptionalNote;
     path: {
@@ -7755,7 +8005,7 @@ export type ListAdminApplicationsData = {
     path?: never;
     query?: {
         search?: string;
-        status?: 'submitted' | 'viewed' | 'in_consideration' | 'rejected' | 'withdrawn';
+        status?: 'submitted' | 'viewed' | 'in_consideration' | 'hired' | 'rejected' | 'withdrawn';
         job_id?: string;
         organization_id?: number;
         candidate_id?: number;
@@ -7807,7 +8057,10 @@ export type GetAdminApplicationResponse = GetAdminApplicationResponses[keyof Get
 
 export type AdministrativelyTransitionApplicationData = {
     body: {
-        status: 'viewed' | 'in_consideration' | 'rejected';
+        /**
+         * Hired is final for employers; administrators may correct hired to in_consideration or rejected.
+         */
+        status: 'viewed' | 'in_consideration' | 'hired' | 'rejected';
         note: string;
     };
     path: {
@@ -7949,7 +8202,7 @@ export type ListMyNotificationsData = {
          */
         cursor?: string;
         unread?: boolean;
-        type?: 'application_submitted' | 'application_viewed' | 'application_in_consideration' | 'application_rejected' | 'application_withdrawn' | 'application_applicant_milestone' | 'membership_invitation_accepted' | 'subscription_team_limit_warning' | 'subscription_team_limit_reached' | 'subscription_vacancy_limit_warning' | 'subscription_vacancy_limit_reached' | 'vacancy_expiring' | 'vacancy_expired' | 'support_case_activity' | 'operational_announcement';
+        type?: 'application_submitted' | 'application_viewed' | 'application_in_consideration' | 'application_hired' | 'placement_shared' | 'application_rejected' | 'application_withdrawn' | 'application_applicant_milestone' | 'membership_invitation_accepted' | 'subscription_team_limit_warning' | 'subscription_team_limit_reached' | 'subscription_vacancy_limit_warning' | 'subscription_vacancy_limit_reached' | 'vacancy_expiring' | 'vacancy_expired' | 'support_case_activity' | 'operational_announcement';
         /**
          * Mutually exclusive with type.
          */
@@ -10723,6 +10976,416 @@ export type GetAdminAttentionCountsResponses = {
 };
 
 export type GetAdminAttentionCountsResponse = GetAdminAttentionCountsResponses[keyof GetAdminAttentionCountsResponses];
+
+export type ListAdminHiresData = {
+    body?: never;
+    path?: never;
+    query?: {
+        search?: string;
+        page?: number;
+        per_page?: number;
+        organization_id?: number;
+        shared?: 'yes' | 'no';
+        from?: string;
+        to?: string;
+    };
+    url: '/admin/placements/hires';
+};
+
+export type ListAdminHiresErrors = {
+    /**
+     * Authentication is required or no longer valid.
+     */
+    401: ErrorResponse;
+    /**
+     * Account is unavailable or the operation is not authorized.
+     */
+    403: ErrorResponse;
+    /**
+     * Input is invalid or the supplied identity/code/token is not accepted.
+     */
+    422: ErrorResponse;
+};
+
+export type ListAdminHiresError = ListAdminHiresErrors[keyof ListAdminHiresErrors];
+
+export type ListAdminHiresResponses = {
+    /**
+     * Hired candidates.
+     */
+    200: {
+        data: {
+            items: Array<PlacementHire>;
+        };
+        meta: {
+            pagination: Pagination;
+        };
+    };
+};
+
+export type ListAdminHiresResponse = ListAdminHiresResponses[keyof ListAdminHiresResponses];
+
+export type GetAdminHireAnalyticsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        from?: string;
+        to?: string;
+    };
+    url: '/admin/placements/analytics';
+};
+
+export type GetAdminHireAnalyticsErrors = {
+    /**
+     * Authentication is required or no longer valid.
+     */
+    401: ErrorResponse;
+    /**
+     * Account is unavailable or the operation is not authorized.
+     */
+    403: ErrorResponse;
+    /**
+     * Input is invalid or the supplied identity/code/token is not accepted.
+     */
+    422: ErrorResponse;
+};
+
+export type GetAdminHireAnalyticsError = GetAdminHireAnalyticsErrors[keyof GetAdminHireAnalyticsErrors];
+
+export type GetAdminHireAnalyticsResponses = {
+    /**
+     * Hire analytics.
+     */
+    200: {
+        data: {
+            analytics: PlacementAnalytics;
+        };
+    };
+};
+
+export type GetAdminHireAnalyticsResponse = GetAdminHireAnalyticsResponses[keyof GetAdminHireAnalyticsResponses];
+
+export type ListAdminPlacementOfficesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        include_inactive?: boolean;
+    };
+    url: '/admin/placements/offices';
+};
+
+export type ListAdminPlacementOfficesErrors = {
+    /**
+     * Authentication is required or no longer valid.
+     */
+    401: ErrorResponse;
+    /**
+     * Account is unavailable or the operation is not authorized.
+     */
+    403: ErrorResponse;
+};
+
+export type ListAdminPlacementOfficesError = ListAdminPlacementOfficesErrors[keyof ListAdminPlacementOfficesErrors];
+
+export type ListAdminPlacementOfficesResponses = {
+    /**
+     * Offices.
+     */
+    200: {
+        data: {
+            items: Array<PlacementOffice>;
+        };
+    };
+};
+
+export type ListAdminPlacementOfficesResponse = ListAdminPlacementOfficesResponses[keyof ListAdminPlacementOfficesResponses];
+
+export type CreateAdminPlacementOfficeData = {
+    body: PlacementOfficeInput;
+    path?: never;
+    query?: never;
+    url: '/admin/placements/offices';
+};
+
+export type CreateAdminPlacementOfficeErrors = {
+    /**
+     * Authentication is required or no longer valid.
+     */
+    401: ErrorResponse;
+    /**
+     * Account is unavailable or the operation is not authorized.
+     */
+    403: ErrorResponse;
+    /**
+     * Input is invalid or the supplied identity/code/token is not accepted.
+     */
+    422: ErrorResponse;
+};
+
+export type CreateAdminPlacementOfficeError = CreateAdminPlacementOfficeErrors[keyof CreateAdminPlacementOfficeErrors];
+
+export type CreateAdminPlacementOfficeResponses = {
+    /**
+     * Partner office.
+     */
+    201: {
+        data: {
+            office: PlacementOffice;
+        };
+    };
+};
+
+export type CreateAdminPlacementOfficeResponse = CreateAdminPlacementOfficeResponses[keyof CreateAdminPlacementOfficeResponses];
+
+export type DeleteAdminPlacementOfficeData = {
+    body?: never;
+    path: {
+        office: string;
+    };
+    query?: never;
+    url: '/admin/placements/offices/{office}';
+};
+
+export type DeleteAdminPlacementOfficeErrors = {
+    /**
+     * Authentication is required or no longer valid.
+     */
+    401: ErrorResponse;
+    /**
+     * Account is unavailable or the operation is not authorized.
+     */
+    403: ErrorResponse;
+    /**
+     * The requested record does not exist.
+     */
+    404: ErrorResponse;
+    /**
+     * The operation violates a hierarchy, uniqueness, deletion, or administrator safeguard.
+     */
+    409: ErrorResponse;
+};
+
+export type DeleteAdminPlacementOfficeError = DeleteAdminPlacementOfficeErrors[keyof DeleteAdminPlacementOfficeErrors];
+
+export type DeleteAdminPlacementOfficeResponses = {
+    /**
+     * Deleted.
+     */
+    200: unknown;
+};
+
+export type UpdateAdminPlacementOfficeData = {
+    body: PlacementOfficeInput;
+    path: {
+        office: string;
+    };
+    query?: never;
+    url: '/admin/placements/offices/{office}';
+};
+
+export type UpdateAdminPlacementOfficeErrors = {
+    /**
+     * Authentication is required or no longer valid.
+     */
+    401: ErrorResponse;
+    /**
+     * Account is unavailable or the operation is not authorized.
+     */
+    403: ErrorResponse;
+    /**
+     * The requested record does not exist.
+     */
+    404: ErrorResponse;
+    /**
+     * Input is invalid or the supplied identity/code/token is not accepted.
+     */
+    422: ErrorResponse;
+};
+
+export type UpdateAdminPlacementOfficeError = UpdateAdminPlacementOfficeErrors[keyof UpdateAdminPlacementOfficeErrors];
+
+export type UpdateAdminPlacementOfficeResponses = {
+    /**
+     * Partner office.
+     */
+    200: {
+        data: {
+            office: PlacementOffice;
+        };
+    };
+};
+
+export type UpdateAdminPlacementOfficeResponse = UpdateAdminPlacementOfficeResponses[keyof UpdateAdminPlacementOfficeResponses];
+
+export type ListAdminPlacementDispatchesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        page?: number;
+        per_page?: number;
+    };
+    url: '/admin/placements/dispatches';
+};
+
+export type ListAdminPlacementDispatchesErrors = {
+    /**
+     * Authentication is required or no longer valid.
+     */
+    401: ErrorResponse;
+    /**
+     * Account is unavailable or the operation is not authorized.
+     */
+    403: ErrorResponse;
+};
+
+export type ListAdminPlacementDispatchesError = ListAdminPlacementDispatchesErrors[keyof ListAdminPlacementDispatchesErrors];
+
+export type ListAdminPlacementDispatchesResponses = {
+    /**
+     * Sent emails.
+     */
+    200: {
+        data: {
+            items: Array<PlacementDispatch>;
+        };
+        meta: {
+            pagination: Pagination;
+        };
+    };
+};
+
+export type ListAdminPlacementDispatchesResponse = ListAdminPlacementDispatchesResponses[keyof ListAdminPlacementDispatchesResponses];
+
+export type SendAdminPlacementDispatchData = {
+    body: {
+        office_id: string;
+        application_ids: Array<string>;
+        note?: string | null;
+        confirmed: true;
+    };
+    path?: never;
+    query?: never;
+    url: '/admin/placements/dispatches';
+};
+
+export type SendAdminPlacementDispatchErrors = {
+    /**
+     * Authentication is required or no longer valid.
+     */
+    401: ErrorResponse;
+    /**
+     * Account is unavailable or the operation is not authorized.
+     */
+    403: ErrorResponse;
+    /**
+     * The requested record does not exist.
+     */
+    404: ErrorResponse;
+    /**
+     * The operation violates a hierarchy, uniqueness, deletion, or administrator safeguard.
+     */
+    409: ErrorResponse;
+    /**
+     * Input is invalid or the supplied identity/code/token is not accepted.
+     */
+    422: ErrorResponse;
+    /**
+     * Send rate limit exceeded
+     */
+    429: unknown;
+};
+
+export type SendAdminPlacementDispatchError = SendAdminPlacementDispatchErrors[keyof SendAdminPlacementDispatchErrors];
+
+export type SendAdminPlacementDispatchResponses = {
+    /**
+     * Email queued.
+     */
+    201: {
+        data: {
+            dispatch: {
+                id: string;
+                office: {
+                    id: string;
+                    name: string;
+                };
+                recipient_email: string;
+                application_count: number;
+                sent_at: string | null;
+            };
+        };
+    };
+};
+
+export type SendAdminPlacementDispatchResponse = SendAdminPlacementDispatchResponses[keyof SendAdminPlacementDispatchResponses];
+
+export type ListAdminBillingPlansData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/admin/billing/plans';
+};
+
+export type ListAdminBillingPlansErrors = {
+    /**
+     * Authentication is required or no longer valid.
+     */
+    401: ErrorResponse;
+    /**
+     * Account is unavailable or the operation is not authorized.
+     */
+    403: ErrorResponse;
+};
+
+export type ListAdminBillingPlansError = ListAdminBillingPlansErrors[keyof ListAdminBillingPlansErrors];
+
+export type ListAdminBillingPlansResponses = {
+    /**
+     * All plans with effective settings.
+     */
+    200: AdminBillingPlansResponse;
+};
+
+export type ListAdminBillingPlansResponse = ListAdminBillingPlansResponses[keyof ListAdminBillingPlansResponses];
+
+export type UpdateAdminBillingPlanData = {
+    body: AdminBillingPlanUpdate;
+    path: {
+        plan: 'starter' | 'professional' | 'business';
+    };
+    query?: never;
+    url: '/admin/billing/plans/{plan}';
+};
+
+export type UpdateAdminBillingPlanErrors = {
+    /**
+     * Authentication is required or no longer valid.
+     */
+    401: ErrorResponse;
+    /**
+     * Account is unavailable or the operation is not authorized.
+     */
+    403: ErrorResponse;
+    /**
+     * Input is invalid or the supplied identity/code/token is not accepted.
+     */
+    422: ErrorResponse;
+    /**
+     * Plan update rate limit exceeded
+     */
+    429: unknown;
+};
+
+export type UpdateAdminBillingPlanError = UpdateAdminBillingPlanErrors[keyof UpdateAdminBillingPlanErrors];
+
+export type UpdateAdminBillingPlanResponses = {
+    /**
+     * Updated plan.
+     */
+    200: AdminBillingPlanResponse;
+};
+
+export type UpdateAdminBillingPlanResponse = UpdateAdminBillingPlanResponses[keyof UpdateAdminBillingPlanResponses];
 
 export type ListAdminBillingSubscriptionsData = {
     body?: never;

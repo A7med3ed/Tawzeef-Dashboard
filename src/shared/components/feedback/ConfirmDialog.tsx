@@ -5,6 +5,8 @@ import {AdminFormErrors, RequiredMark} from "@/shared/components/forms/AdminForm
 import {requiredText} from "@/shared/validation/filters/filterSchema";
 import { useEffect } from "react";
 import { ResponsiveSelect } from "@/shared/components/forms/ResponsiveSelect";
+import { tr } from "@/i18n";
+import { useT } from "@/i18n/react";
 
 export type ConfirmDialogState = {
   title: string;
@@ -38,7 +40,8 @@ export function ConfirmDialog({
   error?: string;
   confirmDisabled?: boolean;
 }) {
-  const form = useAdminForm({ initialValues: { reason, reasonCode }, enableReinitialize: true, validationSchema: yup.object({ reason: state?.requireReason ? requiredText("Reason", 1000) : yup.string().max(1000), reasonCode: state?.reasonOptions?.length ? yup.string().oneOf(state.reasonOptions.map((option) => option.value)).required() : yup.string() }), onSubmit: () => onConfirm() });
+  useT();
+  const form = useAdminForm({ initialValues: { reason, reasonCode }, enableReinitialize: true, validationSchema: yup.object({ reason: state?.requireReason ? requiredText(() => tr("ui:confirmDialog.reason"), 1000) : yup.string().max(1000), reasonCode: state?.reasonOptions?.length ? yup.string().oneOf(state.reasonOptions.map((option) => option.value)).required() : yup.string() }), onSubmit: () => onConfirm() });
   useEffect(() => {
     if (!state) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -63,14 +66,14 @@ export function ConfirmDialog({
         <form noValidate onSubmit={form.handleSubmit}>
         {state.requireReason ? (
           <>
-          {state.reasonOptions?.length ? <label className="field"><span>Reason category</span><ResponsiveSelect mobileTitle="Select reason category" value={reasonCode} onChange={(event) => onReasonCodeChange?.(event.target.value)}>{state.reasonOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</ResponsiveSelect></label> : null}
+          {state.reasonOptions?.length ? <label className="field"><span>{tr("ui:confirmDialog.reasonCategory")}</span><ResponsiveSelect mobileTitle={tr("ui:confirmDialog.selectReasonCategory")} value={reasonCode} onChange={(event) => onReasonCodeChange?.(event.target.value)}>{state.reasonOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</ResponsiveSelect></label> : null}
           <label className="field dialog__reason">
-            <span>Reason <RequiredMark /></span>
+            <span>{tr("ui:confirmDialog.reason")}{" "}<RequiredMark /></span>
             <textarea
               autoFocus
               maxLength={1000}
               onChange={(event) => onReasonChange(event.target.value)}
-              placeholder="Record a clear reason for the audit trail"
+              placeholder={tr("ui:confirmDialog.recordAClearReasonForThe")}
               rows={4}
               value={reason}
             />
@@ -80,15 +83,13 @@ export function ConfirmDialog({
         <AdminFormErrors form={form} />
         {error ? <ErrorState variant="inline" message={<>{error}</>}  className="form-error" /> : null}
         <div className="dialog__actions">
-          <button className="button button--secondary" disabled={busy} onClick={onCancel} type="button">
-            Cancel
-          </button>
+          <button className="button button--secondary" disabled={busy} onClick={onCancel} type="button">{tr("ui:confirmDialog.cancel")}</button>
           <button
             className={`button ${state.tone === "danger" ? "button--danger" : "button--primary"}`}
             disabled={busy || confirmDisabled}
             type="submit"
           >
-            {busy ? "Working…" : state.confirmLabel}
+            {busy ? tr("ui:confirmDialog.working") : state.confirmLabel}
           </button>
         </div>
         </form>

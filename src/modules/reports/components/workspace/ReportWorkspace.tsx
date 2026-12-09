@@ -41,6 +41,9 @@ import {useAdminForm} from "@/shared/hooks/forms/useAdminForm";
 import {requiredText} from "@/shared/validation/filters/filterSchema";
 import {formatDate} from "@/shared/utils/dates/formatDate";
 import {humanize} from "@/shared/utils/text/humanize";
+import { tr } from "@/i18n";
+import { useT } from "@/i18n/react";
+
 
 type Filters = { section: AdvancedReport["section"]; from: string; to: string };
 type Confirmation =
@@ -81,15 +84,16 @@ function ToolSummary({
 }
 
 function FilterContext({ filters }: { filters: Filters }) {
+  useT();
   return (
-    <div className="report-tools__context" aria-label="Applied report filters">
+    <div className="report-tools__context" aria-label={tr("reports:filterContext.appliedReportFilters")}>
       <span>
         <BarChart3 size={14} aria-hidden="true" />
         {humanize(filters.section)}
       </span>
       <span>
         <CalendarDays size={14} aria-hidden="true" />
-        {filters.from} – {filters.to} <small>UTC</small>
+        {filters.from} – {filters.to} <small>{tr("reports:filterContext.utc")}</small>
       </span>
     </div>
   );
@@ -102,6 +106,7 @@ export function ReportWorkspace({
   filters: Filters;
   onApply: (filters: Filters) => void;
 }) {
+  useT();
   const { can } = useAdminSession();
   const realtime = useAdminRealtime("reports");
   const client = useQueryClient();
@@ -139,14 +144,14 @@ export function ReportWorkspace({
       workspaceApi.saveView({ name: name.trim(), ...filters }, editing?.id),
     onSuccess: async () => {
       setEditing(null);
-      setNotice("Saved report view.");
+      setNotice(tr("reports:reportWorkspace.savedReportView"));
       await client.invalidateQueries({ queryKey: ["admin-report-views"] });
     },
   });
   const form = useAdminForm({
     initialValues: { name: editing?.name ?? "" },
     enableReinitialize: true,
-    validationSchema: yup.object({ name: requiredText("View name", 80) }),
+    validationSchema: yup.object({ name: requiredText(() => tr("reports:reportWorkspace.viewName"), 80) }),
     onSubmit: async (values) => {
       try {
         await save.mutateAsync(values.name);
@@ -171,8 +176,8 @@ export function ReportWorkspace({
     onSuccess: async (_data, value) => {
       setNotice(
         value.type === "delete"
-          ? "Saved view deleted."
-          : "Aggregate export queued.",
+          ? tr("reports:reportWorkspace.savedViewDeleted")
+          : tr("reports:reportWorkspace.aggregateExportQueued"),
       );
       setConfirm(null);
       setReason("");
@@ -215,7 +220,7 @@ export function ReportWorkspace({
       }
     } catch (error) {
       setDownloadError(
-        error instanceof Error ? error.message : "Download failed.",
+        error instanceof Error ? error.message : tr("reports:reportWorkspace.downloadFailed"),
       );
     } finally {
       setDownloading(null);
@@ -231,19 +236,16 @@ export function ReportWorkspace({
       ) : null}
       <details className="panel report-tools">
         <ToolSummary
-          title="Saved report views"
-          description="Private shortcuts to your report filters"
+          title={tr("reports:reportWorkspace.savedReportViews")}
+          description={tr("reports:reportWorkspace.privateShortcutsToYourReportFilters")}
           icon={Bookmark}
           count={views.data ? `${views.data.items.length} / 25` : undefined}
         />
         <div className="report-tools__body">
-          <p className="muted">
-            Save the section and UTC dates only—not report data. Keep up to 25
-            private views.
-          </p>
+          <p className="muted">{tr("reports:reportWorkspace.saveTheSectionAndUtcDates")}</p>
           <div className="report-tools__editor">
             <p className="report-tools__eyebrow">
-              {editing ? "Editing saved view" : "Current report filters"}
+              {editing ? tr("reports:reportWorkspace.editingSavedView") : tr("reports:reportWorkspace.currentReportFilters")}
             </p>
             <FilterContext filters={filters} />
             <form
@@ -252,10 +254,10 @@ export function ReportWorkspace({
               onSubmit={form.handleSubmit}
             >
               <label className="field">
-                <span>View name</span>
+                <span>{tr("reports:reportWorkspace.viewName")}</span>
                 <input
                   maxLength={80}
-                  placeholder="e.g. Monthly learning review"
+                  placeholder={tr("reports:reportWorkspace.eGMonthlyLearningReview")}
                   value={form.values.name}
                   onChange={(event) =>
                     void form.setFieldValue("name", event.target.value)
@@ -269,16 +271,14 @@ export function ReportWorkspace({
                   disabled={form.isSubmitting}
                 >
                   <Save size={15} aria-hidden="true" />
-                  {editing ? "Update selected view" : "Save current view"}
+                  {editing ? tr("reports:reportWorkspace.updateSelectedView") : tr("reports:reportWorkspace.saveCurrentView")}
                 </button>
                 {editing ? (
                   <button
                     type="button"
                     className="button button--secondary"
                     onClick={() => setEditing(null)}
-                  >
-                    Cancel edit
-                  </button>
+                  >{tr("reports:reportWorkspace.cancelEdit")}</button>
                 ) : null}
               </div>
             </form>
@@ -292,7 +292,7 @@ export function ReportWorkspace({
             ) : null}
           </div>
           {views.isPending ? (
-            <SectionLoadingState label="Loading saved views…" />
+            <SectionLoadingState label={tr("reports:reportWorkspace.loadingSavedViews")} />
           ) : views.error ? (
             <ErrorState
               error={views.error}
@@ -308,11 +308,9 @@ export function ReportWorkspace({
                 >
                   <div className="report-view-card__identity">
                     <strong>{view.name}</strong>
-                    <small>
-                      {humanize(view.section)} · {view.from} – {view.to} UTC
-                    </small>
+                    <small>{tr("reports:reportWorkspace.utc", { value: humanize(view.section), from: view.from, to: view.to })}</small>
                     {editing?.id === view.id ? (
-                      <span className="report-view-card__editing">Editing</span>
+                      <span className="report-view-card__editing">{tr("reports:reportWorkspace.editing")}</span>
                     ) : null}
                   </div>
                   <div className="report-tools__actions">
@@ -328,9 +326,7 @@ export function ReportWorkspace({
                         })
                       }
                     >
-                      <Play size={14} aria-hidden="true" />
-                      Apply view
-                    </button>
+                      <Play size={14} aria-hidden="true" />{tr("reports:reportWorkspace.applyView")}</button>
                     <button
                       type="button"
                       className="button button--secondary button--small"
@@ -344,17 +340,13 @@ export function ReportWorkspace({
                         setEditing(view);
                       }}
                     >
-                      <Pencil size={14} aria-hidden="true" />
-                      Edit view
-                    </button>
+                      <Pencil size={14} aria-hidden="true" />{tr("reports:reportWorkspace.editView")}</button>
                     <button
                       type="button"
                       className="button button--secondary button--small report-tools__delete"
                       onClick={() => open({ type: "delete", view })}
                     >
-                      <Trash2 size={14} aria-hidden="true" />
-                      Delete view
-                    </button>
+                      <Trash2 size={14} aria-hidden="true" />{tr("reports:reportWorkspace.deleteView")}</button>
                   </div>
                 </li>
               ))}
@@ -363,8 +355,8 @@ export function ReportWorkspace({
             <EmptyState
               icon={Bookmark}
               size="compact"
-              title="No saved report views."
-              message="Name the current filters above to reuse them later."
+              title={tr("reports:reportWorkspace.noSavedReportViews")}
+              message={tr("reports:reportWorkspace.nameTheCurrentFiltersAboveTo")}
             />
           )}
         </div>
@@ -372,8 +364,8 @@ export function ReportWorkspace({
       {canExport ? (
         <details className="panel report-tools">
           <ToolSummary
-            title="Queued report exports"
-            description="Fresh aggregates in private, downloadable CSVs"
+            title={tr("reports:reportWorkspace.queuedReportExports")}
+            description={tr("reports:reportWorkspace.freshAggregatesInPrivateDownloadableCsvs")}
             icon={FileDown}
             count={
               exportCount !== undefined
@@ -382,14 +374,10 @@ export function ReportWorkspace({
             }
           />
           <div className="report-tools__body">
-            <p className="muted">
-              Download an up-to-date summary report with metric definitions and
-              currency units, without individual personal records. The report
-              covers your selected filters, not just the visible page.
-            </p>
+            <p className="muted">{tr("reports:reportWorkspace.downloadAnUpToDateSummary")}</p>
             <div className="report-tools__toolbar">
               <div>
-                <p className="report-tools__eyebrow">Export current report</p>
+                <p className="report-tools__eyebrow">{tr("reports:reportWorkspace.exportCurrentReport")}</p>
                 <FilterContext filters={filters} />
               </div>
               <div className="report-tools__actions">
@@ -405,18 +393,14 @@ export function ReportWorkspace({
                     })
                   }
                 >
-                  <FileDown size={15} aria-hidden="true" />
-                  Queue aggregate CSV
-                </button>
+                  <FileDown size={15} aria-hidden="true" />{tr("reports:reportWorkspace.queueAggregateCsv")}</button>
                 <button
                   type="button"
                   className="button button--secondary"
                   disabled={exports.isFetching}
                   onClick={() => void exports.refetch({ cancelRefetch: false })}
                 >
-                  <RefreshCw size={15} aria-hidden="true" />
-                  Refresh exports
-                </button>
+                  <RefreshCw size={15} aria-hidden="true" />{tr("reports:reportWorkspace.refreshExports")}</button>
               </div>
             </div>
             {downloadError ? (
@@ -427,7 +411,7 @@ export function ReportWorkspace({
               />
             ) : null}
             {exports.isPending ? (
-              <SectionLoadingState label="Loading export history…" />
+              <SectionLoadingState label={tr("reports:reportWorkspace.loadingExportHistory")} />
             ) : exports.error ? (
               <ErrorState
                 error={exports.error}
@@ -438,13 +422,13 @@ export function ReportWorkspace({
               <>
                 <div className="table-scroll report-tools__table">
                   <table className="report-export-table">
-                    <caption className="sr-only">Owned report exports</caption>
+                    <caption className="sr-only">{tr("reports:reportWorkspace.ownedReportExports")}</caption>
                     <thead>
                       <tr>
-                        <th scope="col">Report and range</th>
-                        <th scope="col">Status</th>
-                        <th scope="col">Created / expires</th>
-                        <th scope="col">Actions</th>
+                        <th scope="col">{tr("reports:reportWorkspace.reportAndRange")}</th>
+                        <th scope="col">{tr("reports:reportWorkspace.status")}</th>
+                        <th scope="col">{tr("reports:reportWorkspace.createdExpires")}</th>
+                        <th scope="col">{tr("reports:reportWorkspace.actions")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -452,9 +436,7 @@ export function ReportWorkspace({
                         <tr key={item.id}>
                           <td>
                             <strong>{humanize(item.section)}</strong>
-                            <small className="report-cell-caption">
-                              {item.from} – {item.to} UTC
-                            </small>
+                            <small className="report-cell-caption">{tr("reports:reportWorkspace.utc_b5684a", { from: item.from, to: item.to })}</small>
                           </td>
                           <td>
                             <StatusPill value={item.status} />
@@ -468,8 +450,8 @@ export function ReportWorkspace({
                             {formatDate(item.created_at, true)}
                             <small className="report-cell-caption">
                               {item.expires_at
-                                ? `Expires ${formatDate(item.expires_at, true)}`
-                                : "No artifact yet"}
+                                ? tr("reports:reportWorkspace.expires", { value: formatDate(item.expires_at, true) })
+                                : tr("reports:reportWorkspace.noArtifactYet")}
                             </small>
                           </td>
                           <td>
@@ -484,9 +466,7 @@ export function ReportWorkspace({
                                   }
                                   onClick={() => void download(item)}
                                 >
-                                  <Download size={14} aria-hidden="true" />
-                                  Download CSV
-                                </button>
+                                  <Download size={14} aria-hidden="true" />{tr("reports:reportWorkspace.downloadCsv")}</button>
                               ) : null}
                               {item.retryable ? (
                                 <button
@@ -495,9 +475,7 @@ export function ReportWorkspace({
                                   disabled={!allowed(item.section)}
                                   onClick={() => open({ type: "retry", item })}
                                 >
-                                  <RefreshCw size={14} aria-hidden="true" />
-                                  Retry export
-                                </button>
+                                  <RefreshCw size={14} aria-hidden="true" />{tr("reports:reportWorkspace.retryExport")}</button>
                               ) : null}
                             </div>
                           </td>
@@ -511,8 +489,8 @@ export function ReportWorkspace({
               <EmptyState
                 icon={FileDown}
                 size="compact"
-                title="No report exports yet."
-                message="Queue an aggregate CSV above. Its status and download will appear here."
+                title={tr("reports:reportWorkspace.noReportExportsYet")}
+                message={tr("reports:reportWorkspace.queueAnAggregateCsvAboveIts")}
               />
             )}
             {!exports.error ? (
@@ -531,9 +509,7 @@ export function ReportWorkspace({
         </details>
       ) : (
         <p className="report-tools__restricted">
-          <LockKeyhole size={16} aria-hidden="true" />
-          Queued exports require the separate reports.export permission.
-        </p>
+          <LockKeyhole size={16} aria-hidden="true" />{tr("reports:reportWorkspace.queuedExportsRequireTheSeparateReports")}</p>
       )}
       <ConfirmDialog
         state={
@@ -541,22 +517,22 @@ export function ReportWorkspace({
             ? {
                 title:
                   confirm.type === "delete"
-                    ? "Delete saved view?"
+                    ? tr("reports:reportWorkspace.deleteViewTitle")
                     : confirm.type === "retry"
-                      ? "Retry aggregate export?"
-                      : "Queue aggregate export?",
+                      ? tr("reports:reportWorkspace.retryExportTitle")
+                      : tr("reports:reportWorkspace.queueExportTitle"),
                 message:
                   confirm.type === "delete"
-                    ? `Delete ${confirm.view.name}? This removes preferences only.`
+                    ? tr("reports:reportWorkspace.deleteViewMessage", { name: confirm.view.name })
                     : confirm.type === "retry"
-                      ? "Regenerate the failed aggregate export using your current permissions."
-                      : `Export ${humanize(confirm.filters.section)} for ${confirm.filters.from} – ${confirm.filters.to} UTC. No personal records are included.`,
+                      ? tr("reports:reportWorkspace.retryExportMessage")
+                      : tr("reports:reportWorkspace.queueExportMessage", { section: humanize(confirm.filters.section), from: confirm.filters.from, to: confirm.filters.to }),
                 confirmLabel:
                   confirm.type === "delete"
-                    ? "Delete view"
+                    ? tr("reports:reportWorkspace.deleteView")
                     : confirm.type === "retry"
-                      ? "Retry export"
-                      : "Queue export",
+                      ? tr("reports:reportWorkspace.retryExport")
+                      : tr("reports:reportWorkspace.queueExport"),
                 requireReason: confirm.type !== "delete",
                 tone: confirm.type === "delete" ? "danger" : "primary",
               }

@@ -5,7 +5,7 @@ import { batchAuthorizer, channelAuthorizer } from "./runtime/authorization";
 import { sharedPusher } from "./runtime/sharedConnection";
 import { appConfig } from "@/shared/config/env";
 const apiBaseUrl = new URL(appConfig.apiBaseUrl, window.location.origin);
-const configuredKey = (import.meta.env.VITE_REVERB_admin_KEY ?? (import.meta.env.DEV ? appConfig.reverb.key : "")).trim();
+const configuredKey = (import.meta.env.VITE_REVERB_APP_KEY ?? (import.meta.env.DEV ? appConfig.reverb.key : "")).trim();
 const scheme = (import.meta.env.VITE_REVERB_SCHEME ?? apiBaseUrl.protocol.replace(":", "")).toLowerCase();
 const port = Number(import.meta.env.VITE_REVERB_PORT || apiBaseUrl.port || (scheme === "https" ? 443 : 80));
 export const realtimeConfigured = configuredKey.length > 0;

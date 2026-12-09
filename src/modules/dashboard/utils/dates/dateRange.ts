@@ -1,3 +1,4 @@
+import { intlLocale } from "@/i18n/format";
 export type DateRange = { from: string; to: string };
 
 export function isoDate(date: Date) {
@@ -12,7 +13,7 @@ export function latestRange(days: number): DateRange {
 }
 
 export function shortDate(value: string, withYear = false) {
-  return new Intl.DateTimeFormat("en", {
+  return new Intl.DateTimeFormat(intlLocale(), {
     month: "short",
     day: "numeric",
     ...(withYear ? { year: "numeric" } : {}),

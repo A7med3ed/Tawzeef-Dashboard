@@ -1,4 +1,5 @@
 import { sharedReadConnection } from "./sharedConnection";
+import { tr } from "@/i18n";
 
 const cooldowns = new Map<string, number>(), scopes = new Map<string, string>();
 const queue: { run: () => void; reject: (reason: unknown) => void; signal?: AbortSignal | null }[] = [];
@@ -14,7 +15,7 @@ function limitedFetch(url: string, init: RequestInit): Promise<Response> {
     init.signal?.addEventListener("abort", abort, { once: true }); queue.push(task); drain();
   });
 }
-function throttled(wait: number, scope: string, status = 429) { return new Response(JSON.stringify({ message: status === 503 ? "The API is busy. Please retry shortly." : "Too many requests.", code: status === 503 ? "CAPACITY_UNAVAILABLE" : "TOO_MANY_REQUESTS" }), { status, headers: { "Content-Type": "application/json", "Retry-After": String(Math.max(1, Math.ceil(wait / 1000))), "X-RateLimit-Scope": scope } }); }
+function throttled(wait: number, scope: string, status = 429) { return new Response(JSON.stringify({ message: status === 503 ? tr("common:error.busy") : tr("common:error.rateLimit"), code: status === 503 ? "CAPACITY_UNAVAILABLE" : "TOO_MANY_REQUESTS" }), { status, headers: { "Content-Type": "application/json", "Retry-After": String(Math.max(1, Math.ceil(wait / 1000))), "X-RateLimit-Scope": scope } }); }
 export function resetRequestPolicy() { cooldowns.clear(); scopes.clear(); sharedReadConnection()?.invalidate(); }
 export async function policyFetch(url: string, init: RequestInit): Promise<Response> {
   const method = (init.method ?? "GET").toUpperCase(); const path = new URL(url).pathname;

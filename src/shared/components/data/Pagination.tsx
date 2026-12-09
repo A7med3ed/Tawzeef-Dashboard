@@ -1,6 +1,8 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect } from "react";
 import type { Pagination as PaginationData } from "@/shared/services/generated/types.gen";
+import { tr } from "@/i18n";
+import { useT } from "@/i18n/react";
 
 export function Pagination({
   value,
@@ -13,6 +15,7 @@ export function Pagination({
   busy?: boolean;
   currentPage?: number;
 }) {
+  useT();
   const currentPage = value?.current_page;
   const lastPage = value?.last_page;
   useEffect(() => {
@@ -21,25 +24,25 @@ export function Pagination({
   if (!value || value.last_page <= 1) return null;
   const page = requestedPage ?? value.current_page;
   return (
-    <nav className="pagination" aria-label="Pagination" aria-busy={busy}>
+    <nav className="pagination" aria-label={tr("ui:pagination.pagination")} aria-busy={busy}>
       <button
         className="button button--secondary button--icon"
         disabled={busy || page <= 1}
         onClick={() => onChange(page - 1)}
         type="button"
-        aria-label="Previous page"
+        aria-label={tr("ui:pagination.previousPage")}
       >
         <ChevronLeft size={18} />
       </button>
       <span>
-        Page <strong>{page}</strong> of {value.last_page} · {value.total} records
+        {tr("ui:pagination.summary", { page, lastPage: value.last_page, total: value.total })}
       </span>
       <button
         className="button button--secondary button--icon"
         disabled={busy || page >= value.last_page}
         onClick={() => onChange(page + 1)}
         type="button"
-        aria-label="Next page"
+        aria-label={tr("ui:pagination.nextPage")}
       >
         <ChevronRight size={18} />
       </button>

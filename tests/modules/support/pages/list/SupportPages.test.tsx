@@ -79,7 +79,7 @@ it("separates public/internal drafts, applies safe templates, and refreshes repo
   fireEvent.click(screen.getByRole("button", { name: "Public reply" }));
   expect(screen.getByLabelText("Public reply message")).toHaveValue("Public draft");
   fireEvent.change(screen.getByLabelText("Reply template", { selector: "select" }), { target: { value: "details" } });
-  expect(screen.getByLabelText("Public reply message")).toHaveDisplayValue(/Do not send passwords/);
+  await waitFor(() => expect(screen.getByLabelText("Public reply message")).toHaveDisplayValue(/Do not send passwords/));
   const send = screen.getByRole("button", { name: "Send reply" }); fireEvent.click(send); fireEvent.click(send);
   await waitFor(() => expect(supportApi.message).toHaveBeenCalledTimes(1));
   expect(supportApi.message).toHaveBeenCalledWith("case-a", expect.not.stringContaining("Private investigation"), "customer");

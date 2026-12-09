@@ -30,7 +30,7 @@ describe("shared admin location catalog", () => {
     fireEvent.click(screen.getByRole("option", { name: "Dakahlia" }));
     expect(change).toHaveBeenCalledWith("Dakahlia");
     expect(apiClient).toHaveBeenCalledTimes(1);
-    expect(apiClient).toHaveBeenCalledWith("/references/locations?catalog=administrative-v2", expect.objectContaining({ suppressUnauthorizedEvent: true }));
+    expect(apiClient).toHaveBeenCalledWith("/references/locations?catalog=administrative-v3", expect.objectContaining({ suppressUnauthorizedEvent: true }));
   });
   it("exposes all 69 regions through bounded pages and selects the final region", async () => {
     const change = vi.fn();

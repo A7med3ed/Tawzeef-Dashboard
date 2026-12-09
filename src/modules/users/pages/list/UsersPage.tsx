@@ -18,8 +18,11 @@ import { useQuery } from "@tanstack/react-query";
 import { Search,UsersRound } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { usersQueryKeys } from "../../services/queryKeys";
+import { tr } from "@/i18n";
+import { useT } from "@/i18n/react";
 
 export function UsersPage() {
+  useT();
   const [params, setParams] = useSearchParams();
   const initial: UserFilters = { search: params.get("search") ?? "", status: params.get("status") ?? "", role: params.get("role") ?? "", page: backendPage(params.get("page")) };
   const draftForm = useAdminForm({ initialValues: initial, enableReinitialize: true, validationSchema: filterSchema(initial), onSubmit: (draft) => apply({ ...draft, page: 1 }) }); const { values: draft, setValues: setDraft } = draftForm;
@@ -28,28 +31,28 @@ export function UsersPage() {
   const apply = (next: UserFilters) => setParams(filterSearchParams(next));
 
   return <>
-    <AdminPageHeader filters={filters} eyebrow="Identity and access" title="Users" description="Find accounts, review support context, and govern account access." />
+    <AdminPageHeader filters={filters} eyebrow={tr("users:usersPage.identityAndAccess")} title={tr("users:usersPage.users")} description={tr("users:usersPage.findAccountsReviewSupportContextAnd")} />
     <form className="filter-bar filter-bar--4" noValidate onSubmit={draftForm.handleSubmit}>
-      <label className="filter-bar__search"><span>Search</span><input placeholder="Name, email, or phone" value={draft.search} onChange={(event) => setDraft({ ...draft, search: event.target.value })} /></label>
-      <label><span>Status</span><ResponsiveSelect mobileTitle="Filter by account status" value={draft.status} onChange={(event) => setDraft({ ...draft, status: event.target.value })}><option value="">All statuses</option><option value="restricted">Restricted (suspended / blocked)</option><option value="pending">Pending</option><option value="active">Active</option><option value="suspended">Suspended</option><option value="blocked">Blocked</option></ResponsiveSelect></label>
-      <label><span>Role</span><ResponsiveSelect mobileTitle="Filter by account role" value={draft.role} onChange={(event) => setDraft({ ...draft, role: event.target.value })}><option value="">All roles</option><option value="admin">Platform Administrator</option><optgroup label="Employer"><option value="employer">Employer (all organization roles)</option>{["owner", "admin", "recruiter", "reviewer"].map((role) => <option key={role} value={"employer_" + role}>{employerLabel(role)}</option>)}</optgroup><option value="job_seeker">Job seeker</option></ResponsiveSelect></label>
-      <button className="button button--primary" type="submit"><Search size={17} /> Apply</button>
+      <label className="filter-bar__search"><span>{tr("users:usersPage.search")}</span><input placeholder={tr("users:usersPage.nameEmailOrPhone")} value={draft.search} onChange={(event) => setDraft({ ...draft, search: event.target.value })} /></label>
+      <label><span>{tr("users:usersPage.status")}</span><ResponsiveSelect mobileTitle={tr("users:usersPage.filterByAccountStatus")} value={draft.status} onChange={(event) => setDraft({ ...draft, status: event.target.value })}><option value="">{tr("users:usersPage.allStatuses")}</option><option value="restricted">{tr("users:usersPage.restrictedSuspendedBlocked")}</option><option value="pending">{tr("users:usersPage.pending")}</option><option value="active">{tr("users:usersPage.active")}</option><option value="suspended">{tr("users:usersPage.suspended")}</option><option value="blocked">{tr("users:usersPage.blocked")}</option></ResponsiveSelect></label>
+      <label><span>{tr("users:usersPage.role")}</span><ResponsiveSelect mobileTitle={tr("users:usersPage.filterByAccountRole")} value={draft.role} onChange={(event) => setDraft({ ...draft, role: event.target.value })}><option value="">{tr("users:usersPage.allRoles")}</option><option value="admin">{tr("users:usersPage.platformAdministrator")}</option><optgroup label={tr("users:usersPage.employer")}><option value="employer">{tr("users:usersPage.employerAllOrganizationRoles")}</option>{["owner", "admin", "recruiter", "reviewer"].map((role) => <option key={role} value={"employer_" + role}>{employerLabel(role)}</option>)}</optgroup><option value="job_seeker">{tr("users:usersPage.jobSeeker")}</option></ResponsiveSelect></label>
+      <button className="button button--primary" type="submit"><Search size={17} />{" "}{tr("users:usersPage.apply")}</button>
     </form><AdminFormErrors form={draftForm} />
-    {query.isPending ? <LoadingState label="Loading users…" /> : query.error ? <ErrorState error={query.error} message={query.error.message} onRetry={() => void query.refetch()} /> : <AdminDataTable emptyIcon={UsersRound}
-      label="Users"
+    {query.isPending ? <LoadingState label={tr("users:usersPage.loadingUsers")} /> : query.error ? <ErrorState error={query.error} message={query.error.message} onRetry={() => void query.refetch()} /> : <AdminDataTable emptyIcon={UsersRound}
+      label={tr("users:usersPage.users")}
       items={query.data.items}
       rowKey={(user) => user.id}
       pagination={query.data.pagination} paginationBusy={query.isPlaceholderData}
       onPageChange={(page) => apply({ ...filters, page })}
-      emptyTitle="No users found"
-      emptyMessage="Try a broader search or remove a filter."
+      emptyTitle={tr("users:usersPage.noUsersFound")}
+      emptyMessage={tr("users:usersPage.tryABroaderSearchOrRemove")}
       columns={[
-        { key: "user", label: "User", render: (user) => <><strong>{user.first_name} {user.last_name}</strong><small>{user.email}</small></> },
-        { key: "account", label: "Role", render: (user) => <><strong>{userRoleLabel(user, user.employer_context?.role)}</strong>{user.role === "admin" ? <small>Registered type: {platformRoleLabel(user.account_type)}</small> : user.employer_context ? <small>{humanize(user.employer_context.organization_type)}</small> : null}</> },
-        { key: "status", label: "Status", render: (user) => <StatusPill value={user.status} /> },
-        { key: "last_sign_in", label: "Last sign in", render: (user) => formatDate(user.last_login_at, true) },
-        { key: "created", label: "Created", render: (user) => formatDate(user.created_at) },
-        { key: "action", label: "", render: (user) => <DetailLink  to={`/admin/users/${user.id}`}>Open</DetailLink> },
+        { key: "user", label: tr("users:usersPage.user"), render: (user) => <><strong>{user.first_name} {user.last_name}</strong><small>{user.email}</small></> },
+        { key: "account", label: tr("users:usersPage.role"), render: (user) => <><strong>{userRoleLabel(user, user.employer_context?.role)}</strong>{user.role === "admin" ? <small>{tr("users:usersPage.registeredType", { value: platformRoleLabel(user.account_type) })}</small> : user.employer_context ? <small>{humanize(user.employer_context.organization_type)}</small> : null}</> },
+        { key: "status", label: tr("users:usersPage.status"), render: (user) => <StatusPill value={user.status} /> },
+        { key: "last_sign_in", label: tr("users:usersPage.lastSignIn"), render: (user) => formatDate(user.last_login_at, true) },
+        { key: "created", label: tr("users:usersPage.created"), render: (user) => formatDate(user.created_at) },
+        { key: "action", label: "", render: (user) => <DetailLink  to={`/admin/users/${user.id}`}>{tr("users:usersPage.open")}</DetailLink> },
       ]}
     />}
   </>;

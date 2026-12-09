@@ -23,7 +23,10 @@ import { ReferenceEditor } from "@/modules/referenceData/components/editor/Refer
 import { ReferenceParentSelect } from "@/modules/referenceData/components/hierarchy/ReferenceParentSelect";
 import { useReferenceDataPage } from "../../hooks/useReferenceDataPage";
 import { coded, hierarchical } from "../../validation/referenceForm";
+import { tr } from "@/i18n";
+import { useT } from "@/i18n/react";
 export function ReferenceDataPage() {
+  useT();
   const {
     available,
     type,
@@ -54,18 +57,18 @@ export function ReferenceDataPage() {
     return (
       <>
         <AdminPageHeader
-          eyebrow="System taxonomy"
-          title="Reference data"
-          description="Your account does not include a reference-data management permission."
+          eyebrow={tr("referenceData:referenceDataPage.systemTaxonomy")}
+          title={tr("referenceData:referenceDataPage.referenceData")}
+          description={tr("referenceData:referenceDataPage.yourAccountDoesNotIncludeA")}
         />
-        <ErrorState message="No reference-data collection is available for this administrator." />
+        <ErrorState message={tr("referenceData:referenceDataPage.noReferenceDataCollectionIsAvailable")} />
       </>
     );
   return (
     <>
       <AdminPageHeader
-        eyebrow="System taxonomy"
-        title="Reference data"
+        eyebrow={tr("referenceData:referenceDataPage.systemTaxonomy")}
+        title={tr("referenceData:referenceDataPage.referenceData")}
         filters={filters}
 
         actions={
@@ -74,8 +77,7 @@ export function ReferenceDataPage() {
             onClick={() => setShowCreate((open) => !open)}
             type="button"
           >
-            <Plus size={16} /> Add item
-          </button>
+            <Plus size={16} />{" "}{tr("referenceData:referenceDataPage.addItem")}</button>
         }
       />
       <HorizontalSelectionRow
@@ -97,18 +99,17 @@ export function ReferenceDataPage() {
         ))}
       </HorizontalSelectionRow>
       {feedback ? (
-        <p className={feedback === "Changes saved." ? "notice" : "form-error"}>
+        <p className={feedback === tr("referenceData:useReferenceDataPage.changesSaved") ? "notice" : "form-error"}>
           {feedback}
         </p>
       ) : null}
       {showCreate ? (
         <section className="panel catalog-create">
-          <h2>Add {humanize(type)} item</h2>
+          <h2>{tr("referenceData:referenceDataPage.addItem_a781f4", { value: humanize(type) })}</h2>
           <form noValidate onSubmit={createForm.handleSubmit}>
             <div className="form-grid">
               <label className="field">
-                <span>
-                  English name <RequiredMark />
+                <span>{tr("referenceData:referenceDataPage.englishName")}{" "}<RequiredMark />
                 </span>
                 <input
                   maxLength={coded.has(type) ? 150 : 255}
@@ -119,8 +120,7 @@ export function ReferenceDataPage() {
                 />
               </label>
               <label className="field">
-                <span>
-                  Arabic name <RequiredMark />
+                <span>{tr("referenceData:referenceDataPage.arabicName")}{" "}<RequiredMark />
                 </span>
                 <input
                   dir="rtl"
@@ -132,7 +132,7 @@ export function ReferenceDataPage() {
                 />
               </label>
               <label className="field">
-                <span>Slug (optional)</span>
+                <span>{tr("referenceData:referenceDataPage.slugOptional")}</span>
                 <input
                   maxLength={180}
                   value={values.slug}
@@ -143,7 +143,7 @@ export function ReferenceDataPage() {
               </label>
               {hierarchical.has(type) ? (
                 <label className="field">
-                  <span>Parent</span>
+                  <span>{tr("referenceData:referenceDataPage.parent")}</span>
                   <ReferenceParentSelect
                     type={type}
                     options={items}
@@ -158,10 +158,10 @@ export function ReferenceDataPage() {
                 <label className="field">
                   <span>
                     {type === "countries"
-                      ? "ISO country code"
+                      ? tr("referenceData:referenceDataPage.isoCountryCode")
                       : type === "currencies"
-                        ? "ISO currency code"
-                        : "Machine code"}{" "}
+                        ? tr("referenceData:referenceDataPage.isoCurrencyCode")
+                        : tr("referenceData:referenceDataPage.machineCode")}{" "}
                     <RequiredMark />
                   </span>
                   <input
@@ -177,7 +177,7 @@ export function ReferenceDataPage() {
               ) : null}
               {type === "salary-options" ? (
                 <label className="field">
-                  <span>Sort order</span>
+                  <span>{tr("referenceData:referenceDataPage.sortOrder")}</span>
                   <input
                     min={0}
                     max={65535}
@@ -195,16 +195,12 @@ export function ReferenceDataPage() {
                 className="button button--primary"
                 disabled={busy}
                 type="submit"
-              >
-                Create item
-              </button>
+              >{tr("referenceData:referenceDataPage.createItem")}</button>
               <button
                 className="button button--secondary"
                 onClick={() => setShowCreate(false)}
                 type="button"
-              >
-                Cancel
-              </button>
+              >{tr("referenceData:referenceDataPage.cancel")}</button>
             </div>
             <AdminFormErrors form={createForm} />
           </form>
@@ -216,9 +212,9 @@ export function ReferenceDataPage() {
         onSubmit={draftForm.handleSubmit}
       >
         <label className="filter-bar__search">
-          <span>Search</span>
+          <span>{tr("referenceData:referenceDataPage.search")}</span>
           <input
-            placeholder="Name, slug, or code"
+            placeholder={tr("referenceData:referenceDataPage.nameSlugOrCode")}
             value={draft.search}
             onChange={(event) =>
               setDraft({ ...draft, search: event.target.value })
@@ -226,26 +222,25 @@ export function ReferenceDataPage() {
           />
         </label>
         <label>
-          <span>Status</span>
+          <span>{tr("referenceData:referenceDataPage.status")}</span>
           <ResponsiveSelect
-            mobileTitle="Filter by status"
+            mobileTitle={tr("referenceData:referenceDataPage.filterByStatus")}
             value={draft.status}
             onChange={(event) =>
               setDraft({ ...draft, status: event.target.value })
             }
           >
-            <option value="">All</option>
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
+            <option value="">{tr("referenceData:referenceDataPage.all")}</option>
+            <option value="active">{tr("referenceData:referenceDataPage.active")}</option>
+            <option value="inactive">{tr("referenceData:referenceDataPage.inactive")}</option>
           </ResponsiveSelect>
         </label>
         <button className="button button--primary" type="submit">
-          <Search size={16} /> Apply
-        </button>
+          <Search size={16} />{" "}{tr("referenceData:referenceDataPage.apply")}</button>
       </form>
       <AdminFormErrors form={draftForm} />
       {query.isPending ? (
-        <LoadingState label="Loading reference data…" />
+        <LoadingState label={tr("referenceData:referenceDataPage.loadingReferenceData")} />
       ) : query.error ? (
         <ErrorState
           error={query.error}
@@ -279,11 +274,11 @@ export function ReferenceDataPage() {
                   "salary-options": Banknote,
                 }[type]
               }
-              label="Reference data"
+              label={tr("referenceData:referenceDataPage.referenceData")}
               items={[]}
               rowKey={(item: ReferenceItem) => item.id}
               columns={[]}
-              emptyTitle="No items found"
+              emptyTitle={tr("referenceData:referenceDataPage.noItemsFound")}
             />
           )}
           <Pagination

@@ -33,6 +33,7 @@ tags:
   - name: Organization Administration
   - name: Jobs
   - name: Applications
+  - name: Placements
   - name: Courses
   - name: Course Administration
   - name: Notifications
@@ -486,11 +487,11 @@ paths:
   /references/locations:
     get:
       operationId: publicMainLocationCatalog
-      summary: Database-backed Arab countries and full governorate/equivalent regions
+      summary: Database-backed worldwide countries and first-level administrative regions
       tags: [Reference Data]
       responses:
         '200':
-          description: Cached bilingual first-level administrative regions for all 22 Arab countries; legacy cities are not offered as new choices. The cities property name is retained for compatibility.
+          description: Cached bilingual catalog of every active ISO 3166-1 country and its active first-level administrative regions. The 22 Arab countries use hand-reviewed regions; other countries use open-data regions whose Arabic name falls back to the English name when no Arabic name exists. Legacy cities are not offered as new choices. The cities property name is retained for compatibility.
           content:
             application/json:
               schema:
@@ -2094,7 +2095,7 @@ paths:
     get:
       operationId: listPublicJobs
       summary: Discover released, non-expired jobs from active organizations
-      description: 'Verification and trust do not gate publication. Optional authentication personalizes job visibility for job seekers to residence country OR remote workplace, before filtering and pagination. Missing profile/country is remote-only. Guests, employers and administrators retain worldwide browsing. Personalized responses use private, no-store caching and Vary Cookie/Authorization.'
+      description: 'Verification and trust do not gate publication. Every visitor, including signed-in job seekers from any country, sees all published on-site, hybrid and remote jobs worldwide. Responses for signed-in requests use private, no-store caching and Vary Cookie/Authorization.'
       security: []
       tags: [Jobs]
       parameters:
@@ -2134,7 +2135,7 @@ paths:
     get:
       operationId: listSimilarPublicJobs
       summary: Return at most three visible jobs, ranked by shared skill count then newest publication
-      description: 'The source and results use the same optional-auth residence-country OR remote rule as /jobs. An ineligible source returns 404. Responses are private, no-store.'
+      description: 'The source and results include published jobs from every country and workplace type, as in /jobs. An unpublished or unavailable source returns 404. Responses are private, no-store.'
       security: []
       tags: [Jobs]
       responses:
@@ -2153,7 +2154,7 @@ paths:
     get:
       operationId: getPublicJob
       summary: Get a currently visible public job
-      description: 'Job seekers may read jobs in their residence country or remote jobs only; missing country/profile is remote-only. Ineligible jobs return 404. Guests, employers and administrators retain worldwide browsing. Responses are private, no-store.'
+      description: 'Any published job is readable by every visitor worldwide, whatever their country. Unpublished or unavailable jobs return 404. Responses are private, no-store.'
       security: []
       tags: [Jobs]
       responses:
@@ -2270,7 +2271,7 @@ paths:
   /me/saved-jobs:
     get:
       operationId: listMySavedJobs
-      description: 'Only currently visible jobs in the residence country or with remote workplace are returned. Hidden saved rows are retained, not deleted. Responses are private, no-store.'
+      description: 'Only currently published jobs are returned, from every country. Saved rows for jobs that are no longer published are retained, not deleted. Responses are private, no-store.'
       tags: [Jobs]
       security: [{cookieAuth: []}, {bearerAuth: []}]
       parameters:
@@ -2284,7 +2285,7 @@ paths:
     get:
       operationId: getMySavedJobStatus
       summary: Return the authenticated job seeker's saved IDs for up to 100 supplied job UUIDs
-      description: 'IDs and the saved count include only currently visible, country-eligible jobs. Hidden saved rows are retained.'
+      description: 'IDs and the saved count include only currently published jobs. Saved rows for unpublished jobs are retained.'
       tags: [Jobs]
       security: [{cookieAuth: []}, {bearerAuth: []}]
       parameters:
@@ -2313,7 +2314,7 @@ paths:
     parameters: [{$ref: '#/components/parameters/JobId'}]
     post:
       operationId: saveJob
-      description: 'Save a currently visible job in the residence country or a remote job. Missing country/profile is remote-only; an ineligible job returns 404.'
+      description: 'Save any currently published job, from any country. An unpublished or unavailable job returns 404.'
       tags: [Jobs]
       security: [{cookieAuth: []}, {bearerAuth: []}]
       responses:
@@ -2330,7 +2331,7 @@ paths:
     get:
       operationId: listMyJobMatches
       summary: Rank eligible jobs using profile skills, title and related experience duration
-      description: 'Apply residence-country OR remote eligibility before pagination and matching. Missing country is remote-only; missing profile returns no recommendations. Match percentage remains (skills + title + experience) / 85 * 100. Default ties use publication date then ID descending, with no location bonus. Explicit supported sort overrides this ordering. Responses are private, no-store.'
+      description: 'Recommendations cover published jobs from every country and workplace type. A missing profile is scored as empty. Match percentage remains (skills + title + experience) / 85 * 100. Default ties use publication date then ID descending, with no location bonus. Explicit supported sort overrides this ordering. Responses are private, no-store.'
       tags: [Jobs]
       security: [{cookieAuth: []}, {bearerAuth: []}]
       parameters:
@@ -2462,7 +2463,7 @@ paths:
     post:
       operationId: applyToJob
       summary: Apply once using the candidate's current approved CV snapshot
-      description: 'New submissions require a job in the candidate residence country or remote workplace; missing country/profile is remote-only. Ineligible jobs return 404 before application writes. Existing application list/detail, answer editing and withdrawal retain their own lifecycle rules and are not hidden by residence changes.'
+      description: 'New submissions are accepted for any published job that is open for applications, from any country. Unavailable jobs return 404 before application writes. Existing application list/detail, answer editing and withdrawal retain their own lifecycle rules and are not hidden by residence changes.'
       tags: [Applications]
       security: [{cookieAuth: []}, {bearerAuth: []}]
       requestBody:
@@ -2481,7 +2482,7 @@ paths:
       tags: [Applications]
       security: [{cookieAuth: []}, {bearerAuth: []}]
       parameters:
-        - {name: status, in: query, schema: {type: string, enum: [submitted, viewed, in_consideration, rejected, withdrawn]}}
+        - {name: status, in: query, schema: {type: string, enum: [submitted, viewed, in_consideration, hired, rejected, withdrawn]}}
         - {name: scope, in: query, schema: {type: string, enum: [active, withdrawn]}}
         - {name: search, in: query, schema: {type: string, maxLength: 100}}
         - {name: job_id, in: query, schema: {type: string, format: uuid}}
@@ -2536,7 +2537,7 @@ paths:
       tags: [Applications]
       security: [{cookieAuth: []}, {bearerAuth: []}]
       parameters:
-        - {name: status, in: query, schema: {type: string, enum: [submitted, viewed, in_consideration, rejected, withdrawn]}}
+        - {name: status, in: query, schema: {type: string, enum: [submitted, viewed, in_consideration, hired, rejected, withdrawn]}}
         - {name: job_id, in: query, schema: {type: string, format: uuid}}
         - {name: sort, in: query, schema: {type: string, enum: [applied_at, updated_at, status, rank], default: applied_at}}
         - {name: ranking_run_id, in: query, schema: {type: string, format: uuid}}
@@ -2629,6 +2630,17 @@ paths:
       responses:
         '200': {$ref: '#/components/responses/EmployerApplication'}
         '409': {$ref: '#/components/responses/Conflict'}
+  /me/organization/applications/{application}/hired:
+    parameters: [{$ref: '#/components/parameters/ApplicationId'}]
+    post:
+      operationId: hireOrganizationApplication
+      description: Allowed only from in_consideration. Hired is final; the applicant is notified and can no longer withdraw.
+      tags: [Applications]
+      security: [{cookieAuth: []}, {bearerAuth: []}]
+      requestBody: {$ref: '#/components/requestBodies/OptionalNote'}
+      responses:
+        '200': {$ref: '#/components/responses/EmployerApplication'}
+        '409': {$ref: '#/components/responses/Conflict'}
   /me/organization/applications/{application}/rejected:
     parameters: [{$ref: '#/components/parameters/ApplicationId'}]
     post:
@@ -2646,7 +2658,7 @@ paths:
       security: [{cookieAuth: []}, {bearerAuth: []}]
       parameters:
         - {$ref: '#/components/parameters/Search'}
-        - {name: status, in: query, schema: {type: string, enum: [submitted, viewed, in_consideration, rejected, withdrawn]}}
+        - {name: status, in: query, schema: {type: string, enum: [submitted, viewed, in_consideration, hired, rejected, withdrawn]}}
         - {name: job_id, in: query, schema: {type: string, format: uuid}}
         - {name: organization_id, in: query, schema: {type: integer, minimum: 1}}
         - {name: candidate_id, in: query, schema: {type: integer, minimum: 1}}
@@ -2681,7 +2693,7 @@ paths:
               type: object
               required: [status, note]
               properties:
-                status: {type: string, enum: [viewed, in_consideration, rejected]}
+                status: {type: string, enum: [viewed, in_consideration, hired, rejected], description: 'Hired is final for employers; administrators may correct hired to in_consideration or rejected.'}
                 note: {type: string, minLength: 1, maxLength: 1000, pattern: '\S'}
               additionalProperties: false
       responses:
@@ -3902,6 +3914,249 @@ paths:
         '200': {description: Current operational attention counts, content: {application/json: {schema: {$ref: '#/components/schemas/AdminAttentionCountsResponse'}}}}
         '401': {$ref: '#/components/responses/Unauthenticated'}
         '403': {$ref: '#/components/responses/Forbidden'}
+  /admin/placements/hires:
+    get:
+      operationId: listAdminHires
+      summary: Hired candidates with the contact, profile, job and company data shared with offices
+      tags: [Placements]
+      security: [{cookieAuth: []}, {bearerAuth: []}]
+      description: Requires applications.view. Only hired applications, newest hire first.
+      parameters:
+        - {$ref: '#/components/parameters/Search'}
+        - {$ref: '#/components/parameters/Page'}
+        - {$ref: '#/components/parameters/PerPage'}
+        - {name: organization_id, in: query, schema: {type: integer, minimum: 1}}
+        - {name: shared, in: query, schema: {type: string, enum: ['yes', 'no']}}
+        - {name: from, in: query, schema: {type: string, format: date}}
+        - {name: to, in: query, schema: {type: string, format: date}}
+      responses:
+        '200':
+          description: Hired candidates.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: object
+                    required: [items]
+                    properties:
+                      items: {type: array, items: {$ref: '#/components/schemas/PlacementHire'}}
+                  meta:
+                    type: object
+                    required: [pagination]
+                    properties:
+                      pagination: {$ref: '#/components/schemas/Pagination'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /admin/placements/analytics:
+    get:
+      operationId: getAdminHireAnalytics
+      tags: [Placements]
+      security: [{cookieAuth: []}, {bearerAuth: []}]
+      description: Requires applications.view. Defaults to the last 90 days. Monthly counts cover the 12 months ending at `to`.
+      parameters:
+        - {name: from, in: query, schema: {type: string, format: date}}
+        - {name: to, in: query, schema: {type: string, format: date}}
+      responses:
+        '200':
+          description: Hire analytics.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [analytics]
+                    properties:
+                      analytics: {$ref: '#/components/schemas/PlacementAnalytics'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /admin/placements/offices:
+    get:
+      operationId: listAdminPlacementOffices
+      tags: [Placements]
+      security: [{cookieAuth: []}, {bearerAuth: []}]
+      description: Requires applications.view. Active offices only unless include_inactive is true.
+      parameters:
+        - {name: include_inactive, in: query, schema: {type: boolean}}
+      responses:
+        '200':
+          description: Offices.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [items]
+                    properties:
+                      items: {type: array, items: {$ref: '#/components/schemas/PlacementOffice'}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    post:
+      operationId: createAdminPlacementOffice
+      tags: [Placements]
+      security: [{cookieAuth: []}, {bearerAuth: []}]
+      description: Requires placements.manage. Email is stored lower-case and must be unique. Audited.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PlacementOfficeInput'}
+      responses:
+        '201': {$ref: '#/components/responses/PlacementOffice'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /admin/placements/offices/{office}:
+    parameters: [{name: office, in: path, required: true, schema: {type: string, format: uuid}}]
+    put:
+      operationId: updateAdminPlacementOffice
+      tags: [Placements]
+      security: [{cookieAuth: []}, {bearerAuth: []}]
+      description: Requires placements.manage. Partial update; inactive offices cannot receive emails. Audited.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PlacementOfficeInput'}
+      responses:
+        '200': {$ref: '#/components/responses/PlacementOffice'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+    delete:
+      operationId: deleteAdminPlacementOffice
+      tags: [Placements]
+      security: [{cookieAuth: []}, {bearerAuth: []}]
+      description: Requires placements.manage. Offices that already received emails cannot be deleted (409); deactivate them instead.
+      responses:
+        '200': {description: Deleted.}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /admin/placements/dispatches:
+    get:
+      operationId: listAdminPlacementDispatches
+      tags: [Placements]
+      security: [{cookieAuth: []}, {bearerAuth: []}]
+      description: Requires applications.view. Emails already sent to offices, newest first.
+      parameters:
+        - {$ref: '#/components/parameters/Page'}
+        - {name: per_page, in: query, schema: {type: integer, minimum: 1, maximum: 50, default: 10}}
+      responses:
+        '200':
+          description: Sent emails.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: object
+                    required: [items]
+                    properties:
+                      items: {type: array, items: {$ref: '#/components/schemas/PlacementDispatch'}}
+                  meta:
+                    type: object
+                    required: [pagination]
+                    properties:
+                      pagination: {$ref: '#/components/schemas/Pagination'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    post:
+      operationId: sendAdminPlacementDispatch
+      tags: [Placements]
+      security: [{cookieAuth: []}, {bearerAuth: []}]
+      description: Requires placements.manage. Sends one bilingual (English and Arabic) email to the office listing every selected hire (contact details, nationality, age, gender, residence, job, company and hire date; no CV). Each candidate gets an in-app notification naming the office. Only hired applications are accepted. Audited; 20 per minute.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [office_id, application_ids, confirmed]
+              properties:
+                office_id: {type: string, format: uuid}
+                application_ids: {type: array, minItems: 1, maxItems: 50, uniqueItems: true, items: {type: string, format: uuid}}
+                note: {type: string, maxLength: 2000, nullable: true}
+                confirmed: {type: boolean, enum: [true]}
+              additionalProperties: false
+      responses:
+        '201':
+          description: Email queued.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [dispatch]
+                    properties:
+                      dispatch:
+                        type: object
+                        required: [id, office, recipient_email, application_count, sent_at]
+                        properties:
+                          id: {type: string, format: uuid}
+                          office: {type: object, required: [id, name], properties: {id: {type: string, format: uuid}, name: {type: string}}}
+                          recipient_email: {type: string, format: email}
+                          application_count: {type: integer, minimum: 1}
+                          sent_at: {type: string, format: date-time, nullable: true}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '429': {description: Send rate limit exceeded}
+  /admin/billing/plans:
+    get:
+      operationId: listAdminBillingPlans
+      tags: [Billing Administration]
+      security: [{cookieAuth: []}, {bearerAuth: []}]
+      description: Requires billing.view. Every plan with its administrator-controlled price, details, entitlements, availability and current paid subscriber count.
+      responses:
+        '200':
+          description: All plans with effective settings.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AdminBillingPlansResponse'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /admin/billing/plans/{plan}:
+    parameters: [{name: plan, in: path, required: true, schema: {type: string, enum: [starter, professional, business]}}]
+    put:
+      operationId: updateAdminBillingPlan
+      tags: [Billing Administration]
+      security: [{cookieAuth: []}, {bearerAuth: []}]
+      description: Requires billing.view and billing.manage. Replaces the plan settings, takes effect immediately for new checkouts and every entitlement check, keeps gateway price rows in step with the price and is audited. Existing paid periods keep the amount already charged. Starter must stay free, enabled and without selectable team roles.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AdminBillingPlanUpdate'}
+      responses:
+        '200':
+          description: Updated plan.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AdminBillingPlanResponse'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+        '429': {description: Plan update rate limit exceeded}
   /admin/billing/subscriptions:
     get:
       operationId: listAdminBillingSubscriptions
@@ -4711,6 +4966,19 @@ components:
       in: query
       schema: {type: string, enum: [created_at, updated_at, published_at, title, total_duration_seconds], default: created_at}
   responses:
+    PlacementOffice:
+      description: Partner office.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data:
+                type: object
+                required: [office]
+                properties:
+                  office: {$ref: '#/components/schemas/PlacementOffice'}
     CvRankingRun:
       description: Owned asynchronous operation. Reading never consumes quota.
       content:
@@ -6625,11 +6893,12 @@ components:
                     employees: {type: integer, minimum: 1}
                 application_stages:
                   type: object
-                  required: [submitted, viewed, in_consideration, rejected, withdrawn]
+                  required: [submitted, viewed, in_consideration, hired, rejected, withdrawn]
                   properties:
                     submitted: {type: integer, minimum: 0}
                     viewed: {type: integer, minimum: 0}
                     in_consideration: {type: integer, minimum: 0}
+                    hired: {type: integer, minimum: 0}
                     rejected: {type: integer, minimum: 0}
                     withdrawn: {type: integer, minimum: 0}
                 vacancy_application_counts:
@@ -6678,7 +6947,7 @@ components:
       required: [plan, name, monthly_price, started_at, status, provider, current_period_start, current_period_end, cancel_at_period_end, canceled_at, entitlements_active, limits, usage]
       properties:
         plan: {type: string, enum: [starter, professional, business]}
-        name: {type: string, enum: [Starter, Professional, Business]}
+        name: {type: string, description: Administrator-controlled plan display name.}
         monthly_price: {type: integer, minimum: 0, description: 'Whole currency units, not cents. Legacy field name for the 30-day plan price; Starter is zero.'}
         started_at: {type: string, format: date-time, nullable: true}
         status: {type: string, enum: [incomplete, active, past_due, unpaid, paused, canceled]}
@@ -6693,7 +6962,7 @@ components:
           required: [active_vacancies, team_members, applications_per_vacancy, vacancy_duration_days, support, team_roles]
           properties:
             active_vacancies: {type: integer, minimum: 1}
-            team_members: {type: integer, minimum: 1}
+            team_members: {type: integer, minimum: 0}
             applications_per_vacancy: {type: integer, minimum: 1, nullable: true}
             vacancy_duration_days: {type: integer, minimum: 1, nullable: true, description: Fixed vacancy duration for Starter; null permits paid custom deadlines}
             support: {type: string, enum: [basic, priority]}
@@ -6809,22 +7078,99 @@ components:
       properties:
         checkout_enabled: { type: boolean, description: Whether paid checkout is currently available for this plan. }
         id: {type: string, enum: [starter, professional, business]}
-        name: {type: string, enum: [Starter, Professional, Business]}
-        description: {type: string}
+        name: {type: string, description: 'Administrator-controlled display name, in the Arabic wording when Accept-Language is ar.'}
+        description: {type: string, description: 'Plan description, in the Arabic wording when Accept-Language is ar.'}
         monthly_price: {type: integer, minimum: 0, description: 'Whole currency units, not cents. Legacy field name for the 30-day plan price; Starter is zero.'}
         recommended: {type: boolean}
         limits:
           type: object
-          required: [active_vacancies, team_members, applications_per_vacancy, vacancy_duration_days, support, team_roles]
+          required: [active_vacancies, team_members, applications_per_vacancy, vacancy_duration_days, support, team_roles, cv_ranking, cv_explanations]
           properties:
             active_vacancies: {type: integer, minimum: 1}
-            team_members: {type: integer, minimum: 1}
+            team_members: {type: integer, minimum: 0}
             applications_per_vacancy: {type: integer, minimum: 1, nullable: true}
-            vacancy_duration_days: {type: integer, minimum: 1, nullable: true, description: Fixed vacancy duration for Starter; null permits paid custom deadlines}
+            vacancy_duration_days: {type: integer, minimum: 1, nullable: true, description: Fixed vacancy duration for plans that fix it (Starter by default); null permits custom deadlines}
             support: {type: string, enum: [basic, priority]}
             team_roles: {type: boolean}
+            cv_ranking: {type: boolean, description: AI CV ranking is included in this plan and available on this deployment.}
+            cv_explanations: {type: boolean, description: AI ranking explanations are included in this plan and available on this deployment.}
           additionalProperties: false
       additionalProperties: false
+    AdminBillingPlan:
+      type: object
+      required: [id, name, description, name_ar, description_ar, monthly_price, recommended, enabled, active_vacancies, team_members, applications_per_vacancy, vacancy_duration_days, support, team_roles, cv_ranking, cv_explanations, free, customized, paid_subscribers, price_rows]
+      properties:
+        id: {type: string, enum: [starter, professional, business]}
+        name: {type: string, minLength: 2, maxLength: 60}
+        description: {type: string, minLength: 2, maxLength: 200}
+        name_ar: {type: string, minLength: 2, maxLength: 60, description: Arabic display name shown to Arabic readers.}
+        description_ar: {type: string, minLength: 2, maxLength: 200, description: Arabic description shown to Arabic readers.}
+        monthly_price: {type: integer, minimum: 0, maximum: 100000, description: Whole currency units for the 30-day plan price.}
+        recommended: {type: boolean}
+        enabled: {type: boolean, description: Disabled plans are hidden and cannot be purchased; current subscribers keep their paid access.}
+        active_vacancies: {type: integer, minimum: 1}
+        team_members: {type: integer, minimum: 0}
+        applications_per_vacancy: {type: integer, minimum: 1, nullable: true}
+        vacancy_duration_days: {type: integer, minimum: 1, maximum: 365, nullable: true}
+        support: {type: string, enum: [basic, priority]}
+        team_roles: {type: boolean}
+        cv_ranking: {type: boolean}
+        cv_explanations: {type: boolean}
+        free: {type: boolean, description: True for the built-in free Starter plan.}
+        customized: {type: boolean, description: True once an administrator has stored settings for the plan.}
+        paid_subscribers: {type: integer, minimum: 0}
+        price_rows:
+          type: array
+          description: Active 30-day gateway price rows kept in step with monthly_price.
+          items:
+            type: object
+            required: [provider, currency, unit_amount, provider_price_id]
+            properties:
+              provider: {type: string}
+              currency: {type: string}
+              unit_amount: {type: integer, description: Minor units.}
+              provider_price_id: {type: string, nullable: true}
+      additionalProperties: false
+    AdminBillingPlanUpdate:
+      type: object
+      additionalProperties: false
+      required: [name, description, name_ar, description_ar, monthly_price, recommended, enabled, active_vacancies, team_members, applications_per_vacancy, vacancy_duration_days, support, team_roles, cv_ranking, cv_explanations]
+      properties:
+        name: {type: string, minLength: 2, maxLength: 60}
+        description: {type: string, minLength: 2, maxLength: 200}
+        name_ar: {type: string, minLength: 2, maxLength: 60}
+        description_ar: {type: string, minLength: 2, maxLength: 200}
+        monthly_price: {type: integer, minimum: 0, maximum: 100000}
+        recommended: {type: boolean}
+        enabled: {type: boolean}
+        active_vacancies: {type: integer, minimum: 1, maximum: 10000}
+        team_members: {type: integer, minimum: 0, maximum: 10000}
+        applications_per_vacancy: {type: integer, minimum: 1, maximum: 1000000, nullable: true}
+        vacancy_duration_days: {type: integer, minimum: 1, maximum: 365, nullable: true}
+        support: {type: string, enum: [basic, priority]}
+        team_roles: {type: boolean}
+        cv_ranking: {type: boolean}
+        cv_explanations: {type: boolean}
+    AdminBillingPlansResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [plans]
+          properties:
+            plans:
+              type: array
+              items: {$ref: '#/components/schemas/AdminBillingPlan'}
+    AdminBillingPlanResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [plan]
+          properties:
+            plan: {$ref: '#/components/schemas/AdminBillingPlan'}
     OrganizationSubscriptionPlansResponse:
       type: object
       required: [data]
@@ -6971,11 +7317,12 @@ components:
             deleted_at: {type: string, format: date-time, nullable: true}
             application_counts:
               type: object
-              required: [applications, viewed, in_consideration]
+              required: [applications, viewed, in_consideration, hired]
               properties:
                 applications: {type: integer, minimum: 0}
                 viewed: {type: integer, minimum: 0}
                 in_consideration: {type: integer, minimum: 0}
+                hired: {type: integer, minimum: 0}
             history:
               type: array
               items:
@@ -7114,26 +7461,27 @@ components:
       properties:
         id: {type: integer, format: int64}
         actor_id: {type: integer, format: int64, nullable: true}
-        from_status: {type: string, nullable: true, enum: [submitted, viewed, in_consideration, rejected, withdrawn, null]}
-        to_status: {type: string, enum: [submitted, viewed, in_consideration, rejected, withdrawn]}
+        from_status: {type: string, nullable: true, enum: [submitted, viewed, in_consideration, hired, rejected, withdrawn, null]}
+        to_status: {type: string, enum: [submitted, viewed, in_consideration, hired, rejected, withdrawn]}
         note: {type: string, nullable: true, maxLength: 1000}
         admin_override: {type: boolean}
         occurred_at: {type: string, format: date-time}
       additionalProperties: false
     Application:
       type: object
-      required: [id, job_id, organization_id, applicant_id, status, cover_letter, applied_at, viewed_at, contacts_accessed_at, in_consideration_at, rejected_at, withdrawn_at, job, created_at, updated_at]
+      required: [id, job_id, organization_id, applicant_id, status, cover_letter, applied_at, viewed_at, contacts_accessed_at, in_consideration_at, hired_at, rejected_at, withdrawn_at, job, created_at, updated_at]
       properties:
         id: {type: string, format: uuid}
         job_id: {type: string, format: uuid}
         organization_id: {type: integer, format: int64}
         applicant_id: {type: integer, format: int64}
-        status: {type: string, enum: [submitted, viewed, in_consideration, rejected, withdrawn]}
+        status: {type: string, enum: [submitted, viewed, in_consideration, hired, rejected, withdrawn]}
         cover_letter: {type: string, nullable: true, maxLength: 5000}
         applied_at: {type: string, format: date-time}
         viewed_at: {type: string, format: date-time, nullable: true}
         contacts_accessed_at: {type: string, format: date-time, nullable: true, description: Set when an employer first reveals contacts or downloads the application CV.}
         in_consideration_at: {type: string, format: date-time, nullable: true}
+        hired_at: {type: string, format: date-time, nullable: true, description: Set when the company marks the applicant hired. Hired is final for the employer and applicant.}
         rejected_at: {type: string, format: date-time, nullable: true}
         withdrawn_at: {type: string, format: date-time, nullable: true}
         job: {$ref: '#/components/schemas/ApplicationJob'}
@@ -7165,14 +7513,14 @@ components:
             allowed_transitions:
               type: array
               uniqueItems: true
-              items: {type: string, enum: [viewed, in_consideration, rejected]}
+              items: {type: string, enum: [viewed, in_consideration, hired, rejected]}
             privacy_notice: {type: string}
     InAppNotification:
       type: object
       required: [id, type, category, title, body, data, read_at, created_at]
       properties:
         id: {type: string, format: uuid}
-        type: {type: string, enum: [application_submitted, application_viewed, application_in_consideration, application_rejected, application_withdrawn, application_applicant_milestone, membership_invitation_accepted, subscription_team_limit_warning, subscription_team_limit_reached, subscription_vacancy_limit_warning, subscription_vacancy_limit_reached, vacancy_expiring, vacancy_expired, support_case_activity, operational_announcement]}
+        type: {type: string, enum: [application_submitted, application_viewed, application_in_consideration, application_hired, placement_shared, application_rejected, application_withdrawn, application_applicant_milestone, membership_invitation_accepted, subscription_team_limit_warning, subscription_team_limit_reached, subscription_vacancy_limit_warning, subscription_vacancy_limit_reached, vacancy_expiring, vacancy_expired, support_case_activity, operational_announcement]}
         category: {type: string, enum: [application, vacancy, team, support, announcement]}
         title: {type: string}
         body: {type: string}
@@ -7266,12 +7614,144 @@ components:
       properties:
         countries:
           type: array
-          maxItems: 22
+          maxItems: 300
           items: {$ref: '#/components/schemas/ReferenceItem'}
         cities:
           type: array
-          maxItems: 500
+          maxItems: 6000
           items: {$ref: '#/components/schemas/LocationCity'}
+    PlacementCountry:
+      type: object
+      nullable: true
+      required: [code, name_en, name_ar]
+      properties:
+        code: {type: string}
+        name_en: {type: string}
+        name_ar: {type: string}
+    PlacementHire:
+      type: object
+      required: [application_id, applied_at, hired_at, candidate, job, company, shared_count, last_shared]
+      properties:
+        application_id: {type: string, format: uuid}
+        applied_at: {type: string, format: date-time}
+        hired_at: {type: string, format: date-time}
+        candidate:
+          type: object
+          required: [name, email, phone, gender, age, nationality, country, city]
+          properties:
+            name: {type: string}
+            email: {type: string}
+            phone: {type: string}
+            gender: {type: string, nullable: true, enum: [male, female, other, prefer_not_to_say, null]}
+            age: {type: integer, nullable: true}
+            nationality: {$ref: '#/components/schemas/PlacementCountry'}
+            country: {$ref: '#/components/schemas/PlacementCountry'}
+            city: {type: string, nullable: true}
+        job:
+          type: object
+          required: [id, title, city, country, employment_type, workplace_type, salary_min, salary_max, currency]
+          properties:
+            id: {type: string, format: uuid}
+            title: {type: string}
+            city: {type: string, nullable: true}
+            country: {$ref: '#/components/schemas/PlacementCountry'}
+            employment_type: {type: string}
+            workplace_type: {type: string}
+            salary_min: {type: string, nullable: true}
+            salary_max: {type: string, nullable: true}
+            currency: {type: string, nullable: true}
+        company:
+          type: object
+          required: [id, name, email, phone, city, country]
+          properties:
+            id: {type: integer}
+            name: {type: string}
+            email: {type: string, nullable: true}
+            phone: {type: string, nullable: true}
+            city: {type: string, nullable: true}
+            country:
+              type: object
+              nullable: true
+              required: [name_en, name_ar]
+              properties:
+                name_en: {type: string}
+                name_ar: {type: string}
+        shared_count: {type: integer, minimum: 0}
+        last_shared:
+          type: object
+          nullable: true
+          required: [office_name, sent_at]
+          properties:
+            office_name: {type: string}
+            sent_at: {type: string, format: date-time}
+    PlacementBreakdownItem:
+      type: object
+      required: [key, label_en, label_ar, count]
+      properties:
+        key: {type: string, nullable: true}
+        label_en: {type: string, nullable: true}
+        label_ar: {type: string, nullable: true}
+        count: {type: integer, minimum: 0}
+        emails: {type: integer, minimum: 0}
+    PlacementAnalytics:
+      type: object
+      required: [range, totals, monthly, by_company, by_job_title, by_nationality, by_job_country, by_gender, by_office]
+      properties:
+        range: {type: object, required: [from, to], properties: {from: {type: string, format: date}, to: {type: string, format: date}}}
+        totals:
+          type: object
+          required: [hires_all_time, hires_in_range, shared_in_range, not_shared_all_time, emails_in_range, average_days_to_hire]
+          properties:
+            hires_all_time: {type: integer, minimum: 0}
+            hires_in_range: {type: integer, minimum: 0}
+            shared_in_range: {type: integer, minimum: 0}
+            not_shared_all_time: {type: integer, minimum: 0}
+            emails_in_range: {type: integer, minimum: 0}
+            average_days_to_hire: {type: number, nullable: true}
+        monthly:
+          type: array
+          items: {type: object, required: [month, count], properties: {month: {type: string, pattern: '^\d{4}-\d{2}$'}, count: {type: integer, minimum: 0}}}
+        by_company: {type: array, items: {$ref: '#/components/schemas/PlacementBreakdownItem'}}
+        by_job_title: {type: array, items: {$ref: '#/components/schemas/PlacementBreakdownItem'}}
+        by_nationality: {type: array, items: {$ref: '#/components/schemas/PlacementBreakdownItem'}}
+        by_job_country: {type: array, items: {$ref: '#/components/schemas/PlacementBreakdownItem'}}
+        by_gender: {type: array, items: {$ref: '#/components/schemas/PlacementBreakdownItem'}}
+        by_office: {type: array, items: {$ref: '#/components/schemas/PlacementBreakdownItem'}}
+    PlacementOffice:
+      type: object
+      required: [id, name, email, phone, notes, status, created_at, updated_at]
+      properties:
+        id: {type: string, format: uuid}
+        name: {type: string}
+        email: {type: string, format: email}
+        phone: {type: string, nullable: true}
+        notes: {type: string, nullable: true}
+        status: {type: string, enum: [active, inactive]}
+        created_at: {type: string, format: date-time, nullable: true}
+        updated_at: {type: string, format: date-time, nullable: true}
+    PlacementOfficeInput:
+      type: object
+      properties:
+        name: {type: string, minLength: 2, maxLength: 150}
+        email: {type: string, format: email, maxLength: 255}
+        phone: {type: string, nullable: true, maxLength: 40}
+        notes: {type: string, nullable: true, maxLength: 1000}
+        status: {type: string, enum: [active, inactive]}
+      additionalProperties: false
+    PlacementDispatch:
+      type: object
+      required: [id, office, recipient_email, note, application_count, sent_by, sent_at, applications]
+      properties:
+        id: {type: string, format: uuid}
+        office: {type: object, required: [id, name], properties: {id: {type: string, format: uuid}, name: {type: string}}}
+        recipient_email: {type: string}
+        note: {type: string, nullable: true}
+        application_count: {type: integer, minimum: 1}
+        sent_by: {type: string, nullable: true}
+        sent_at: {type: string, format: date-time}
+        applications:
+          type: array
+          items: {type: object, required: [id, name], properties: {id: {type: string, format: uuid}, name: {type: string}}}
     Pagination:
       type: object
       required: [current_page, per_page, total, last_page]

@@ -1,0 +1,11 @@
+{
+  "generic.invalid": "Please review this value.",
+  "generic.required": "This field is required.",
+  "generic.min": "Use at least {{min}} characters.",
+  "generic.max": "Use at most {{max}} characters.",
+  "generic.email": "Enter a valid email address.",
+  "generic.url": "Enter a valid URL.",
+  "number.min": "Must be at least {{min}}.",
+  "number.max": "Must be at most {{max}}.",
+  "number.integer": "Enter a whole number."
+}

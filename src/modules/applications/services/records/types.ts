@@ -25,6 +25,7 @@ export type AdminApplication = {
   viewed_at: string | null;
   contacts_accessed_at: string | null;
   in_consideration_at: string | null;
+  hired_at?: string | null;
   rejected_at: string | null;
   withdrawn_at: string | null;
   job: { id: string; title: string; slug: string; skill_ids?: number[] };

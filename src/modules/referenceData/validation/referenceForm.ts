@@ -2,9 +2,19 @@ import {
   type ReferenceMutation,
   type ReferenceType,
 } from "@/modules/referenceData/services/referenceDataApi";
-import { arabCountryCodes } from "@/shared/services/locations/locationCatalog";
 import {positiveId, requiredText} from "@/shared/validation/filters/filterSchema";
 import * as yup from "yup";
+import { tr } from "@/i18n";
+
+const regionNames = new Intl.DisplayNames(["en"], { type: "region", fallback: "none" });
+/** The server holds the authoritative ISO list; this only catches codes that are not regions at all. */
+const isKnownRegion = (code: string) => {
+  try {
+    return Boolean(regionNames.of(code));
+  } catch {
+    return false;
+  }
+};
 
 export const hierarchical = new Set<ReferenceType>([
   "industries",
@@ -21,36 +31,36 @@ export function referenceSchema(type?: ReferenceType) {
   const nameLimit = type && coded.has(type) ? 150 : 255;
   const code =
     type === "countries"
-      ? requiredText("ISO country code", 2)
-          .length(2, "Use a two-letter ISO country code.")
-          .matches(/^[a-zA-Z]{2}$/, "Use a two-letter ISO country code.")
+      ? requiredText(() => tr("referenceData:referenceSchema.isoCountryCode"), 2)
+          .length(2, () => tr("referenceData:referenceSchema.useATwoLetterIsoCountry"))
+          .matches(/^[a-zA-Z]{2}$/, () => tr("referenceData:referenceSchema.useATwoLetterIsoCountry"))
           .test(
-            "arab-country",
-            "Only Arab-country codes are supported.",
-            (value) => !value || arabCountryCodes.includes(value.toUpperCase()),
+            "iso-country",
+            () => tr("referenceData:referenceSchema.unknownCountryCode"),
+            (value) => !value || isKnownRegion(value.toUpperCase()),
           )
       : type === "currencies"
-        ? requiredText("ISO currency code", 3)
-            .length(3, "Use a three-letter ISO currency code.")
-            .matches(/^[a-zA-Z]{3}$/, "Use a three-letter ISO currency code.")
+        ? requiredText(() => tr("referenceData:referenceSchema.isoCurrencyCode"), 3)
+            .length(3, () => tr("referenceData:referenceSchema.useAThreeLetterIsoCurrency"))
+            .matches(/^[a-zA-Z]{3}$/, () => tr("referenceData:referenceSchema.useAThreeLetterIsoCurrency"))
         : type === "salary-options"
-          ? requiredText("Machine code", 32).matches(
+          ? requiredText(() => tr("referenceData:referenceSchema.machineCode"), 32).matches(
               /^[a-z][a-z0-9_]*$/,
-              "Use lowercase letters, numbers and underscores for the machine code.",
+              () => tr("referenceData:referenceSchema.useLowercaseLettersNumbersAndUnderscores"),
             )
           : yup.string();
   return yup.object({
-    name_en: requiredText("English name", nameLimit),
-    name_ar: requiredText("Arabic name", nameLimit),
+    name_en: requiredText(() => tr("referenceData:referenceSchema.englishName"), nameLimit),
+    name_ar: requiredText(() => tr("referenceData:referenceSchema.arabicName"), nameLimit),
     slug: yup
       .string()
       .max(180)
       .matches(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, {
-        message: "Use lowercase letters, numbers and hyphens for the slug.",
+        message: tr("referenceData:referenceSchema.useLowercaseLettersNumbersAndHyphens"),
         excludeEmptyString: true,
       }),
     status: yup.string().oneOf(["active", "inactive"]).required(),
-    parent_id: positiveId("Parent"),
+    parent_id: positiveId(() => tr("referenceData:referenceEditor.parent")),
     code,
     sort_order:
       type === "salary-options"
@@ -59,7 +69,7 @@ export function referenceSchema(type?: ReferenceType) {
             .integer()
             .min(0)
             .max(65535)
-            .required("Sort order is required.")
+            .required(() => tr("referenceData:referenceSchema.sortOrderIsRequired"))
         : yup.string(),
   });
 }

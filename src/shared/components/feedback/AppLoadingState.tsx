@@ -2,14 +2,17 @@ import { LandaskabLogo } from "@/shared/components/branding/LandaskabLogo";
 import { useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { acquirePageLoadingLock } from "@/shared/utils/loading/pageLoadingLock";
+import { tr } from "@/i18n";
+import { useT } from "@/i18n/react";
 
 const subscribeToClient = () => () => {};
 
 export function AppLoadingState({
-  label = "Loading Landaskab administration…",
+  label = tr("ui:appLoadingState.loadingAdministration"),
 }: {
   label?: string;
 }) {
+  useT();
   const client = useSyncExternalStore(subscribeToClient, () => true, () => false);
   useEffect(acquirePageLoadingLock, []);
   const loading = (

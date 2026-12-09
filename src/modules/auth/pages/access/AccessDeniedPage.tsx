@@ -5,8 +5,11 @@ import { useAdminSession } from "@/modules/auth/context/sessionContext";
 import { SignOutButton } from "@/modules/auth/components/session/SignOutButton";
 import { ErrorState } from "@/shared/components/feedback/AsyncState";
 import { LandaskabLogo } from "@/shared/components/branding/LandaskabLogo";
+import { tr } from "@/i18n";
+import { useT } from "@/i18n/react";
 
 export function AccessDeniedPage() {
+  useT();
   const { user } = useAdminSession();
   if (!user || user.role !== "admin") return <Navigate replace to="/login" />;
   return (
@@ -18,16 +21,16 @@ export function AccessDeniedPage() {
         <ErrorState
           variant="page"
           icon={ShieldX}
-          title="You don’t have permission to open this view."
+          title={tr("auth:accessDeniedPage.youDonTHavePermissionTo")}
           message={
             user?.role === "admin"
-              ? "Ask a lead administrator to grant the required permission."
-              : "Sign in with an administrator account."
+              ? tr("auth:accessDeniedPage.askALeadAdministratorToGrant")
+              : tr("auth:accessDeniedPage.signInWithAnAdministratorAccount")
           }
           actions={
             <>
               {user?.role === "admin" ? (
-                <BackLink to="/admin/dashboard">Back to dashboard</BackLink>
+                <BackLink to="/admin/dashboard">{tr("auth:accessDeniedPage.backToDashboard")}</BackLink>
               ) : null}
               <SignOutButton className="button button--secondary" />
             </>

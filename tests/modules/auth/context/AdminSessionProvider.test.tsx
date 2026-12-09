@@ -131,7 +131,7 @@ it("keeps the internal-workspace label grouped with the logo independently of th
 it("shows admin login rather than access-denied for a customer shared session without signing it out", () => {
   const client = mount("/admin/dashboard?range=month#reviews", customer);
   expect(screen.getByRole("heading", { name: "Admin login" })).toBeInTheDocument();
-  expect(screen.getByRole("status")).toHaveTextContent("signed in to a customer account");
+  expect(screen.getByRole("status", { name: "Shared browser session" })).toHaveTextContent("signed in to a customer account");
   const notice = screen.getByRole("status", { name: "Shared browser session" });
   expect(notice).toHaveClass("rounded-xl", "border-brand/20", "bg-brand-soft/60", "gap-3", "sm:p-4");
   expect(notice.querySelector("svg")).toHaveAttribute("aria-hidden", "true");

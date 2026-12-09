@@ -1,42 +1,41 @@
 import type { SponsoredAdPlacement } from "@/shared/services/generated/types.gen";
+import { tr } from "@/i18n";
 export const placements: Record<
   SponsoredAdPlacement,
   { label: string; location: string; compact?: boolean }
 > = {
   jobseeker_home: {
-    label: "Jobseeker home",
-    location: "Between Recommended Jobs and Learning.",
+    get label() { return tr("ads:constants.jobseekerHome"); },
+    get location() { return tr("ads:constants.betweenRecommendedJobsAndLearning"); },
   },
   jobseeker_job_search: {
-    label: "Job search",
-    location:
-      "After the first three results, or after the last result on shorter pages.",
+    get label() { return tr("ads:constants.jobSearch"); },
+    get location() { return tr("ads:constants.afterTheFirstThreeResultsOr"); },
     compact: true,
   },
-  jobseeker_courses: { label: "Courses", location: "Below the course grid." },
+  jobseeker_courses: { get label() { return tr("ads:constants.courses"); }, get location() { return tr("ads:constants.belowTheCourseGrid"); } },
   jobseeker_saved_jobs: {
-    label: "Saved jobs",
-    location: "Below the saved jobs list when it has results.",
+    get label() { return tr("ads:constants.savedJobs"); },
+    get location() { return tr("ads:constants.belowTheSavedJobsListWhen"); },
     compact: true,
   },
   employer_home: {
-    label: "Employer dashboard",
-    location: "Below vacancies and recent activity.",
+    get label() { return tr("ads:constants.employerDashboard"); },
+    get location() { return tr("ads:constants.belowVacanciesAndRecentActivity"); },
   },
   employer_vacancies: {
-    label: "Vacancies",
-    location: "Below the vacancy list and pagination.",
+    get label() { return tr("ads:constants.vacancies"); },
+    get location() { return tr("ads:constants.belowTheVacancyListAndPagination"); },
     compact: true,
   },
   employer_applicants: {
-    label: "Applicants",
-    location:
-      "Below the applicant list and pagination once a vacancy is selected.",
+    get label() { return tr("ads:constants.applicants"); },
+    get location() { return tr("ads:constants.belowTheApplicantListAndPagination"); },
     compact: true,
   },
   employer_subscription_plans: {
-    label: "Subscription plans",
-    location: "Below the plan comparison.",
+    get label() { return tr("ads:constants.subscriptionPlans"); },
+    get location() { return tr("ads:constants.belowThePlanComparison"); },
   },
 };
 

@@ -20,11 +20,12 @@ function mount(path = "/admin/reports") {
   return render(<MemoryRouter initialEntries={[path]}><Routes><Route path="/admin" element={<AdminLayout />}><Route path="*" element={<p>Page content</p>} /></Route></Routes></MemoryRouter>);
 }
 
-it("keeps all 15 authorized navigation links, compact icons and the selected route", () => {
+it("keeps all 17 authorized navigation links, compact icons and the selected route", () => {
   mount();
   const navigation = screen.getByRole("navigation", { name: "Admin navigation" });
   const links = within(navigation).getAllByRole("link");
-  expect(links).toHaveLength(15);
+  expect(links).toHaveLength(17);
+  expect(within(navigation).getByRole("link", { name: "Hires" })).toHaveAttribute("href", "/admin/hires");
   expect(within(navigation).getByRole("link", { name: "Ads" })).toHaveAttribute("href", "/admin/ads");
   for (const link of links) {
     expect(link).toHaveClass("nav-item");
@@ -44,7 +45,7 @@ it("preserves permission filtering as the navigation grows", () => {
   expect(within(navigation).queryByRole("link", { name: "Announcements" })).not.toBeInTheDocument();
   expect(within(navigation).queryByRole("link", { name: "Operations" })).not.toBeInTheDocument();
   expect(within(navigation).queryByRole("link", { name: "Ads" })).not.toBeInTheDocument();
-  expect(within(navigation).getAllByRole("link")).toHaveLength(12);
+  expect(within(navigation).getAllByRole("link")).toHaveLength(14);
 });
 
 it("closes the mobile drawer and selects the destination when a compact link is clicked", () => {

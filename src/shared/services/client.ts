@@ -1,5 +1,6 @@
 import { policyFetch, resetRequestPolicy } from "@/shared/realtime/runtime/requestPolicy";
 import { appConfig } from "@/shared/config/env";
+import { getLocale, tr } from "@/i18n";
 
 export type ApiFieldErrors = Record<string, string[]>;
 
@@ -55,6 +56,25 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * Backend messages are English. In Arabic the generic status classes get a
+ * translated message; specific server messages are kept so no detail is lost.
+ */
+function serverMessage(
+  status: number,
+  message: string | undefined,
+  fallback: "common:error.apiFailed" | "common:error.attachmentUnavailable" | "common:error.exportUnavailable" | "common:error.imageUnavailable",
+): string {
+  if (getLocale() === "ar") {
+    if (status === 401) return tr("common:error.unauthenticated");
+    if (status === 403) return tr("common:error.forbidden");
+    if (status === 409) return tr("common:error.conflict");
+    if (status === 429) return tr("common:error.rateLimit");
+    if (status >= 500) return tr("common:error.server");
+  }
+  return message ?? tr(fallback);
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
@@ -100,14 +120,14 @@ async function ensureCsrf(signal?: AbortSignal) {
     const apiOrigin = new URL(appConfig.apiBaseUrl).origin;
     csrfPromise = fetch(`${apiOrigin}/sanctum/csrf-cookie`, {
       credentials: "include",
-      headers: { Accept: "application/json" },
+      headers: { Accept: "application/json", "Accept-Language": getLocale() },
       signal,
     })
       .then((response) => {
         if (!response.ok && response.status !== 204) {
           throw new ApiError(
             response.status,
-            "Unable to initialize the secure session.",
+            tr("common:error.csrf"),
             "CSRF_INITIALIZATION_FAILED",
           );
         }
@@ -123,7 +143,7 @@ export function apiUrl(path: string) {
   if (/^https?:\/\//i.test(path)) {
     const candidate = new URL(path);
     if (candidate.origin !== new URL(appConfig.apiBaseUrl).origin) {
-      throw new ApiError(0, "The requested API URL is not trusted.", "INVALID_API_URL");
+      throw new ApiError(0, tr("common:error.apiUntrusted"), "INVALID_API_URL");
     }
     return candidate.toString();
   }
@@ -156,6 +176,8 @@ export async function apiEnvelope<T>(
 
   const headers = new Headers(requestOptions.headers);
   headers.set("Accept", "application/json");
+  // The API answers (errors, validation) in the language the admin is using.
+  headers.set("Accept-Language", getLocale());
   headers.set("X-Request-ID", crypto.randomUUID());
   if (requestOptions.body && !(requestOptions.body instanceof FormData)) {
     headers.set("Content-Type", "application/json");
@@ -186,7 +208,7 @@ export async function apiEnvelope<T>(
       }
       throw new ApiError(
         response.status,
-        error.message ?? "The Landaskab API request failed.",
+        serverMessage(response.status, error.message, "common:error.apiFailed"),
         error.code,
         error.errors,
         error.request_id ?? response.headers.get("X-Request-ID") ?? undefined,
@@ -197,7 +219,7 @@ export async function apiEnvelope<T>(
     if (!isRecord(payload) || !("data" in payload)) {
       throw new ApiError(
         0,
-        "The Landaskab API returned an invalid response.",
+        tr("common:error.invalidResponse"),
         "INVALID_API_RESPONSE",
         {},
         response.headers.get("X-Request-ID") ?? undefined,
@@ -209,9 +231,9 @@ export async function apiEnvelope<T>(
     if (requestOptions.signal?.aborted) throw requestOptions.signal.reason;
     if (error instanceof ApiError) throw error;
     if (controller.signal.aborted) {
-      throw new ApiError(0, "The request timed out.", "REQUEST_TIMEOUT");
+      throw new ApiError(0, tr("common:error.timeout"), "REQUEST_TIMEOUT");
     }
-    throw new ApiError(0, "Unable to reach the Landaskab API.", "NETWORK_ERROR");
+    throw new ApiError(0, tr("common:error.network"), "NETWORK_ERROR");
   } finally {
     window.clearTimeout(timeout);
     requestOptions.signal?.removeEventListener("abort", forwardAbort);
@@ -242,42 +264,42 @@ export function resetCsrfState() {
 export async function apiImage(path: string, signal?: AbortSignal): Promise<Blob> {
   const response = await policyFetch(apiUrl(path), {
     credentials: "include",
-    headers: { Accept: "application/json, image/png, image/jpeg, image/webp", "X-Request-ID": crypto.randomUUID() },
+    headers: { Accept: "application/json, image/png, image/jpeg, image/webp", "X-Request-ID": crypto.randomUUID(), "Accept-Language": getLocale() },
     signal: AbortSignal.any([...(signal ? [signal] : []), AbortSignal.timeout(appConfig.apiTimeoutMs)]),
     cache: "no-store",
   });
   if (response.status === 401) window.dispatchEvent(new CustomEvent("landaskab-admin:unauthorized"));
   if (response.status === 403) window.dispatchEvent(new CustomEvent("landaskab-admin:session-check"));
-  if (!response.ok) throw new ApiError(response.status, "The image is not available.");
+  if (!response.ok) throw new ApiError(response.status, serverMessage(response.status, undefined, "common:error.imageUnavailable"));
   if (!/^image\/(png|jpeg|webp)(;|$)/i.test(response.headers.get("content-type") ?? "")) {
-    throw new ApiError(0, "The API returned an invalid image.", "INVALID_API_RESPONSE");
+    throw new ApiError(0, tr("common:error.invalidImage"), "INVALID_API_RESPONSE");
   }
   return response.blob();
 }
 
 /** Case-authorized private file streams; reject HTML/login pages. */
 export async function apiFile(path: string, signal?: AbortSignal): Promise<Blob> {
-  const response = await policyFetch(apiUrl(path), { credentials: "include", headers: { Accept: "application/pdf, image/jpeg, image/png, image/webp, application/octet-stream, application/json", "X-Request-ID": crypto.randomUUID() }, signal: AbortSignal.any([...(signal ? [signal] : []), AbortSignal.timeout(appConfig.apiTimeoutMs)]), cache: "no-store" });
+  const response = await policyFetch(apiUrl(path), { credentials: "include", headers: { Accept: "application/pdf, image/jpeg, image/png, image/webp, application/octet-stream, application/json", "X-Request-ID": crypto.randomUUID(), "Accept-Language": getLocale() }, signal: AbortSignal.any([...(signal ? [signal] : []), AbortSignal.timeout(appConfig.apiTimeoutMs)]), cache: "no-store" });
   if (response.status === 401) window.dispatchEvent(new CustomEvent("landaskab-admin:unauthorized"));
   if (response.status === 403) window.dispatchEvent(new CustomEvent("landaskab-admin:session-check"));
   if (!response.ok) {
     const payload = await response.json().catch(() => undefined);
     const error = errorPayload(payload);
-    throw new ApiError(response.status, error.message ?? "The attachment is not available.", error.code);
+    throw new ApiError(response.status, serverMessage(response.status, error.message, "common:error.attachmentUnavailable"), error.code);
   }
-  if (!/^(application\/(pdf|octet-stream)|image\/(jpeg|png|webp))(;|$)/i.test(response.headers.get("content-type") ?? "")) throw new ApiError(0, "The API returned an invalid file.", "INVALID_API_RESPONSE");
+  if (!/^(application\/(pdf|octet-stream)|image\/(jpeg|png|webp))(;|$)/i.test(response.headers.get("content-type") ?? "")) throw new ApiError(0, tr("common:error.invalidFile"), "INVALID_API_RESPONSE");
   return response.blob();
 }
 
 /** Owner-authorized aggregate CSV only; reject HTML/login responses. */
 export async function apiCsv(path: string, signal?: AbortSignal): Promise<Blob> {
-  const response = await policyFetch(apiUrl(path), { credentials: "include", headers: { Accept: "text/csv, application/json", "X-Request-ID": crypto.randomUUID() }, signal: AbortSignal.any([...(signal ? [signal] : []), AbortSignal.timeout(appConfig.apiTimeoutMs)]), cache: "no-store" });
+  const response = await policyFetch(apiUrl(path), { credentials: "include", headers: { Accept: "text/csv, application/json", "X-Request-ID": crypto.randomUUID(), "Accept-Language": getLocale() }, signal: AbortSignal.any([...(signal ? [signal] : []), AbortSignal.timeout(appConfig.apiTimeoutMs)]), cache: "no-store" });
   if (response.status === 401) window.dispatchEvent(new CustomEvent("landaskab-admin:unauthorized"));
   if (response.status === 403) window.dispatchEvent(new CustomEvent("landaskab-admin:session-check"));
   if (!response.ok) {
     const error = errorPayload(await response.json().catch(() => undefined));
-    throw new ApiError(response.status, error.message ?? "Export download is unavailable.", error.code);
+    throw new ApiError(response.status, serverMessage(response.status, error.message, "common:error.exportUnavailable"), error.code);
   }
-  if (!/^text\/csv(;|$)/i.test(response.headers.get("content-type") ?? "")) throw new ApiError(0, "The API returned an invalid CSV.", "INVALID_API_RESPONSE");
+  if (!/^text\/csv(;|$)/i.test(response.headers.get("content-type") ?? "")) throw new ApiError(0, tr("common:error.invalidCsv"), "INVALID_API_RESPONSE");
   return response.blob();
 }

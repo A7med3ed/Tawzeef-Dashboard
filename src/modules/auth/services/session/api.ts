@@ -1,5 +1,6 @@
 import { ApiError, apiClient, resetCsrfState } from "@/shared/services/client";
 import type { AdminUser } from "./types";
+import { tr } from "@/i18n";
 export const authSessionApi = {
   me: async (signal?: AbortSignal) => {
     try {
@@ -35,7 +36,7 @@ export const authSessionApi = {
     } catch (error) {
       // An expired or already-ended server session is also signed out.
       if (error instanceof ApiError && error.status === 401)
-        return { message: "Signed out." };
+        return { message: tr("auth:logout.signedOut") };
       throw error;
     } finally {
       resetCsrfState();

@@ -7,6 +7,7 @@ import {
   type SupportLinkType,
   type SupportUpdate,
 } from "../services/supportApi";
+import { tr } from "@/i18n";
 
 export const workflowInitialValues = {
   status: "",
@@ -25,7 +26,7 @@ export const workflowSchema = yup
     priority: yup.string().oneOf(["", ...supportPriorities]),
     assignee_id: yup
       .string()
-      .matches(/^(__unchanged|[1-9]\d*)?$/, "Choose a valid support assignee."),
+      .matches(/^(__unchanged|[1-9]\d*)?$/, () => tr("support:supportWorkflowForm.chooseAValidSupportAssignee")),
     linked_type: yup
       .string()
       .oneOf(["__unchanged", "", ...Object.keys(supportLinkPermissions)]),
@@ -35,14 +36,14 @@ export const workflowSchema = yup
       .string()
       .test(
         "valid-retention-date",
-        "Choose a valid future date.",
+        () => tr("support:supportWorkflowForm.chooseAValidFutureDate"),
         (value) => !value || Number.isFinite(Date.parse(value)),
       ),
-    reason: requiredText("Change reason", 1000),
+    reason: requiredText(() => tr("support:supportCaseContent.changeReason"), 1000),
   })
   .test(
     "link-pair",
-    "Choose a linked type and ID together.",
+    () => tr("support:supportWorkflowForm.chooseALinkedTypeAndId"),
     function (values) {
       if (values.linked_type === "__unchanged") return true;
       return (
@@ -51,7 +52,7 @@ export const workflowSchema = yup
           : !values.linked_id?.trim()) ||
         this.createError({
           path: "linked_id",
-          message: "Choose a linked type and ID together.",
+          message: tr("support:supportWorkflowForm.chooseALinkedTypeAndId"),
         })
       );
     },

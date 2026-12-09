@@ -7,6 +7,9 @@ import {
   type ReferenceType,
   type ReferenceItem,
 } from "@/modules/referenceData/services/referenceDataApi";
+import { tr } from "@/i18n";
+import { localizedName } from "@/shared/utils/text/localizedName";
+import { useT } from "@/i18n/react";
 
 export function ReferenceParentSelect({
   type,
@@ -30,9 +33,9 @@ export function ReferenceParentSelect({
     enabled: false,
   });
   const label =
-    options.find((item) => String(item.id) === value)?.name_en ??
-    selected.data?.name_en ??
-    (value ? `Parent #${value}` : "Top level");
+    (() => { const found = options.find((item) => String(item.id) === value); return found ? localizedName(found) : undefined; })() ??
+    (selected.data ? localizedName(selected.data) : undefined) ??
+    (value ? tr("referenceData:referenceParentSelect.parentNumber", { value }) : tr("referenceData:parentOptions.topLevel"));
   return (
     <span className="responsive-select responsive-select--remote">
       <button
@@ -79,6 +82,7 @@ function ParentOptions({
   onClose: () => void;
   onSelect: (item: ReferenceItem | null) => void;
 }) {
+  useT();
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -93,15 +97,15 @@ function ParentOptions({
     staleTime: 30 * 60_000,
   });
   const options = (query.data?.items ?? []).map((item) => ({
-    label: item.name_en,
+    label: localizedName(item),
     value: String(item.id),
     disabled: item.id === excludeId,
   }));
   if (!search)
-    options.unshift({ label: "Top level", value: "", disabled: false });
+    options.unshift({ label: tr("referenceData:parentOptions.topLevel"), value: "", disabled: false });
   return (
     <SelectionModal
-      title="Select parent item"
+      title={tr("referenceData:parentOptions.selectParentItem")}
       value={value}
       options={options}
       onClose={onClose}

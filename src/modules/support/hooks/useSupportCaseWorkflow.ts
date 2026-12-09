@@ -17,6 +17,8 @@ import {
 import { invalidateSupportCaseMutation } from "../services/queryInvalidation";
 import { useSupportCaseDetail } from "./useSupportCaseDetail";
 import { useSupportCaseHistory } from "./useSupportCaseHistory";
+import { tr } from "@/i18n";
+import { useT } from "@/i18n/react";
 
 type MutationKind = "workflow" | "message";
 
@@ -26,6 +28,7 @@ export default function useSupportCaseWorkflow({
 }: {
   supportId: string;
 }) {
+  useT();
   const { can } = useAdminSession();
   const client = useQueryClient();
   const [feedback, setFeedback] = useState("");
@@ -72,7 +75,7 @@ export default function useSupportCaseWorkflow({
       visibility: "customer" as "customer" | "internal",
     },
     validationSchema: yup.object({
-      message: requiredText("Message", 10000),
+      message: requiredText(() => tr("support:useSupportCaseWorkflow.message"), 10000),
       visibility: yup.string().oneOf(["customer", "internal"]).required(),
     }),
     onSubmit: (values) =>
@@ -128,8 +131,8 @@ export default function useSupportCaseWorkflow({
       setFailure("");
       setFeedback(
         kind === "message"
-          ? "Support message saved and audited."
-          : "Support workflow updated and audited.",
+          ? tr("support:useSupportCaseWorkflow.supportMessageSavedAndAudited")
+          : tr("support:useSupportCaseWorkflow.supportWorkflowUpdatedAndAudited"),
       );
       if (kind === "message") {
         drafts.current[visibility] = "";

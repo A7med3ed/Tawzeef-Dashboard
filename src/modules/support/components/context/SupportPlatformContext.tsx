@@ -13,6 +13,8 @@ import {
 } from "@/shared/components/feedback/AsyncState";
 import { DetailLink } from "@/shared/components/navigation/RecordLink";
 import { StatusPill } from "@/shared/components/records/StatusPill";
+import { tr } from "@/i18n";
+import { useT } from "@/i18n/react";
 
 export function SupportPlatformContext({
   requesterId,
@@ -21,6 +23,7 @@ export function SupportPlatformContext({
   requesterId: number;
   organizationId: number | null;
 }) {
+  useT();
   const { can } = useAdminSession();
   const [expanded, setExpanded] = useState(false);
   const contentId = useId();
@@ -47,7 +50,7 @@ export function SupportPlatformContext({
   return (
     <section className="panel support-context">
       <div className="support-context__header">
-        <h2>Platform context</h2>
+        <h2>{tr("support:supportPlatformContext.platformContext")}</h2>
         <button
           type="button"
           className="application-open-link support-context__toggle"
@@ -55,7 +58,7 @@ export function SupportPlatformContext({
           aria-controls={contentId}
           onClick={() => setExpanded(!expanded)}
         >
-          {expanded ? "Hide platform context" : "Load platform context"}
+          {expanded ? tr("support:supportPlatformContext.hidePlatformContext") : tr("support:supportPlatformContext.loadPlatformContext")}
           <ChevronDown aria-hidden="true" size={15} />
         </button>
       </div>
@@ -64,7 +67,7 @@ export function SupportPlatformContext({
           <>
             {(userAllowed && user.isPending) ||
             (organizationAllowed && organization.isPending) ? (
-              <SectionLoadingState label="Loading platform context…" />
+              <SectionLoadingState label={tr("support:supportPlatformContext.loadingPlatformContext")} />
             ) : null}
             {userAllowed && user.error ? (
               <ErrorState
@@ -83,27 +86,25 @@ export function SupportPlatformContext({
             {userAllowed && user.data ? (
               <dl className="detail-list">
                 <div>
-                  <dt>Account memberships</dt>
+                  <dt>{tr("support:supportPlatformContext.accountMemberships")}</dt>
                   <dd>{user.data.context.memberships.length}</dd>
                 </div>
                 {can("applications.view") ? (
                   <div>
-                    <dt>Requester applications</dt>
+                    <dt>{tr("support:supportPlatformContext.requesterApplications")}</dt>
                     <dd>
                       {user.data.context.applications.total}{" "}
                       <DetailLink
                         to={`/admin/applications?candidate_id=${requesterId}`}
-                      >
-                        View requester applications
-                      </DetailLink>
+                      >{tr("support:supportPlatformContext.viewRequesterApplications")}</DetailLink>
                     </dd>
                   </div>
                 ) : null}
                 {user.data.context.profile ? (
                   <div>
-                    <dt>Profile headline</dt>
+                    <dt>{tr("support:supportPlatformContext.profileHeadline")}</dt>
                     <dd>
-                      {user.data.context.profile.headline || "Not provided"}
+                      {user.data.context.profile.headline || tr("support:supportPlatformContext.notProvided")}
                     </dd>
                   </div>
                 ) : null}
@@ -112,39 +113,35 @@ export function SupportPlatformContext({
             {organizationAllowed && organization.data ? (
               <dl className="detail-list">
                 <div>
-                  <dt>Company members</dt>
+                  <dt>{tr("support:supportPlatformContext.companyMembers")}</dt>
                   <dd>{organization.data.context.team.member_count}</dd>
                 </div>
                 {can("jobs.view") ? (
                   <div>
-                    <dt>Company vacancies</dt>
+                    <dt>{tr("support:supportPlatformContext.companyVacancies")}</dt>
                     <dd>
                       {organization.data.context.jobs.total}{" "}
                       <DetailLink
                         to={`/admin/jobs?organization_id=${organizationId}`}
-                      >
-                        View company vacancies
-                      </DetailLink>
+                      >{tr("support:supportPlatformContext.viewCompanyVacancies")}</DetailLink>
                     </dd>
                   </div>
                 ) : null}
                 {can("applications.view") ? (
                   <div>
-                    <dt>Company applications</dt>
+                    <dt>{tr("support:supportPlatformContext.companyApplications")}</dt>
                     <dd>
                       {organization.data.context.applications.total}{" "}
                       <DetailLink
                         to={`/admin/applications?organization_id=${organizationId}`}
-                      >
-                        View company applications
-                      </DetailLink>
+                      >{tr("support:supportPlatformContext.viewCompanyApplications")}</DetailLink>
                     </dd>
                   </div>
                 ) : null}
                 {can("billing.view") ? (
                   <>
                     <div>
-                      <dt>Current effective plan</dt>
+                      <dt>{tr("support:supportPlatformContext.currentEffectivePlan")}</dt>
                       <dd>
                         {organization.data.context.billing.subscription.name}{" "}
                         <StatusPill
@@ -156,16 +153,16 @@ export function SupportPlatformContext({
                       </dd>
                     </div>
                     <div>
-                      <dt>Support benefit</dt>
+                      <dt>{tr("support:supportPlatformContext.supportBenefit")}</dt>
                       <dd>
                         {organization.data.context.billing.subscription.limits
                           .support === "priority"
-                          ? "Priority — new tickets start High"
-                          : "Basic — new tickets start Normal"}
+                          ? tr("support:supportPlatformContext.priorityNewTicketsStartHigh")
+                          : tr("support:supportPlatformContext.basicNewTicketsStartNormal")}
                       </dd>
                     </div>
                     <div>
-                      <dt>Invoices by state</dt>
+                      <dt>{tr("support:supportPlatformContext.invoicesByState")}</dt>
                       <dd>
                         {Object.entries(
                           organization.data.context.billing.invoices_by_status,
@@ -177,9 +174,7 @@ export function SupportPlatformContext({
                         ))}{" "}
                         <DetailLink
                           to={`/admin/billing?view=invoices&organization_id=${organizationId}`}
-                        >
-                          View company invoices
-                        </DetailLink>
+                        >{tr("support:supportPlatformContext.viewCompanyInvoices")}</DetailLink>
                       </dd>
                     </div>
                   </>

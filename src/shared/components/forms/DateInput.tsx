@@ -1,5 +1,7 @@
 import { CalendarDays } from "lucide-react";
 import type { InputHTMLAttributes } from "react";
+import { tr } from "@/i18n";
+import { useT } from "@/i18n/react";
 
 type DateInputProps = Omit<
   InputHTMLAttributes<HTMLInputElement>,
@@ -14,13 +16,14 @@ export function DateInput({
   value = "",
   type = "date",
   placeholder = type === "month"
-    ? "Choose month"
+    ? tr("ui:dateInput.chooseMonth")
     : type === "datetime-local"
-      ? "Choose date and time"
-      : "Choose date",
+      ? tr("ui:dateInput.chooseDateTime")
+      : tr("ui:dateInput.chooseDate"),
   className = "",
   ...props
 }: DateInputProps) {
+  useT();
   return (
     <span className="date-input" data-empty={!value}>
       <input {...props} className={className} type={type} value={value} />

@@ -33,6 +33,8 @@ jobs:
         run: |
           test -n "$VITE_REVERB_APP_KEY"
           npm run build
+          # Host nginx serves the .gz siblings with gzip_static. Source maps stay uncompressed and unchanged.
+          find dist/assets -type f \( -name '*.js' -o -name '*.css' -o -name '*.svg' -o -name '*.json' \) -size +1k -exec gzip -9 -k -n {} +
           tar -czf dashboard.tar.gz -C dist .
       - uses: actions/upload-artifact@v4
         with:

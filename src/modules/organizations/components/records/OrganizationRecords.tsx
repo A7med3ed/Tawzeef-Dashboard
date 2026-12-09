@@ -28,7 +28,9 @@ import {
   ReceiptText,
   UsersRound,
 } from "lucide-react";
-import { useState } from "react";
+import { useState } from "react";import { tr } from "@/i18n";
+import { useT } from "@/i18n/react";
+
 
 const value = (record: AdminRelatedRecord, key: string) => record[key];
 
@@ -50,6 +52,7 @@ export function OrganizationRecords({
   page: number;
   onPageChange: (page: number) => void;
 }) {
+  useT();
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebouncedValue(search);
   const teamResource = resource === "members" || resource === "invitations";
@@ -66,7 +69,7 @@ export function OrganizationRecords({
   });
   const searchField = teamResource ? (
     <label className="field">
-      <span>Search {humanize(resource)}</span>
+      <span>{tr("organizations:organizationRecords.search", { value: humanize(resource) })}</span>
       <input
         type="search"
         value={search}
@@ -81,7 +84,7 @@ export function OrganizationRecords({
     <>
       {searchField}
       {query.isPending ? (
-        <SectionLoadingState label={`Loading ${humanize(resource)}…`} />
+        <SectionLoadingState label={tr("organizations:organizationRecords.loading", { value: humanize(resource) })} />
       ) : query.error ? (
         <ErrorState
           error={query.error}
@@ -112,8 +115,8 @@ export function OrganizationRecords({
           pagination={query.data.pagination}
           paginationBusy={query.isPlaceholderData}
           onPageChange={onPageChange}
-          emptyTitle={`No ${humanize(resource)}`}
-          emptyMessage="No linked records are available for this organization."
+          emptyTitle={tr("organizations:organizationRecords.no", { value: humanize(resource) })}
+          emptyMessage={tr("organizations:organizationRecords.noLinkedRecordsAreAvailableFor")}
         />
       )}
     </>
@@ -127,7 +130,7 @@ function recordColumns(
     return [
       {
         key: "member",
-        label: "Member",
+        label: tr("organizations:recordColumns.member"),
         render: (record) => (
           <>
             <strong>
@@ -139,26 +142,24 @@ function recordColumns(
       },
       {
         key: "role",
-        label: "Stored role",
+        label: tr("organizations:recordColumns.storedRole"),
         render: (record) => humanize(text(record, "role")),
       },
       {
         key: "status",
-        label: "Status",
+        label: tr("organizations:recordColumns.status"),
         render: (record) => <StatusPill value={text(record, "status")} />,
       },
       {
         key: "joined",
-        label: "Joined",
+        label: tr("organizations:recordColumns.joined"),
         render: (record) => formatDate(text(record, "joined_at"), true),
       },
       {
         key: "account",
         label: "",
         render: (record) => (
-          <DetailLink to={`/admin/users/${text(record, "user_id")}`}>
-            Open
-          </DetailLink>
+          <DetailLink to={`/admin/users/${text(record, "user_id")}`}>{tr("organizations:recordColumns.open")}</DetailLink>
         ),
       },
     ];
@@ -166,22 +167,22 @@ function recordColumns(
     return [
       {
         key: "email",
-        label: "Email",
+        label: tr("organizations:recordColumns.email"),
         render: (record) => <strong>{text(record, "email")}</strong>,
       },
       {
         key: "role",
-        label: "Invited role",
+        label: tr("organizations:recordColumns.invitedRole"),
         render: (record) => humanize(text(record, "role")),
       },
       {
         key: "expires",
-        label: "Expires",
+        label: tr("organizations:recordColumns.expires"),
         render: (record) => formatDate(text(record, "expires_at"), true),
       },
       {
         key: "created",
-        label: "Invited",
+        label: tr("organizations:recordColumns.invited"),
         render: (record) => formatDate(text(record, "created_at"), true),
       },
     ];
@@ -189,28 +190,28 @@ function recordColumns(
     return [
       {
         key: "job",
-        label: "Vacancy",
+        label: tr("organizations:recordColumns.vacancy"),
         render: (record) => <strong>{text(record, "title")}</strong>,
       },
       {
         key: "status",
-        label: "Status",
+        label: tr("organizations:recordColumns.status"),
         render: (record) => <StatusPill value={text(record, "status")} />,
       },
       {
         key: "vacancies",
-        label: "Openings",
+        label: tr("organizations:recordColumns.openings"),
         render: (record) => text(record, "vacancy_count"),
       },
       {
         key: "deadline",
-        label: "Deadline",
+        label: tr("organizations:recordColumns.deadline"),
         render: (record) =>
           formatDate(text(record, "application_deadline"), true),
       },
       {
         key: "created",
-        label: "Created",
+        label: tr("organizations:recordColumns.created"),
         render: (record) => formatDate(text(record, "created_at"), true),
       },
     ];
@@ -218,7 +219,7 @@ function recordColumns(
     return [
       {
         key: "applicant",
-        label: "Applicant",
+        label: tr("organizations:recordColumns.applicant"),
         render: (record) => (
           <>
             <strong>{text(record, "applicant_name")}</strong>
@@ -228,26 +229,24 @@ function recordColumns(
       },
       {
         key: "job",
-        label: "Job",
+        label: tr("organizations:recordColumns.job"),
         render: (record) => text(record, "job_title"),
       },
       {
         key: "status",
-        label: "Status",
+        label: tr("organizations:recordColumns.status"),
         render: (record) => <StatusPill value={text(record, "status")} />,
       },
       {
         key: "applied",
-        label: "Applied",
+        label: tr("organizations:recordColumns.applied"),
         render: (record) => formatDate(text(record, "applied_at"), true),
       },
       {
         key: "account",
         label: "",
         render: (record) => (
-          <DetailLink to={`/admin/users/${text(record, "applicant_id")}`}>
-            Applicant
-          </DetailLink>
+          <DetailLink to={`/admin/users/${text(record, "applicant_id")}`}>{tr("organizations:recordColumns.applicant")}</DetailLink>
         ),
       },
     ];
@@ -255,7 +254,7 @@ function recordColumns(
     return [
       {
         key: "invoice",
-        label: "Invoice",
+        label: tr("organizations:recordColumns.invoice"),
         render: (record) => (
           <>
             <strong>{text(record, "number")}</strong>
@@ -265,14 +264,14 @@ function recordColumns(
       },
       {
         key: "status",
-        label: "Status",
+        label: tr("organizations:recordColumns.status"),
         render: (record) => (
           <StatusPill value={text(record, "status")} domain="invoice" />
         ),
       },
       {
         key: "total",
-        label: "Total",
+        label: tr("organizations:recordColumns.total"),
         render: (record) =>
           formatMoney(
             Number(value(record, "total") ?? 0),
@@ -281,7 +280,7 @@ function recordColumns(
       },
       {
         key: "remaining",
-        label: "Remaining",
+        label: tr("organizations:recordColumns.remaining"),
         render: (record) =>
           formatMoney(
             Number(value(record, "amount_remaining") ?? 0),
@@ -290,7 +289,7 @@ function recordColumns(
       },
       {
         key: "created",
-        label: "Created",
+        label: tr("organizations:recordColumns.created"),
         render: (record) => formatDate(text(record, "created_at"), true),
       },
     ];
@@ -298,7 +297,7 @@ function recordColumns(
     return [
       {
         key: "payment",
-        label: "Payment",
+        label: tr("organizations:recordColumns.payment"),
         render: (record) => (
           <>
             <strong>{text(record, "id")}</strong>
@@ -308,12 +307,12 @@ function recordColumns(
       },
       {
         key: "status",
-        label: "Status",
+        label: tr("organizations:recordColumns.status"),
         render: (record) => <StatusPill value={text(record, "status")} />,
       },
       {
         key: "amount",
-        label: "Amount",
+        label: tr("organizations:recordColumns.amount"),
         render: (record) =>
           formatMoney(
             Number(value(record, "amount") ?? 0),
@@ -322,34 +321,34 @@ function recordColumns(
       },
       {
         key: "failure",
-        label: "Failure",
+        label: tr("organizations:recordColumns.failure"),
         render: (record) => text(record, "failure_code"),
       },
       {
         key: "created",
-        label: "Created",
+        label: tr("organizations:recordColumns.created"),
         render: (record) => formatDate(text(record, "created_at"), true),
       },
     ];
   return [
     {
       key: "action",
-      label: "Action",
+      label: tr("organizations:recordColumns.action"),
       render: (record) => <strong>{humanize(text(record, "action"))}</strong>,
     },
     {
       key: "actor",
-      label: "Actor",
+      label: tr("organizations:recordColumns.actor"),
       render: (record) => text(record, "actor_id"),
     },
     {
       key: "request",
-      label: "Request ID",
+      label: tr("organizations:recordColumns.requestId"),
       render: (record) => <code>{text(record, "request_id")}</code>,
     },
     {
       key: "created",
-      label: "Date",
+      label: tr("organizations:recordColumns.date"),
       render: (record) => formatDate(text(record, "created_at"), true),
     },
   ];

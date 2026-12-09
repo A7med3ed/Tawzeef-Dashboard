@@ -14,6 +14,8 @@ import {
   hierarchical,
   referenceSchema,
 } from "@/modules/referenceData/validation/referenceForm";
+import { tr } from "@/i18n";
+import { useT } from "@/i18n/react";
 
 export function ReferenceEditor({
   type,
@@ -32,6 +34,7 @@ export function ReferenceEditor({
   onStatus: () => void;
   onDelete: () => void;
 }) {
+  useT();
   const editorForm = useAdminForm({
     initialValues: {
       name_en: item.name_en,
@@ -68,8 +71,7 @@ export function ReferenceEditor({
       >
         <div className="form-grid">
           <label className="field">
-            <span>
-              English name <RequiredMark />
+            <span>{tr("referenceData:referenceEditor.englishName")}{" "}<RequiredMark />
             </span>
             <input
               maxLength={coded.has(type) ? 150 : 255}
@@ -80,8 +82,7 @@ export function ReferenceEditor({
             />
           </label>
           <label className="field">
-            <span>
-              Arabic name <RequiredMark />
+            <span>{tr("referenceData:referenceEditor.arabicName")}{" "}<RequiredMark />
             </span>
             <input
               dir="rtl"
@@ -93,7 +94,7 @@ export function ReferenceEditor({
             />
           </label>
           <label className="field">
-            <span>Slug</span>
+            <span>{tr("referenceData:referenceEditor.slug")}</span>
             <input
               maxLength={180}
               value={values.slug}
@@ -104,7 +105,7 @@ export function ReferenceEditor({
           </label>
           {hierarchical.has(type) ? (
             <label className="field">
-              <span>Parent</span>
+              <span>{tr("referenceData:referenceEditor.parent")}</span>
               <ReferenceParentSelect
                 type={type}
                 options={options}
@@ -116,8 +117,7 @@ export function ReferenceEditor({
           ) : null}
           {coded.has(type) ? (
             <label className="field">
-              <span>
-                Code <RequiredMark />
+              <span>{tr("referenceData:referenceEditor.code")}{" "}<RequiredMark />
               </span>
               <input
                 maxLength={
@@ -132,7 +132,7 @@ export function ReferenceEditor({
           ) : null}
           {type === "salary-options" ? (
             <label className="field">
-              <span>Sort order</span>
+              <span>{tr("referenceData:referenceEditor.sortOrder")}</span>
               <input
                 min={0}
                 max={65535}
@@ -150,16 +150,14 @@ export function ReferenceEditor({
             className="button button--primary button--small"
             disabled={busy}
             type="submit"
-          >
-            Save
-          </button>
+          >{tr("referenceData:referenceEditor.save")}</button>
           <button
             className="button button--secondary button--small"
             disabled={busy}
             onClick={onStatus}
             type="button"
           >
-            {item.status === "active" ? "Deactivate" : "Activate"}
+            {item.status === "active" ? tr("referenceData:referenceEditor.deactivate") : tr("referenceData:referenceEditor.activate")}
           </button>
           <button
             className="button button--danger button--small"
@@ -167,8 +165,7 @@ export function ReferenceEditor({
             onClick={onDelete}
             type="button"
           >
-            <Trash2 size={14} /> Delete
-          </button>
+            <Trash2 size={14} />{" "}{tr("referenceData:referenceEditor.delete")}</button>
         </div>
         <AdminFormErrors form={editorForm} />
       </form>

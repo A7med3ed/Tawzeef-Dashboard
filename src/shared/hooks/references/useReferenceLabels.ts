@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { apiClient } from "@/shared/services/client";
 import type { ReferenceItem, ReferenceType } from "@/shared/services/generated/types.gen";
+import { tr } from "@/i18n";
+import { localizedName } from "@/shared/utils/text/localizedName";
 
 export async function loadReferenceLabels(type: ReferenceType, ids: readonly number[], signal?: AbortSignal) {
   const unique = [...new Set(ids)].filter((id) => Number.isSafeInteger(id) && id > 0).sort((a, b) => a - b);
@@ -17,6 +19,6 @@ export async function loadReferenceLabels(type: ReferenceType, ids: readonly num
 export function useReferenceLabels(type: ReferenceType, ids: readonly number[]) {
   const unique = [...new Set(ids)].filter((id) => Number.isSafeInteger(id) && id > 0).sort((a, b) => a - b);
   const query = useQuery({ queryKey: ["reference-labels", type, unique], queryFn: ({ signal }) => loadReferenceLabels(type, unique, signal), enabled: unique.length > 0, staleTime: 5 * 60_000 });
-  const names = new Map(query.data?.map((item) => [item.id, item.name_en]) ?? []);
-  return { ...query, names, label: (id: number) => names.get(id) ?? (query.isFetching ? "Loading label…" : `Unavailable ${type.replaceAll("-", " ")} (#${id})`) };
+  const names = new Map(query.data?.map((item) => [item.id, localizedName(item)]) ?? []);
+  return { ...query, names, label: (id: number) => names.get(id) ?? (query.isFetching ? tr("ui:referenceLabels.loading") : tr("ui:referenceLabels.unavailable", { type: type.replaceAll("-", " "), id })) };
 }

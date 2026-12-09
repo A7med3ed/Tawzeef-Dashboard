@@ -23,7 +23,10 @@ import {
   Search,
 } from "lucide-react";
 import { useSupportInboxPage } from "../../hooks/useSupportInboxPage";
+import { tr } from "@/i18n";
+import { useT } from "@/i18n/react";
 export function SupportInboxPage() {
+  useT();
   const {
     user,
     can,
@@ -49,9 +52,9 @@ export function SupportInboxPage() {
     <div className="support-page support-inbox">
       <AdminPageHeader
         filters={filters}
-        eyebrow="Customer support"
-        title="Support inbox"
-        description="Open cases are ordered by Urgent, High, Normal, then Low priority. New paid-plan tickets start High; free Starter and personal tickets start Normal. Staff overrides and existing deadlines are preserved."
+        eyebrow={tr("support:supportInboxPage.customerSupport")}
+        title={tr("support:supportInboxPage.supportInbox")}
+        description={tr("support:supportInboxPage.openCasesAreOrderedByUrgent")}
         actions={
           can("support.manage") ? (
             <button
@@ -65,7 +68,7 @@ export function SupportInboxPage() {
                 setParams(next);
               }}
             >
-              {showCreate ? "Close case form" : "Open support case"}
+              {showCreate ? tr("support:supportInboxPage.closeCaseForm") : tr("support:supportInboxPage.openSupportCase")}
             </button>
           ) : undefined
         }
@@ -96,13 +99,13 @@ export function SupportInboxPage() {
         <>
           <div className="metric-grid support-metrics">
             {[
-              ["Active cases", data.total_open],
-              ["SLA breached", data.breached],
-              ["Due within 8 hours", data.due_soon],
-              ["Unassigned active", data.unassigned],
-              ["Average first response", timing(data.avg_first_response_hours)],
-              ["Average resolution", timing(data.avg_resolution_hours)],
-              ["Recorded reopen rate", `${data.reopen_rate ?? 0}%`],
+              [tr("support:supportInboxPage.activeCasesMetric"), data.total_open],
+              [tr("support:supportInboxPage.slaBreachedMetric"), data.breached],
+              [tr("support:supportInboxPage.dueWithin8Hours"), data.due_soon],
+              [tr("support:supportInboxPage.unassignedActive"), data.unassigned],
+              [tr("support:supportInboxPage.averageFirstResponse"), timing(data.avg_first_response_hours)],
+              [tr("support:supportInboxPage.averageResolution"), timing(data.avg_resolution_hours)],
+              [tr("support:supportInboxPage.reopenRate"), `${data.reopen_rate ?? 0}%`],
             ].map(([label, value]) => (
               <article className="metric-card" key={label}>
                 <span className="metric-card__icon">
@@ -118,23 +121,21 @@ export function SupportInboxPage() {
           <details className="panel support-breakdown">
             <summary className="support-disclosure">
               <span>
-                <strong>Support status and priority breakdown</strong>
-                <small>All case states and active priority totals</small>
+                <strong>{tr("support:supportInboxPage.supportStatusAndPriorityBreakdown")}</strong>
+                <small>{tr("support:supportInboxPage.allCaseStatesAndActivePriority")}</small>
               </span>
               <ChevronDown aria-hidden="true" size={18} />
             </summary>
             <div className="support-breakdown__body">
               <section aria-labelledby="support-status-heading">
-                <h3 id="support-status-heading">Case status</h3>
-                <p className="muted">
-                  All cases, including resolved and closed.
-                </p>
+                <h3 id="support-status-heading">{tr("support:supportInboxPage.caseStatus")}</h3>
+                <p className="muted">{tr("support:supportInboxPage.allCasesIncludingResolvedAndClosed")}</p>
                 <div className="support-state-grid">
                   {supportStatuses.map((state) => (
                     <div
                       className="support-state-card"
                       role="group"
-                      aria-label={`${humanize(state)} cases`}
+                      aria-label={tr("support:supportInboxPage.cases", { value: humanize(state) })}
                       key={state}
                     >
                       <StatusPill value={state} domain="support" />
@@ -144,14 +145,14 @@ export function SupportInboxPage() {
                 </div>
               </section>
               <section aria-labelledby="support-priority-heading">
-                <h3 id="support-priority-heading">Active priority</h3>
-                <p className="muted">Resolved and closed cases are excluded.</p>
+                <h3 id="support-priority-heading">{tr("support:supportInboxPage.activePriority")}</h3>
+                <p className="muted">{tr("support:supportInboxPage.resolvedAndClosedCasesAreExcluded")}</p>
                 <div className="support-state-grid">
                   {supportPriorities.map((priority) => (
                     <div
                       className="support-state-card"
                       role="group"
-                      aria-label={`${humanize(priority)} active cases`}
+                      aria-label={tr("support:supportInboxPage.activeCases", { value: humanize(priority) })}
                       key={priority}
                     >
                       <StatusPill value={priority} />
@@ -160,11 +161,7 @@ export function SupportInboxPage() {
                   ))}
                 </div>
               </section>
-              <p className="muted support-breakdown__note">
-                Average times include only cases with recorded response or
-                resolution dates. Reopened cases were previously resolved or
-                closed and are now active again.
-              </p>
+              <p className="muted support-breakdown__note">{tr("support:supportInboxPage.averageTimesIncludeOnlyCasesWith")}</p>
             </div>
           </details>
         </>
@@ -203,9 +200,7 @@ export function SupportInboxPage() {
             })
           }
           type="button"
-        >
-          Open cases
-        </button>
+        >{tr("support:supportInboxPage.openCases")}</button>
         <button
           className="button button--secondary button--small"
           aria-pressed={
@@ -225,9 +220,7 @@ export function SupportInboxPage() {
             })
           }
           type="button"
-        >
-          Urgent
-        </button>
+        >{tr("support:supportInboxPage.urgent")}</button>
         <button
           className="button button--secondary button--small"
           aria-pressed={
@@ -244,9 +237,7 @@ export function SupportInboxPage() {
             })
           }
           type="button"
-        >
-          SLA breached
-        </button>
+        >{tr("support:supportInboxPage.slaBreached")}</button>
         <button
           className="button button--secondary button--small"
           aria-pressed={
@@ -263,9 +254,7 @@ export function SupportInboxPage() {
             })
           }
           type="button"
-        >
-          Unassigned
-        </button>
+        >{tr("support:supportInboxPage.unassigned")}</button>
         {user ? (
           <button
             className="button button--secondary button--small"
@@ -281,9 +270,7 @@ export function SupportInboxPage() {
               })
             }
             type="button"
-          >
-            Assigned to me
-          </button>
+          >{tr("support:supportInboxPage.assignedToMe")}</button>
         ) : null}
       </HorizontalSelectionRow>
       <form
@@ -292,40 +279,40 @@ export function SupportInboxPage() {
         onSubmit={form.handleSubmit}
       >
         <label className="filter-bar__search">
-          <span>Search</span>
+          <span>{tr("support:supportInboxPage.search")}</span>
           <input
-            placeholder="Subject, case ID, or requester email"
+            placeholder={tr("support:supportInboxPage.subjectCaseIdOrRequesterEmail")}
             maxLength={150}
             value={draft.search}
             onChange={(event) => field("search", event.target.value)}
           />
         </label>
         <label>
-          <span>Case scope</span>
+          <span>{tr("support:supportInboxPage.caseScope")}</span>
           <ResponsiveSelect
-            mobileTitle="Filter case scope"
+            mobileTitle={tr("support:supportInboxPage.filterCaseScope")}
             value={draft.scope}
             onChange={(event) => {
               field("scope", event.target.value);
               field("status", "");
             }}
           >
-            <option value="">All cases</option>
-            <option value="active">Active cases</option>
-            <option value="terminal">Resolved / closed</option>
+            <option value="">{tr("support:supportInboxPage.allCases")}</option>
+            <option value="active">{tr("support:supportInboxPage.activeCases_bc2bbc")}</option>
+            <option value="terminal">{tr("support:supportInboxPage.resolvedClosed")}</option>
           </ResponsiveSelect>
         </label>
         <label>
-          <span>Status</span>
+          <span>{tr("support:supportInboxPage.status")}</span>
           <ResponsiveSelect
-            mobileTitle="Filter support status"
+            mobileTitle={tr("support:supportInboxPage.filterSupportStatus")}
             value={draft.status}
             onChange={(event) => {
               field("status", event.target.value);
               if (event.target.value) field("scope", "");
             }}
           >
-            <option value="">All statuses</option>
+            <option value="">{tr("support:supportInboxPage.allStatuses")}</option>
             {supportStatuses.map((state) => (
               <option key={state} value={state}>
                 {humanize(state)}
@@ -334,13 +321,13 @@ export function SupportInboxPage() {
           </ResponsiveSelect>
         </label>
         <label>
-          <span>Priority</span>
+          <span>{tr("support:supportInboxPage.priority")}</span>
           <ResponsiveSelect
-            mobileTitle="Filter priority"
+            mobileTitle={tr("support:supportInboxPage.filterPriority")}
             value={draft.priority}
             onChange={(event) => field("priority", event.target.value)}
           >
-            <option value="">All priorities</option>
+            <option value="">{tr("support:supportInboxPage.allPriorities")}</option>
             {supportPriorities.map((state) => (
               <option key={state} value={state}>
                 {humanize(state)}
@@ -349,13 +336,13 @@ export function SupportInboxPage() {
           </ResponsiveSelect>
         </label>
         <label>
-          <span>Topic</span>
+          <span>{tr("support:supportInboxPage.topic")}</span>
           <ResponsiveSelect
-            mobileTitle="Filter support topic"
+            mobileTitle={tr("support:supportInboxPage.filterSupportTopic")}
             value={draft.type}
             onChange={(event) => field("type", event.target.value)}
           >
-            <option value="">All topics</option>
+            <option value="">{tr("support:supportInboxPage.allTopics")}</option>
             {supportTopics.map((state) => (
               <option key={state} value={state}>
                 {humanize(state)}
@@ -364,35 +351,35 @@ export function SupportInboxPage() {
           </ResponsiveSelect>
         </label>
         <label>
-          <span>SLA</span>
+          <span>{tr("support:supportInboxPage.sla")}</span>
           <ResponsiveSelect
-            mobileTitle="Filter SLA"
+            mobileTitle={tr("support:supportInboxPage.filterSla")}
             value={draft.sla}
             onChange={(event) => field("sla", event.target.value)}
           >
-            <option value="">All deadlines</option>
-            <option value="healthy">Healthy</option>
-            <option value="due_soon">Due soon</option>
-            <option value="breached">Breached</option>
+            <option value="">{tr("support:supportInboxPage.allDeadlines")}</option>
+            <option value="healthy">{tr("support:supportInboxPage.healthy")}</option>
+            <option value="due_soon">{tr("support:supportInboxPage.dueSoon")}</option>
+            <option value="breached">{tr("support:supportInboxPage.breached")}</option>
           </ResponsiveSelect>
         </label>
         <label>
-          <span>Assignment</span>
+          <span>{tr("support:supportInboxPage.assignment")}</span>
           <ResponsiveSelect
-            mobileTitle="Filter assignment"
+            mobileTitle={tr("support:supportInboxPage.filterAssignment")}
             value={draft.assignment}
             onChange={(event) => {
               field("assignment", event.target.value);
               if (event.target.value === "unassigned") field("assignee_id", "");
             }}
           >
-            <option value="">Any assignment</option>
-            <option value="assigned">Assigned</option>
-            <option value="unassigned">Unassigned</option>
+            <option value="">{tr("support:supportInboxPage.anyAssignment")}</option>
+            <option value="assigned">{tr("support:supportInboxPage.assigned")}</option>
+            <option value="unassigned">{tr("support:supportInboxPage.unassigned")}</option>
           </ResponsiveSelect>
         </label>
         <label>
-          <span>Assignee</span>
+          <span>{tr("support:supportInboxPage.assignee")}</span>
           <SupportAssigneeSelect
             value={draft.assignee_id}
             disabled={draft.assignment === "unassigned"}
@@ -403,19 +390,19 @@ export function SupportInboxPage() {
           />
         </label>
         <label>
-          <span>Requester type</span>
+          <span>{tr("support:supportInboxPage.requesterType")}</span>
           <ResponsiveSelect
-            mobileTitle="Filter requester type"
+            mobileTitle={tr("support:supportInboxPage.filterRequesterType")}
             value={draft.requester_type}
             onChange={(event) => field("requester_type", event.target.value)}
           >
-            <option value="">All requesters</option>
-            <option value="job_seeker">Job seeker</option>
-            <option value="employer">Employer</option>
+            <option value="">{tr("support:supportInboxPage.allRequesters")}</option>
+            <option value="job_seeker">{tr("support:supportInboxPage.jobSeeker")}</option>
+            <option value="employer">{tr("support:supportInboxPage.employer")}</option>
           </ResponsiveSelect>
         </label>
         <label>
-          <span>Requester ID</span>
+          <span>{tr("support:supportInboxPage.requesterId")}</span>
           <input
             type="number"
             min={1}
@@ -424,7 +411,7 @@ export function SupportInboxPage() {
           />
         </label>
         <label>
-          <span>Organization ID</span>
+          <span>{tr("support:supportInboxPage.organizationId")}</span>
           <input
             type="number"
             min={1}
@@ -433,16 +420,16 @@ export function SupportInboxPage() {
           />
         </label>
         <label>
-          <span>Linked type</span>
+          <span>{tr("support:supportInboxPage.linkedType")}</span>
           <ResponsiveSelect
-            mobileTitle="Filter linked type"
+            mobileTitle={tr("support:supportInboxPage.filterLinkedType")}
             value={draft.linked_type}
             onChange={(event) => {
               field("linked_type", event.target.value);
               field("linked_id", "");
             }}
           >
-            <option value="">All linked types</option>
+            <option value="">{tr("support:supportInboxPage.allLinkedTypes")}</option>
             {Object.keys(supportLinkPermissions).map((type) => (
               <option key={type} value={type}>
                 {humanize(type)}
@@ -451,7 +438,7 @@ export function SupportInboxPage() {
           </ResponsiveSelect>
         </label>
         <label>
-          <span>Linked record ID</span>
+          <span>{tr("support:supportInboxPage.linkedRecordId")}</span>
           <input
             maxLength={191}
             disabled={!draft.linked_type}
@@ -464,13 +451,11 @@ export function SupportInboxPage() {
           disabled={showCreate}
           type="submit"
         >
-          <Search size={16} />
-          Apply
-        </button>
+          <Search size={16} />{tr("support:supportInboxPage.apply")}</button>
       </form>
       <AdminFormErrors form={form} />
       {query.isPending ? (
-        <LoadingState label="Loading support cases…" />
+        <LoadingState label={tr("support:supportInboxPage.loadingSupportCases")} />
       ) : query.error ? (
         <ErrorState
           error={query.error}
@@ -479,10 +464,10 @@ export function SupportInboxPage() {
         />
       ) : (
         <AdminDataTable
-          emptyTitle="No support cases found"
-          emptyMessage="Try a different search, status, or assignee."
+          emptyTitle={tr("support:supportInboxPage.noSupportCasesFound")}
+          emptyMessage={tr("support:supportInboxPage.tryADifferentSearchStatusOr")}
           emptyIcon={MessagesSquare}
-          label="Support cases"
+          label={tr("support:supportInboxPage.supportCases")}
           items={query.data.items}
           rowKey={(item) => item.public_id}
           pagination={query.data.pagination}
@@ -491,7 +476,7 @@ export function SupportInboxPage() {
           columns={[
             {
               key: "case",
-              label: "Case",
+              label: tr("support:supportInboxPage.case"),
               render: (item) => (
                 <>
                   <strong>{item.subject}</strong>
@@ -503,7 +488,7 @@ export function SupportInboxPage() {
             },
             {
               key: "requester",
-              label: "Requester",
+              label: tr("support:supportInboxPage.requester"),
               render: (item) => (
                 <>
                   <strong>
@@ -517,36 +502,34 @@ export function SupportInboxPage() {
             },
             {
               key: "assignee",
-              label: "Assignee",
+              label: tr("support:supportInboxPage.assignee"),
               render: (item) =>
                 item.assignee
                   ? `${item.assignee.first_name} ${item.assignee.last_name}`
-                  : "Unassigned",
+                  : tr("support:supportCaseContent.unassigned"),
             },
             {
               key: "priority",
-              label: "Priority",
+              label: tr("support:supportInboxPage.priority"),
               render: (item) => <StatusPill value={item.priority} />,
             },
             {
               key: "status",
-              label: "Status",
+              label: tr("support:supportInboxPage.status"),
               render: (item) => (
                 <StatusPill value={item.status} domain="support" />
               ),
             },
             {
               key: "sla",
-              label: "Resolution due",
+              label: tr("support:supportInboxPage.resolutionDue"),
               render: (item) => formatDate(item.resolution_due_at, true),
             },
             {
               key: "action",
-              label: "Actions",
+              label: tr("support:supportInboxPage.actions"),
               render: (item) => (
-                <DetailLink to={`/admin/support/${item.public_id}`}>
-                  Open
-                </DetailLink>
+                <DetailLink to={`/admin/support/${item.public_id}`}>{tr("support:supportInboxPage.open")}</DetailLink>
               ),
             },
           ]}

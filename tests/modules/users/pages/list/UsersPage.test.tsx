@@ -26,7 +26,7 @@ it("changing page preserves applied filters and fetches the next backend page", 
   render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter initialEntries={["/admin/users?search=Cairo&role=employer_reviewer&status=active"]}><UsersPage /></MemoryRouter></QueryClientProvider>);
   fireEvent.click(await screen.findByRole("button", { name: "Next page" }, { timeout: 5000 }));
   await waitFor(() => expect(list).toHaveBeenLastCalledWith({ search: "Cairo", role: "employer_reviewer", status: "active", page: 2 }, expect.any(AbortSignal)));
-  expect(await screen.findByText("2", { selector: ".pagination strong" })).toBeInTheDocument();
+  expect(await screen.findByText(/^Page 2 of \d+ · \d+ records$/, { selector: ".pagination span" })).toBeInTheDocument();
   fireEvent.change(screen.getByPlaceholderText("Name, email, or phone"), { target: { value: "Alex" } });
   fireEvent.click(screen.getByRole("button", { name: "Apply" }));
   await waitFor(() => expect(list).toHaveBeenLastCalledWith({ search: "Alex", role: "employer_reviewer", status: "active", page: 1 }, expect.any(AbortSignal)));

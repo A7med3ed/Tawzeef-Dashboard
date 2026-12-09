@@ -17,6 +17,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { buildPayload, referenceSchema } from "../validation/referenceForm";
+import { tr } from "@/i18n";
+import { useT } from "@/i18n/react";
 const permissions: Record<ReferenceType, string> = {
   industries: "industries.manage",
   "job-titles": "job_titles.manage",
@@ -26,6 +28,7 @@ const permissions: Record<ReferenceType, string> = {
   "salary-options": "salary_options.manage",
 };
 export function useReferenceDataPage() {
+  useT();
   const { can } = useAdminSession();
   const client = useQueryClient();
   const [params, setParams] = useSearchParams();
@@ -99,7 +102,7 @@ export function useReferenceDataPage() {
   const mutation = useMutation({
     mutationFn: (run: () => Promise<unknown>) => run(),
     onSuccess: async () => {
-      setFeedback("Changes saved.");
+      setFeedback(tr("referenceData:useReferenceDataPage.changesSaved"));
       setPending(null);
       await client.invalidateQueries({ queryKey: ["reference-data", type] });
       if (type === "countries")
@@ -128,16 +131,16 @@ export function useReferenceDataPage() {
           .map(([source, count]) => `${humanize(source)}: ${count}`)
           .join(", ");
         setFeedback(
-          `Cannot delete ${item.name_en}; ${dependencies.total} records depend on it${detail ? ` (${detail})` : ""}. Deactivate it instead.`,
+          tr("referenceData:useReferenceDataPage.cannotDeleteRecordsDependOnIt", { name_en: item.name_en, total: dependencies.total, value: detail ? ` (${detail})` : "" }),
         );
         return;
       }
       setPending({
         item,
         dialog: {
-          title: `Delete ${item.name_en}?`,
-          message: "No records depend on this item. Deletion cannot be undone.",
-          confirmLabel: "Delete item",
+          title: tr("referenceData:useReferenceDataPage.delete", { name_en: item.name_en }),
+          message: tr("referenceData:useReferenceDataPage.noRecordsDependOnThisItem"),
+          confirmLabel: tr("referenceData:useReferenceDataPage.deleteItem"),
           tone: "danger",
         },
       });
@@ -145,7 +148,7 @@ export function useReferenceDataPage() {
       setFeedback(
         error instanceof Error
           ? error.message
-          : "Unable to inspect dependencies.",
+          : tr("referenceData:useReferenceDataPage.unableToInspectDependencies"),
       );
     }
   };

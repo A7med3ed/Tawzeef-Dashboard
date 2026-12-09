@@ -1,4 +1,6 @@
 import { HorizontalSelectionRow } from "@/shared/components/navigation/HorizontalSelectionRow";
+import { tr } from "@/i18n";
+import { useT } from "@/i18n/react";
 
 export type DetailTab = { id: string; label: string; count?: number };
 
@@ -6,13 +8,14 @@ export function DetailTabs({
   tabs,
   active,
   onChange,
-  label = "Detail sections",
+  label = tr("ui:detailTabs.detailSections"),
 }: {
   tabs: DetailTab[];
   active: string;
   onChange: (id: string) => void;
   label?: string;
 }) {
+  useT();
   return (
     <HorizontalSelectionRow
       as="nav"

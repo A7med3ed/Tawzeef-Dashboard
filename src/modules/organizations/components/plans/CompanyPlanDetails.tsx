@@ -1,84 +1,83 @@
+import { formatNumber } from "@/i18n/format";
 import type { AdminOrganizationSupportContext } from "@/shared/services/generated/types.gen";
 import { StatusPill } from "@/shared/components/records/StatusPill";
 import {formatDate} from "@/shared/utils/dates/formatDate";
 import {formatMoney} from "@/shared/utils/money/formatMoney";
+import { tr } from "@/i18n";
+import { useT } from "@/i18n/react";
 
 export function CompanyPlanDetails({
   subscription,
 }: {
   subscription: AdminOrganizationSupportContext["billing"]["subscription"];
 }) {
+  useT();
   const free = subscription.plan === "starter";
   const limit = (key: string) => {
     const value = subscription.limits[key];
     return value === null
-      ? "Unlimited"
+      ? tr("billing:planEditorCard.unlimited")
       : typeof value === "number"
-        ? value.toLocaleString("en")
+        ? formatNumber(value)
         : "—";
   };
   return (
     <>
       <dl className="detail-list">
         <div>
-          <dt>Current effective plan</dt>
+          <dt>{tr("organizations:companyPlanDetails.currentEffectivePlan")}</dt>
           <dd>{subscription.name}</dd>
         </div>
         <div>
-          <dt>Access</dt>
+          <dt>{tr("organizations:companyPlanDetails.access")}</dt>
           <dd>
             <StatusPill value={subscription.status} />
           </dd>
         </div>
         <div>
-          <dt>{free ? "Price" : "Price / 30 days"}</dt>
+          <dt>{free ? tr("organizations:companyPlanDetails.price") : tr("organizations:companyPlanDetails.price30Days")}</dt>
           <dd>
-            {free ? "Free" : formatMoney(subscription.monthly_price * 100)}
+            {free ? tr("organizations:companyPlanDetails.free") : formatMoney(subscription.monthly_price * 100)}
           </dd>
         </div>
         <div>
-          <dt>Paid access ends</dt>
+          <dt>{tr("organizations:companyPlanDetails.paidAccessEnds")}</dt>
           <dd>
             {free
-              ? "No expiry — free Starter"
+              ? tr("organizations:companyPlanDetails.noExpiryFreeStarter")
               : formatDate(subscription.current_period_end, true)}
           </dd>
         </div>
         <div>
-          <dt>Support benefit</dt>
+          <dt>{tr("organizations:companyPlanDetails.supportBenefit")}</dt>
           <dd>
             {subscription.limits.support === "priority"
-              ? "Priority — new tickets start High"
-              : "Basic — new tickets start Normal"}
+              ? tr("organizations:companyPlanDetails.priorityNewTicketsStartHigh")
+              : tr("organizations:companyPlanDetails.basicNewTicketsStartNormal")}
           </dd>
         </div>
         <div>
-          <dt>Active vacancy allowance</dt>
+          <dt>{tr("organizations:companyPlanDetails.activeVacancyAllowance")}</dt>
           <dd>{limit("active_vacancies")}</dd>
         </div>
         <div>
-          <dt>Team seats (owner excluded)</dt>
+          <dt>{tr("organizations:companyPlanDetails.teamSeatsOwnerExcluded")}</dt>
           <dd>{limit("team_members")}</dd>
         </div>
         <div>
-          <dt>Applications per vacancy</dt>
+          <dt>{tr("organizations:companyPlanDetails.applicationsPerVacancy")}</dt>
           <dd>{limit("applications_per_vacancy")}</dd>
         </div>
         <div>
-          <dt>Team role selection</dt>
+          <dt>{tr("organizations:companyPlanDetails.teamRoleSelection")}</dt>
           <dd>
             {subscription.limits.team_roles === true
-              ? "Business roles available"
-              : "Recruiter only"}
+              ? tr("organizations:companyPlanDetails.businessRolesAvailable")
+              : tr("organizations:companyPlanDetails.recruiterOnly")}
           </dd>
         </div>
       </dl>
-      <p className="muted text-xs leading-5">
-        Current access follows the free Starter / 30-day paid policy. Historical
-        provider records and invoices remain unchanged. Pending invitations
-        reserve seats. Existing above-limit records are retained after
-        downgrade; new actions are limited by the current plan.
-      </p>
+      <p className="muted text-xs leading-5">{tr("organizations:companyPlanDetails.currentAccessFollowsTheFreeStarter")}</p>
     </>
   );
 }

@@ -7,7 +7,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { invalidateOrganizationMutation } from "../services/queryInvalidation";
-import { organizationsQueryKeys } from "../services/queryKeys";
+import { organizationsQueryKeys } from "../services/queryKeys";import { tr } from "@/i18n";
+import { useT } from "@/i18n/react";
+
 
 type PendingAction = {
   dialog: ConfirmDialogState;
@@ -17,6 +19,7 @@ type PendingAction = {
 
 /** Owns this screen's requests, form state and mutation lifecycle. */
 export default function useOrganizationDetailPage() {
+  useT();
   const { organizationId = "" } = useParams();
   const realtime = useAdminRealtime("billing");
   const [params, setParams] = useSearchParams();
@@ -61,14 +64,14 @@ export default function useOrganizationDetailPage() {
         navigate("/admin/organizations", { replace: true });
         return;
       }
-      setFeedback("Organization updated and the action was audited.");
+      setFeedback(tr("organizations:useOrganizationDetailPage.organizationUpdatedAndTheActionWas"));
       await invalidateOrganizationMutation(client, organizationId);
     },
     onError: (error) =>
       setFeedback(
         error instanceof ApiError
           ? error.message
-          : "The action could not be completed.",
+          : tr("organizations:useOrganizationDetailPage.theActionCouldNotBeCompleted"),
       ),
   });
   const ask = (

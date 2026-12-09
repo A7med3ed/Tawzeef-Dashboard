@@ -1,3 +1,4 @@
+import { formatNumber } from "@/i18n/format";
 import { sameListPage } from "@/shared/utils/pagination/pageTransition";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -14,14 +15,15 @@ import {humanize} from "@/shared/utils/text/humanize";
 import { adsApi, placements, errorMessages, type AdAction } from "../../services/adsApi";
 import { CampaignEditor } from "@/modules/ads/components/campaigns/CampaignEditor";
 import { CampaignPreview } from "@/modules/ads/components/campaigns/CampaignPreview";
-import "../../ads.css";
+import { tr } from "@/i18n";
+import { useT } from "@/i18n/react";
 
-const actions = {
-  approve: ["Approve & schedule", "This creative can appear in the selected placement during its schedule."],
-  pause: ["Pause", "This campaign will stop appearing on customer pages."],
-  resume: ["Resume", "This campaign will be eligible again within its original schedule."],
-  archive: ["Remove from rotation", "This removes the campaign from rotation and retains its metrics and history."],
-} satisfies Record<AdAction, [string, string]>;
+const actions = () => ({
+  approve: [tr("ads:adsPage.approveSchedule"), tr("ads:adsPage.approveMessage")],
+  pause: [tr("ads:adsPage.pause"), tr("ads:adsPage.pauseMessage")],
+  resume: [tr("ads:adsPage.resume"), tr("ads:adsPage.resumeMessage")],
+  archive: [tr("ads:adsPage.removeFromRotation"), tr("ads:adsPage.archiveMessage")],
+}) satisfies Record<AdAction, [string, string]>;
 
 function availableActions(ad: AdminSponsoredAd): AdAction[] {
   switch (ad.display_status) {
@@ -35,6 +37,7 @@ function availableActions(ad: AdminSponsoredAd): AdAction[] {
 }
 
 export function AdsPage() {
+  useT();
   const client = useQueryClient();
   const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState<string>();
@@ -51,20 +54,20 @@ export function AdsPage() {
     mutationFn: ({ ad, action }: NonNullable<typeof confirm>) => adsApi.control(ad, action, reason.trim()),
     onSuccess: () => {
       setConfirm(null);
-      setNotice("Campaign updated.");
+      setNotice(tr("ads:adsPage.campaignUpdated"));
       return client.invalidateQueries({ queryKey: ["sponsored-ads"] });
     },
   });
   const selected = list.data?.data.items.find((ad) => ad.id === selectedId);
 
   return (
-    <div className="ads-workspace">
-      <AdminPageHeader title="Ads" description="Review and schedule sponsored cards across the jobseeker and employer workspaces."
+    <div className="grid min-w-0 gap-4">
+      <AdminPageHeader title={tr("ads:adsPage.ads")} description={tr("ads:adsPage.reviewAndScheduleSponsoredCardsAcross")}
         actions={<div className="flex flex-wrap gap-2">
-          <button type="button" className="button button--secondary" onClick={() => void list.refetch()} disabled={list.isFetching}><RefreshCw size={16} /> Refresh campaigns</button>
-          <button type="button" className="button button--primary" onClick={() => setEditor({ existing: null })} disabled={Boolean(editor)}><Plus size={18} /> New campaign</button>
+          <button type="button" className="button button--secondary" onClick={() => void list.refetch()} disabled={list.isFetching}><RefreshCw size={16} />{" "}{tr("ads:adsPage.refreshCampaigns")}</button>
+          <button type="button" className="button button--primary" onClick={() => setEditor({ existing: null })} disabled={Boolean(editor)}><Plus size={18} />{" "}{tr("ads:adsPage.newCampaign")}</button>
         </div>} />
-      {notice ? <p role="status" className="panel ads-section">{notice}</p> : null}
+      {notice ? <p role="status" className="panel grid min-w-0 gap-4">{notice}</p> : null}
       {editor ? <CampaignEditor
         key={editor.existing?.id ?? "new"}
         existing={editor.existing}
@@ -73,64 +76,64 @@ export function AdsPage() {
           setEditor(null);
           if (!editor.existing) setPage(1);
           setSelectedId(ad.id);
-          setNotice("Draft saved. Review the preview before approving it.");
+          setNotice(tr("ads:adsPage.draftSavedReviewThePreviewBefore"));
           void client.invalidateQueries({ queryKey: ["sponsored-ads"] });
         }}
       /> : null}
       {selected && !editor ? (
-        <section className="panel ads-section" aria-label="Selected campaign">
+        <section className="panel grid min-w-0 gap-4" aria-label={tr("ads:adsPage.selectedCampaign")}>
           <h2>{selected.title_en}</h2>
-          <p className="muted">{placements[selected.placement].label} · {humanize(selected.display_status)} · {formatDate(selected.starts_at, true)} to {formatDate(selected.ends_at, true)}</p>
-          <p className="ads-destination"><strong>Destination</strong> <bdi>{selected.destination_url}</bdi></p>
+          <p className="muted">{tr("ads:adsPage.to", { label: placements[selected.placement].label, value: humanize(selected.display_status), value2: formatDate(selected.starts_at, true), value3: formatDate(selected.ends_at, true) })}</p>
+          <p className="[overflow-wrap:anywhere]"><strong>{tr("ads:adsPage.destination")}</strong> <bdi>{selected.destination_url}</bdi></p>
           <CampaignPreview creative={selected} image={selected.image_path ? apiUrl(selected.image_path) : undefined} />
           <div className="flex flex-wrap gap-2">
             {["draft", "paused", "ended"].includes(selected.display_status) ? (
-              <button className="button button--secondary" type="button" onClick={() => setEditor({ existing: selected })}>Edit draft</button>
+              <button className="button button--secondary" type="button" onClick={() => setEditor({ existing: selected })}>{tr("ads:adsPage.editDraft")}</button>
             ) : null}
             {availableActions(selected).map((action) => (
               <button key={action} className={action === "approve" ? "button button--primary" : "button button--secondary"} type="button" onClick={() => {
                 control.reset();
                 setReason("");
                 setConfirm({ ad: selected, action });
-              }}>{actions[action][0]}</button>
+              }}>{actions()[action][0]}</button>
             ))}
           </div>
         </section>
       ) : null}
-      <section className="panel ads-section">
-        <h2>Campaigns</h2>
-        <p className="muted">Impressions and clicks count at most once per signed-in account per campaign per UTC day. The latest approved campaign takes precedence when dates overlap.</p>
-        {list.isPending ? <SectionLoadingState label="Loading campaigns…" /> : list.error ? (
+      <section className="panel grid min-w-0 gap-4">
+        <h2>{tr("ads:adsPage.campaigns")}</h2>
+        <p className="muted">{tr("ads:adsPage.impressionsAndClicksCountAtMost")}</p>
+        {list.isPending ? <SectionLoadingState label={tr("ads:adsPage.loadingCampaigns")} /> : list.error ? (
           <ErrorState error={list.error} message={list.error.message} onRetry={() => void list.refetch()} />
         ) : list.data?.data.items.length ? (
           <>
             <div className="table-scroll">
               <table>
-                <caption className="sr-only">Sponsored campaigns</caption>
-                <thead><tr><th>Campaign</th><th>Placement</th><th>Status</th><th>Impressions</th><th>Clicks</th><th>Action</th></tr></thead>
+                <caption className="sr-only">{tr("ads:adsPage.sponsoredCampaigns")}</caption>
+                <thead><tr><th>{tr("ads:adsPage.campaign")}</th><th>{tr("ads:adsPage.placement")}</th><th>{tr("ads:adsPage.status")}</th><th>{tr("ads:adsPage.impressions")}</th><th>{tr("ads:adsPage.clicks")}</th><th>{tr("ads:adsPage.action")}</th></tr></thead>
                 <tbody>
                   {list.data.data.items.map((ad) => (
                     <tr key={ad.id}>
                       <td><strong>{ad.title_en}</strong><small className="report-cell-caption">{ad.advertiser}</small></td>
                       <td>{placements[ad.placement].label}</td>
                       <td><StatusPill value={ad.display_status} /></td>
-                      <td>{ad.impressions.toLocaleString()}</td>
-                      <td>{ad.clicks.toLocaleString()}</td>
-                      <td><button className="button button--secondary" type="button" disabled={Boolean(editor)} onClick={() => setSelectedId(ad.id)}>Review</button></td>
+                      <td>{formatNumber(ad.impressions)}</td>
+                      <td>{formatNumber(ad.clicks)}</td>
+                      <td><button className="button button--secondary" type="button" disabled={Boolean(editor)} onClick={() => setSelectedId(ad.id)}>{tr("ads:adsPage.review")}</button></td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
           </>
-        ) : <p>No ad campaigns yet.</p>}
+        ) : <p>{tr("ads:adsPage.noAdCampaignsYet")}</p>}
         {!list.error ? <Pagination busy={list.isPlaceholderData} currentPage={page} value={list.data?.meta?.pagination} onChange={(next) => { setSelectedId(undefined); setPage(next); }} /> : null}
       </section>
       <ConfirmDialog
         state={confirm ? {
-          title: actions[confirm.action][0] + "?",
-          message: actions[confirm.action][1],
-          confirmLabel: actions[confirm.action][0],
+          title: actions()[confirm.action][0] + "?",
+          message: actions()[confirm.action][1],
+          confirmLabel: actions()[confirm.action][0],
           requireReason: true,
           tone: confirm.action === "archive" ? "danger" : "primary",
         } : null}

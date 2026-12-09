@@ -5,6 +5,9 @@ import type { AdminSponsoredAd } from "@/shared/services/generated/types.gen";
 import { ErrorState } from "@/shared/components/feedback/AsyncState";
 import { adsApi, errorMessages, placementOptions, placements, type AdFields } from "@/modules/ads/services/adsApi";
 import { CampaignPreview } from "@/modules/ads/components/campaigns/CampaignPreview";
+import { tr } from "@/i18n";
+import { useT } from "@/i18n/react";
+import { FileInput } from "@/shared/components/forms/FileInput";
 
 function localDateTime(iso: string) {
   const date = new Date(iso);
@@ -30,6 +33,7 @@ export function CampaignEditor({ existing, onSaved, onCancel }: {
   onSaved: (ad: AdminSponsoredAd) => void;
   onCancel: () => void;
 }) {
+  useT();
   const [fields, setFields] = useState(() => initialFields(existing));
   const [image, setImage] = useState<{ file: File; preview: string } | null>(null);
   const [removeImage, setRemoveImage] = useState(false);
@@ -52,7 +56,7 @@ export function CampaignEditor({ existing, onSaved, onCancel }: {
     const start = new Date(fields.starts_at);
     const end = new Date(fields.ends_at);
     if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime()) || end <= start || end <= new Date()) {
-      setClientError("Choose an end time after the start time and in the future.");
+      setClientError(tr("ads:campaignEditor.chooseAnEndTimeAfterThe"));
       return;
     }
     save.mutate({ ...fields, starts_at: start.toISOString(), ends_at: end.toISOString() });
@@ -60,16 +64,16 @@ export function CampaignEditor({ existing, onSaved, onCancel }: {
 
   const serverErrors = errorMessages(save.error);
   return (
-    <section className="panel ads-section" aria-label="Campaign draft editor">
-      <h2>{existing ? "Edit campaign draft" : "New campaign draft"}</h2>
-      <form onSubmit={submit} className="ads-form">
+    <section className="panel grid min-w-0 gap-4" aria-label={tr("ads:campaignEditor.campaignDraftEditor")}>
+      <h2>{existing ? tr("ads:campaignEditor.editCampaignDraft") : tr("ads:campaignEditor.newCampaignDraft")}</h2>
+      <form onSubmit={submit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label className="field"><span>Audience and placement</span>
+          <label className="field"><span>{tr("ads:campaignEditor.audienceAndPlacement")}</span>
             <select value={fields.placement} aria-describedby={placementHintId} onChange={(event) => {
               const placement = placementOptions.find((option) => option === event.target.value);
               if (placement) update("placement", placement);
             }}>
-              {([["jobseeker", "Jobseekers"], ["employer", "Employers"]] as const).map(([audience, label]) => (
+              {([["jobseeker", tr("ads:campaignEditor.jobseekers")], ["employer", tr("ads:campaignEditor.employers")]] as const).map(([audience, label]) => (
                 <optgroup key={audience} label={label}>
                   {placementOptions.filter((value) => value.startsWith(audience + "_")).map((value) => (
                     <option key={value} value={value}>{placements[value].label}</option>
@@ -80,39 +84,39 @@ export function CampaignEditor({ existing, onSaved, onCancel }: {
           </label>
           <small className="muted" id={placementHintId}>{placements[fields.placement].location}</small>
         </div>
-        <label className="field"><span>Advertiser name</span>
+        <label className="field"><span>{tr("ads:campaignEditor.advertiserName")}</span>
           <input value={fields.advertiser} maxLength={100} required onChange={(event) => update("advertiser", event.target.value)} />
         </label>
-        <label className="field ads-span"><span>Destination URL</span>
-          <input type="url" placeholder="https://partner.example/offer" maxLength={2048} value={fields.destination_url} required onChange={(event) => update("destination_url", event.target.value)} />
+        <label className="field col-span-full min-w-0"><span>{tr("ads:campaignEditor.destinationUrl")}</span>
+          <input type="url" placeholder={tr("ads:campaignEditor.httpsPartnerExampleOffer")} maxLength={2048} value={fields.destination_url} required onChange={(event) => update("destination_url", event.target.value)} />
         </label>
         {(["starts_at", "ends_at"] as const).map((key) => (
-          <label className="field" key={key}><span>{key === "starts_at" ? "Start (local time)" : "End (local time)"}</span>
+          <label className="field" key={key}><span>{key === "starts_at" ? tr("ads:campaignEditor.startLocalTime") : tr("ads:campaignEditor.endLocalTime")}</span>
             <input type="datetime-local" value={fields[key]} required onChange={(event) => update(key, event.target.value)} />
           </label>
         ))}
         {(["en", "ar"] as const).map((locale) => (
-          <fieldset key={locale} className="ads-language-fields">
-            <legend>{locale === "en" ? "English" : "Arabic"}</legend>
+          <fieldset key={locale} className="grid min-w-0 gap-3 rounded-xl border border-line p-3.5">
+            <legend className="px-1.5 font-semibold">{locale === "en" ? tr("ads:campaignEditor.english") : tr("ads:campaignEditor.arabic")}</legend>
             {(["title", "body", "action"] as const).map((part) => {
               const key = `${part}_${locale}` as const;
               const field = { dir: locale === "ar" ? "rtl" : "ltr", value: fields[key], required: true };
               return <label className="field" key={key}>
-                <span>{part === "title" ? "Headline" : part === "body" ? "Description" : "Link label"}</span>
+                <span>{part === "title" ? tr("ads:campaignEditor.headline") : part === "body" ? tr("ads:campaignEditor.description") : tr("ads:campaignEditor.linkLabel")}</span>
                 {part === "body" ? <textarea {...field} maxLength={250} rows={3} onChange={(event) => update(key, event.target.value)} />
                   : <input {...field} maxLength={part === "title" ? 100 : 32} onChange={(event) => update(key, event.target.value)} />}
               </label>;
             })}
           </fieldset>
         ))}
-        <div className="ads-span">
-          <label className="field"><span>Creative image (optional)</span>
-            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => {
+        <div className="col-span-full min-w-0">
+          <label className="field"><span>{tr("ads:campaignEditor.creativeImageOptional")}</span>
+            <FileInput accept="image/jpeg,image/png,image/webp" onChange={(event) => {
               const file = event.target.files?.[0];
               setClientError("");
               if (!file) { setImage(null); return; }
               if (file.size > 2 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-                setClientError("Upload a JPEG, PNG or WebP image up to 2 MiB.");
+                setClientError(tr("ads:campaignEditor.uploadAJpegPngOrWebp"));
                 event.target.value = "";
                 setImage(null);
                 return;
@@ -121,24 +125,24 @@ export function CampaignEditor({ existing, onSaved, onCancel }: {
               setRemoveImage(false);
             }} />
           </label>
-          <p className="muted">JPEG, PNG or WebP, up to 2 MiB and 2400 × 1600 pixels.</p>
+          <p className="muted">{tr("ads:campaignEditor.jpegPngOrWebpUpTo")}</p>
           {existing?.image_path && !image ? (
-            <label className="mt-2 flex gap-2"><input type="checkbox" checked={removeImage} onChange={(event) => setRemoveImage(event.target.checked)} /> Remove current image</label>
+            <label className="mt-2 flex gap-2"><input type="checkbox" checked={removeImage} onChange={(event) => setRemoveImage(event.target.checked)} />{" "}{tr("ads:campaignEditor.removeCurrentImage")}</label>
           ) : null}
         </div>
-        <div className="ads-span">
+        <div className="col-span-full min-w-0">
           <CampaignPreview creative={fields} image={image?.preview ?? (!removeImage && existing?.image_path ? apiUrl(existing.image_path) : undefined)} />
         </div>
         {clientError || save.error ? (
-          <div className="ads-span">
+          <div className="col-span-full min-w-0">
             <ErrorState variant="inline" error={save.error} message={clientError || (serverErrors.length ? (
               <ul>{serverErrors.map((message, index) => <li key={index}>{message}</li>)}</ul>
             ) : save.error?.message)} />
           </div>
         ) : null}
-        <div className="ads-span flex flex-wrap gap-2">
-          <button className="button button--primary" type="submit" disabled={save.isPending}>Save draft</button>
-          <button className="button button--secondary" type="button" disabled={save.isPending} onClick={onCancel}>Cancel</button>
+        <div className="col-span-full flex min-w-0 flex-wrap gap-2">
+          <button className="button button--primary" type="submit" disabled={save.isPending}>{tr("ads:campaignEditor.saveDraft")}</button>
+          <button className="button button--secondary" type="button" disabled={save.isPending} onClick={onCancel}>{tr("ads:campaignEditor.cancel")}</button>
         </div>
       </form>
     </section>

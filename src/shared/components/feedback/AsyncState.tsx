@@ -10,21 +10,25 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { AppLoadingState } from "@/shared/components/feedback/AppLoadingState";
+import { tr } from "@/i18n";
+import { useT } from "@/i18n/react";
 
 export function LoadingState({
-  label = "Loading workspace…",
+  label = tr("ui:asyncState.loadingWorkspace"),
 }: {
   label?: string;
 }) {
+  useT();
   return <AppLoadingState label={label} />;
 }
 
 /** Local data fetch: no portal, viewport overlay, scroll lock or inert background. */
 export function SectionLoadingState({
-  label = "Loading section…",
+  label = tr("ui:asyncState.loadingSection"),
 }: {
   label?: string;
 }) {
+  useT();
   return (
     <div
       className="async-state async-state--section-loading"
@@ -46,7 +50,7 @@ export function SectionLoadingState({
 export function ErrorState({
   message,
   onRetry,
-  retryLabel = "Try again",
+  retryLabel = tr("ui:asyncState.tryAgain"),
   title,
   error,
   actions,
@@ -64,6 +68,7 @@ export function ErrorState({
   variant?: "page" | "section" | "inline";
   className?: string;
 }) {
+  useT();
   const status =
     error &&
     typeof error === "object" &&
@@ -90,7 +95,7 @@ export function ErrorState({
             ? Timer
             : CircleAlert);
   const heading =
-    title ?? (variant === "inline" ? undefined : "We couldn’t load this view.");
+    title ?? (variant === "inline" ? undefined : tr("ui:asyncState.couldNotLoadView"));
   const Heading = variant === "page" ? "h1" : "h3";
   return (
     <div
@@ -110,7 +115,7 @@ export function ErrorState({
         <div className="error-state__message">{message}</div>
         {requestId ? (
           <div className="error-state__reference">
-            <span>Support reference</span>
+            <span>{tr("ui:errorState.supportReference")}</span>
             <bdi dir="ltr">{requestId}</bdi>
           </div>
         ) : null}
