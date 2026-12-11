@@ -5817,8 +5817,8 @@ components:
             type: {type: string, enum: [remote_http_error, remote_unreachable, too_many_attempts, timed_out, record_missing, database_error, application_error]}
             status: {type: integer, nullable: true, description: HTTP status returned by a remote service.}
             exception: {type: string, nullable: true, description: Exception class name only; never the message.}
-        impact: {type: string, enum: [resolved, affected, pending]}
-        impact_reason: {type: string, enum: [record_removed, completed_later, retry_in_progress, cv_not_analysed, unknown]}
+        impact: {type: string, enum: [resolved, isolated, affected, pending], description: 'resolved: no effect now; isolated: a one-off incident for one user or item; pending: recovering automatically; affected: a system problem (unknown task, scheduled task failing again, or repeated failures of the same task).'}
+        impact_reason: {type: string, enum: [record_removed, completed_later, retry_in_progress, cv_not_analysed, unknown, expired, repeats_automatically, live_update_only, recovers_automatically, handled_elsewhere, handled_in_reports, handled_in_privacy, handled_in_announcements, message_not_delivered, code_not_delivered, push_not_delivered, notification_not_created, ranking_not_updated, file_scan_pending, file_cleanup_pending, single_item, repeated_failures, keeps_failing]}
         retryable: {type: boolean}
     AdminFailedJobsResponse:
       type: object
@@ -5826,11 +5826,12 @@ components:
       properties:
         data:
           type: object
-          required: [items, total, affecting, resolved]
+          required: [items, total, affecting, isolated, resolved]
           properties:
             items: {type: array, items: {$ref: '#/components/schemas/AdminFailedJob'}}
             total: {type: integer}
-            affecting: {type: integer, description: Failures that still affect something or whose impact is unknown.}
+            affecting: {type: integer, description: System problems among the listed failures; only these degrade the operations status.}
+            isolated: {type: integer, description: One-off incidents and automatically recovering failures; listed but not degrading the status.}
             resolved: {type: integer, description: Listed failures that no longer affect anything.}
     AdminOperationsResponse:
       type: object

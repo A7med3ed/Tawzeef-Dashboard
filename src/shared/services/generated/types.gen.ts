@@ -492,8 +492,11 @@ export type AdminFailedJob = {
          */
         exception: string | null;
     };
-    impact: 'resolved' | 'affected' | 'pending';
-    impact_reason: 'record_removed' | 'completed_later' | 'retry_in_progress' | 'cv_not_analysed' | 'unknown';
+    /**
+     * resolved: no effect now; isolated: a one-off incident for one user or item; pending: recovering automatically; affected: a system problem (unknown task, scheduled task failing again, or repeated failures of the same task).
+     */
+    impact: 'resolved' | 'isolated' | 'affected' | 'pending';
+    impact_reason: 'record_removed' | 'completed_later' | 'retry_in_progress' | 'cv_not_analysed' | 'unknown' | 'expired' | 'repeats_automatically' | 'live_update_only' | 'recovers_automatically' | 'handled_elsewhere' | 'handled_in_reports' | 'handled_in_privacy' | 'handled_in_announcements' | 'message_not_delivered' | 'code_not_delivered' | 'push_not_delivered' | 'notification_not_created' | 'ranking_not_updated' | 'file_scan_pending' | 'file_cleanup_pending' | 'single_item' | 'repeated_failures' | 'keeps_failing';
     retryable: boolean;
 };
 
@@ -502,9 +505,13 @@ export type AdminFailedJobsResponse = {
         items: Array<AdminFailedJob>;
         total: number;
         /**
-         * Failures that still affect something or whose impact is unknown.
+         * System problems among the listed failures; only these degrade the operations status.
          */
         affecting: number;
+        /**
+         * One-off incidents and automatically recovering failures; listed but not degrading the status.
+         */
+        isolated: number;
         /**
          * Listed failures that no longer affect anything.
          */

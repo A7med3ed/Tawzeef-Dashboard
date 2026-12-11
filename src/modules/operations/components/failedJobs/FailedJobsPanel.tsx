@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CircleCheck, RotateCcw, Trash2, TriangleAlert } from "lucide-react";
+import { CircleCheck, RotateCcw, Trash2, TriangleAlert, UserRound } from "lucide-react";
 import { operationsApi, type FailedJob, type FailedJobAction } from "@/modules/operations/services/operationsApi";
 import { ConfirmDialog } from "@/shared/components/feedback/ConfirmDialog";
 import { ErrorState, SectionLoadingState } from "@/shared/components/feedback/AsyncState";
@@ -27,6 +27,7 @@ const causes = (): Record<FailedJob["cause"]["type"], string> => ({
 });
 const impacts = (): Record<FailedJob["impact"], string> => ({
   resolved: tr("operations:failedJobs.impact.resolved"),
+  isolated: tr("operations:failedJobs.impact.isolated"),
   affected: tr("operations:failedJobs.impact.affected"),
   pending: tr("operations:failedJobs.impact.pending"),
 });
@@ -36,6 +37,24 @@ const impactReasons = (): Record<FailedJob["impact_reason"], string> => ({
   retry_in_progress: tr("operations:failedJobs.impactReasons.retryInProgress"),
   cv_not_analysed: tr("operations:failedJobs.impactReasons.cvNotAnalysed"),
   unknown: tr("operations:failedJobs.impactReasons.unknown"),
+  expired: tr("operations:failedJobs.impactReasons.expired"),
+  repeats_automatically: tr("operations:failedJobs.impactReasons.repeatsAutomatically"),
+  live_update_only: tr("operations:failedJobs.impactReasons.liveUpdateOnly"),
+  recovers_automatically: tr("operations:failedJobs.impactReasons.recoversAutomatically"),
+  handled_elsewhere: tr("operations:failedJobs.impactReasons.handledElsewhere"),
+  handled_in_reports: tr("operations:failedJobs.impactReasons.handledInReports"),
+  handled_in_privacy: tr("operations:failedJobs.impactReasons.handledInPrivacy"),
+  handled_in_announcements: tr("operations:failedJobs.impactReasons.handledInAnnouncements"),
+  message_not_delivered: tr("operations:failedJobs.impactReasons.messageNotDelivered"),
+  code_not_delivered: tr("operations:failedJobs.impactReasons.codeNotDelivered"),
+  push_not_delivered: tr("operations:failedJobs.impactReasons.pushNotDelivered"),
+  notification_not_created: tr("operations:failedJobs.impactReasons.notificationNotCreated"),
+  ranking_not_updated: tr("operations:failedJobs.impactReasons.rankingNotUpdated"),
+  file_scan_pending: tr("operations:failedJobs.impactReasons.fileScanPending"),
+  file_cleanup_pending: tr("operations:failedJobs.impactReasons.fileCleanupPending"),
+  single_item: tr("operations:failedJobs.impactReasons.singleItem"),
+  repeated_failures: tr("operations:failedJobs.impactReasons.repeatedFailures"),
+  keeps_failing: tr("operations:failedJobs.impactReasons.keepsFailing"),
 });
 
 function causeLabel(job: FailedJob) {
@@ -45,11 +64,11 @@ function causeLabel(job: FailedJob) {
 }
 
 function ImpactBadge({ job }: { job: FailedJob }) {
-  const tone = job.impact === "resolved" ? "bg-success-soft text-status-positive-ink" : job.impact === "pending" ? "bg-brand-soft text-brand-dark" : "bg-warning-soft text-status-warning-ink";
+  const tone = job.impact === "resolved" ? "bg-success-soft text-status-positive-ink" : job.impact === "affected" ? "bg-danger-soft text-status-negative-ink" : job.impact === "pending" ? "bg-brand-soft text-brand-dark" : "bg-surface text-ink-muted ring-1 ring-inset ring-line";
   return (
     <span className="grid gap-1">
       <span className={`inline-flex w-fit items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${tone}`}>
-        {job.impact === "resolved" ? <CircleCheck size={13} aria-hidden="true" /> : <TriangleAlert size={13} aria-hidden="true" />}
+        {job.impact === "affected" ? <TriangleAlert size={13} aria-hidden="true" /> : job.impact === "isolated" ? <UserRound size={13} aria-hidden="true" /> : <CircleCheck size={13} aria-hidden="true" />}
         {impacts()[job.impact]}
       </span>
       <small className="text-[.7rem] leading-4 text-ink-muted">{impactReasons()[job.impact_reason]}</small>
@@ -84,7 +103,7 @@ export function FailedJobsPanel() {
     ? { title: tr("operations:failedJobs.clearTitle"), message: tr("operations:failedJobs.clearMessage", { count: pending.count }), confirmLabel: tr("operations:failedJobs.clearResolved"), requireReason: true, tone: "danger" as const }
     : pending.action === "retry"
       ? { title: tr("operations:failedJobs.retryTitle"), message: tr("operations:failedJobs.retryMessage", { job: jobLabel(pending.job.job) }), confirmLabel: tr("operations:failedJobs.retry"), requireReason: true, tone: "primary" as const }
-      : { title: tr("operations:failedJobs.deleteTitle"), message: pending.job.impact === "resolved" ? tr("operations:failedJobs.deleteResolvedMessage") : tr("operations:failedJobs.deleteAffectingMessage"), confirmLabel: tr("operations:failedJobs.delete"), requireReason: true, tone: "danger" as const };
+      : { title: tr("operations:failedJobs.deleteTitle"), message: pending.job.impact === "resolved" ? tr("operations:failedJobs.deleteResolvedMessage") : pending.job.impact === "affected" ? tr("operations:failedJobs.deleteAffectingMessage") : tr("operations:failedJobs.deleteIsolatedMessage"), confirmLabel: tr("operations:failedJobs.delete"), requireReason: true, tone: "danger" as const };
 
   return (
     <section className="panel grid gap-4" aria-labelledby="operations-failed-jobs">
@@ -107,7 +126,7 @@ export function FailedJobsPanel() {
         <ErrorState variant="inline" error={list.error} message={list.error.message} onRetry={() => void list.refetch()} />
       ) : data && data.items.length ? (
         <>
-          <p className="text-xs text-ink-muted">{tr("operations:failedJobs.summary", { total: formatNumber(data.total), affecting: formatNumber(data.affecting) })}</p>
+          <p className="text-xs text-ink-muted">{tr("operations:failedJobs.summary", { total: formatNumber(data.total), affecting: formatNumber(data.affecting), isolated: formatNumber(data.isolated) })}</p>
           <div className="table-scroll">
             <table>
               <caption className="sr-only">{tr("operations:failedJobs.title")}</caption>
