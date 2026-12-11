@@ -1,4 +1,5 @@
 import { formatNumber } from "@/i18n/format";
+import { RefreshButton } from "@/shared/components/feedback/RefreshButton";
 import { visibleFallbackInterval } from "@/shared/realtime/runtime/invalidation";
 import { Megaphone } from "lucide-react";
 import { useContext, useEffect, useRef, useState } from "react";
@@ -106,7 +107,7 @@ export function AnnouncementsPage() {
   if (!allowed) return <ErrorState message={tr("announcements:announcementsPage.youDoNotHavePermissionTo")} />;
   return <div className="support-page announcements-page">
     {deliveryFailure ? <ErrorState variant="inline" message={<>{deliveryFailure}</>}  className="form-error" /> : null}
-    <AdminPageHeader title={tr("announcements:announcementsPage.announcements")} eyebrow={tr("announcements:announcementsPage.operationalCommunication")} description={tr("announcements:announcementsPage.sendAnnouncementsToUsersInLandaskab")} actions={<button type="button" className="button button--secondary" disabled={history.isFetching} onClick={() => void history.refetch({ cancelRefetch: false })}>{tr("announcements:announcementsPage.refreshDeliveryHistory")}</button>} />
+    <AdminPageHeader title={tr("announcements:announcementsPage.announcements")} eyebrow={tr("announcements:announcementsPage.operationalCommunication")} description={tr("announcements:announcementsPage.sendAnnouncementsToUsersInLandaskab")} actions={<RefreshButton busy={history.isFetching} label={tr("announcements:announcementsPage.refreshDeliveryHistory")} onClick={() => void history.refetch({ cancelRefetch: false })} />} />
     <section aria-label={tr("announcements:announcementsPage.sharedAnnouncementAvailability")} className="panel border border-indigo-100 bg-indigo-50/40">
       <h2 className="text-base font-semibold">{tr("announcements:announcementsPage.sharedDeliveryProtection")}</h2>
       <p aria-live="polite" className="mt-2 text-sm text-slate-700">{availability?.reason === "working" ? tr("announcements:announcementsPage.anAnnouncementIsPreparingDeliveringPaused") : availability?.reason === "recovery" ? tr("announcements:announcementsPage.systemRecoveryRemainingAllAdministratorsShare", { value: Math.floor(remaining / 60), value2: String(remaining % 60).padStart(2, "0") }) : availability ? tr("announcements:announcementsPage.readyForTheNextAnnouncement") : tr("announcements:announcementsPage.checkingSharedAvailabilityRefreshHistoryIf")}</p>

@@ -1,8 +1,9 @@
 import { formatNumber } from "@/i18n/format";
+import { RefreshButton } from "@/shared/components/feedback/RefreshButton";
 import { sameListPage } from "@/shared/utils/pagination/pageTransition";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BarChart3, CalendarClock, CheckCircle2, Eye, FilePenLine, Megaphone, MousePointerClick, Pencil, Plus, RefreshCw, X } from "lucide-react";
+import { BarChart3, CalendarClock, CheckCircle2, Eye, FilePenLine, Megaphone, MousePointerClick, Pencil, Plus, X } from "lucide-react";
 import { apiUrl } from "@/shared/services/client";
 import type { AdminSponsoredAd } from "@/shared/services/generated/types.gen";
 import { AdminPageHeader } from "@/shared/components/layout/AdminPageHeader";
@@ -96,7 +97,7 @@ export function AdsPage() {
     <div className="grid min-w-0 gap-5">
       <AdminPageHeader title={tr("ads:adsPage.ads")} description={tr("ads:adsPage.reviewAndScheduleSponsoredCardsAcross")}
         actions={<>
-          <button type="button" className="button button--secondary" onClick={() => void list.refetch()} disabled={list.isFetching}><RefreshCw size={16} aria-hidden="true" className={list.isFetching ? "animate-spin" : ""} />{tr("ads:adsPage.refreshCampaigns")}</button>
+          <RefreshButton busy={list.isFetching} label={tr("ads:adsPage.refreshCampaigns")} onClick={() => void list.refetch()} />
           <button type="button" className="button button--primary" onClick={() => { setNotice(""); setEditor({ existing: null }); }} disabled={Boolean(editor)}><Plus size={17} aria-hidden="true" />{tr("ads:adsPage.newCampaign")}</button>
         </>} />
       {notice ? (
@@ -173,7 +174,7 @@ export function AdsPage() {
           <h2 className="flex items-center gap-2"><BarChart3 size={18} aria-hidden="true" className="text-brand" />{tr("ads:adsPage.campaigns")}</h2>
           <p className="text-xs leading-5 text-ink-muted">{tr("ads:adsPage.impressionsAndClicksCountAtMost")}</p>
         </div>
-        {list.isPending ? <SectionLoadingState label={tr("ads:adsPage.loadingCampaigns")} /> : list.error ? (
+        {list.isPending ? <SectionLoadingState layout="table" label={tr("ads:adsPage.loadingCampaigns")} /> : list.error ? (
           <ErrorState error={list.error} message={list.error.message} onRetry={() => void list.refetch()} />
         ) : items.length ? (
           <div className="table-scroll">

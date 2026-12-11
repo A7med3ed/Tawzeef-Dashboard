@@ -45,7 +45,7 @@ export function DashboardPage() {
       actions={<button className="button button--secondary" onClick={openRange} type="button"><CalendarDays size={17} />{" "}{tr("dashboard:dashboardPage.changeDateRange")}</button>}
     />
     {overview.error ? <ErrorState message={overview.error.message} onRetry={() => { void overview.refetch(); }} /> : null}
-    {!report ? (overview.error ? null : <SectionLoadingState label={tr("dashboard:dashboardPage.loadingDashboardMetrics")} />) : <section className="metric-grid" aria-label={tr("dashboard:dashboardPage.analyticsFor", { selectedRange: selectedRange })}>
+    {!report ? (overview.error ? null : <SectionLoadingState layout="metrics" label={tr("dashboard:dashboardPage.loadingDashboardMetrics")} />) : <section className="metric-grid" aria-label={tr("dashboard:dashboardPage.analyticsFor", { selectedRange: selectedRange })}>
       <Metric icon={Users} label={tr("dashboard:dashboardPage.newAccounts")} value={report.accounts.total} detail={tr("dashboard:dashboardPage.active", { value: report.accounts.by_status.active ?? 0 })} range={selectedRange} onClick={openRange} />
       <Metric icon={Building2} label={tr("dashboard:dashboardPage.organizations")} value={report.organizations.total} detail={tr("dashboard:dashboardPage.awaitingReview", { value: report.organizations.by_verification.pending ?? 0 })} range={selectedRange} onClick={openRange} />
       <Metric icon={BriefcaseBusiness} label={tr("dashboard:dashboardPage.newJobs")} value={report.jobs.total} detail={tr("dashboard:dashboardPage.published", { value: report.jobs.by_status.published ?? 0 })} range={selectedRange} onClick={openRange} />
@@ -56,7 +56,7 @@ export function DashboardPage() {
       <article className="panel panel--wide analytics-panel">
         <div className="panel__header analytics-panel__header"><div><p className="eyebrow">{selectedRange}</p><h2>{tr("dashboard:dashboardPage.applicationActivity")}</h2><p>{tr("dashboard:dashboardPage.dailyApplicationVolumeAcrossTheSelected")}</p></div><span className="panel__legend"><i />{" "}{tr("dashboard:dashboardPage.applications")}</span></div>
         {trends.error ? <ErrorState message={trends.error.message} onRetry={() => { void trends.refetch(); }} /> : null}
-        {!trend ? (trends.error ? null : <SectionLoadingState label={tr("dashboard:dashboardPage.loadingApplicationActivity")} />) : <AnalyticsChart ariaLabel={tr("dashboard:dashboardPage.applicationActivityByDate")} color="#1d5ecc" empty={tr("dashboard:dashboardPage.noApplicationActivityInThisRange")} points={dailyTrendPoints(trend.applications, range.from, range.to)} />}
+        {!trend ? (trends.error ? null : <SectionLoadingState layout="chart" label={tr("dashboard:dashboardPage.loadingApplicationActivity")} />) : <AnalyticsChart ariaLabel={tr("dashboard:dashboardPage.applicationActivityByDate")} color="#1d5ecc" empty={tr("dashboard:dashboardPage.noApplicationActivityInThisRange")} points={dailyTrendPoints(trend.applications, range.from, range.to)} />}
       </article>
       <article className="panel accounts-panel">
         {!report ? (overview.error ? <ErrorState message={tr("dashboard:dashboardPage.accountMetricsAreUnavailable")} onRetry={() => { void overview.refetch(); }} /> : <SectionLoadingState label={tr("dashboard:dashboardPage.loadingAccountMetrics")} />) : <>

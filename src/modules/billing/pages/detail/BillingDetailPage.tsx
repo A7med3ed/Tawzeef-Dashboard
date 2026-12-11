@@ -54,7 +54,7 @@ export function BillingDetailPage() {
     refetchInterval: !invoice && realtime !== "connected" ? 60_000 : false,
     refetchIntervalInBackground: false,
   });
-  if (query.isPending) return <LoadingState label={tr("billing:billingDetailPage.loadingBillingDetail")} />;
+  if (query.isPending) return <LoadingState layout="detail" label={tr("billing:billingDetailPage.loadingBillingDetail")} />;
   if (query.error)
     return (
       <ErrorState

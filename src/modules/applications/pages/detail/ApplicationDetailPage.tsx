@@ -48,7 +48,7 @@ export function ApplicationDetailPage() {
     onError: (error: Error) => setFeedback(error.message),
   });
 
-  if (query.isPending) return <LoadingState label={tr("applications:applicationDetailPage.loadingApplication")} />;
+  if (query.isPending) return <LoadingState layout="detail" label={tr("applications:applicationDetailPage.loadingApplication")} />;
   if (query.error) return <ErrorState error={query.error} message={query.error.message} onRetry={() => void query.refetch()} />;
 
   const application = query.data.application;

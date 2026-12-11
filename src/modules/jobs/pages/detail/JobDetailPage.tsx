@@ -28,7 +28,7 @@ export function JobDetailPage() {
   const skills = useReferenceLabels("skills", query.data?.job.skill_ids ?? []);
   const options = useQuery({ queryKey: ["job-moderation-options"], queryFn: ({ signal }) => jobsApi.moderationOptions(signal), enabled: can("jobs.override") });
   const mutation = useMutation({ mutationFn: ({ run }: { run: (code: string, note: string) => Promise<unknown> }) => run(reasonCode, reason), onSuccess: async () => { const remove = pending?.remove; setPending(null); setReason(""); setFeedback(tr("jobs:jobDetailPage.actionCompletedAndRecordedInThe")); await client.invalidateQueries({ queryKey: ["admin-job", jobId] }); if (remove) navigate("/admin/jobs"); }, onError: (error: Error) => setFeedback(error.message) });
-  if (query.isPending) return <LoadingState label={tr("jobs:jobDetailPage.loadingJob")} />; if (query.error) return <ErrorState error={query.error} message={query.error.message} onRetry={() => void query.refetch()} />;
+  if (query.isPending) return <LoadingState layout="detail" label={tr("jobs:jobDetailPage.loadingJob")} />; if (query.error) return <ErrorState error={query.error} message={query.error.message} onRetry={() => void query.refetch()} />;
   const job = query.data.job; const reasonOptions = options.data?.items ?? [{ value: "other", label: tr("jobs:jobDetailPage.other") }];
   const ask = (dialog: ConfirmDialogState, run: (code: string, note: string) => Promise<unknown>, remove = false) => { setFeedback(""); setReason(""); setReasonCode("other"); setPending({ dialog: { ...dialog, reasonOptions }, run, remove }); };
   return <div className="record-detail">

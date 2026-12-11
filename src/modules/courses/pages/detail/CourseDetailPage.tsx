@@ -70,7 +70,7 @@ export function CourseDetailPage() {
   const mutation = useMutation({ mutationFn: ({ run }: { run: () => Promise<unknown> }) => run(), onSuccess: async () => { const leave = pending?.leave; setPending(null); setFeedback(tr("courses:courseDetailPage.changesSaved")); await client.invalidateQueries({ queryKey: ["admin-course", courseId] }); if (leave) navigate("/admin/courses"); }, onError: (error: Error) => setFeedback(error.message) });
   const run: RunMutation = (operation, success = tr("courses:courseDetailPage.changesSaved")) => { setFeedback(""); mutation.mutate({ run: () => operation().then((value) => { setFeedback(success); return value; }) }); };
   const ask = (dialog: ConfirmDialogState, operation: () => Promise<unknown>, leave = false) => setPending({ dialog, run: operation, leave });
-  if (query.isPending || categoryQuery.isPending) return <LoadingState label={tr("courses:courseDetailPage.loadingCourseEditor")} />;
+  if (query.isPending || categoryQuery.isPending) return <LoadingState layout="detail" label={tr("courses:courseDetailPage.loadingCourseEditor")} />;
   if (query.error) return <ErrorState error={query.error} message={query.error.message} onRetry={() => void query.refetch()} />;
   if (categoryQuery.error) return <ErrorState error={categoryQuery.error} message={categoryQuery.error.message} onRetry={() => void categoryQuery.refetch()} />;
   const course = query.data.course; const categories = flattenCategories(categoryQuery.data.items);

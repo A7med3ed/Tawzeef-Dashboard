@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { pickDate } from "../../../../support/datePicker";
 import { Link, MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { supportApi, type SupportCase, type SupportReport } from "@/modules/support/services/supportApi";
@@ -14,10 +15,7 @@ it("sends preservation controls with an audited reason without changing case wor
   mount(); await screen.findByLabelText(/Change reason/);
   fireEvent.change(screen.getByLabelText("Investigation / appeal preservation", { selector: "select" }), { target: { value: "yes" } });
   const year = new Date().getFullYear() + 3;
-  const until = within(screen.getByRole("group", { name: /Extend preservation until/ }));
-  for (const [name, value] of [["Year", String(year)], ["Month", "01"], ["Day", "01"], ["Hour", "10"], ["Minute", "00"]]) {
-    fireEvent.change(until.getByRole("combobox", { name }), { target: { value } });
-  }
+  pickDate(screen.getByRole("group", { name: /Extend preservation until/ }), `${year}-01-01`, "10:00");
   fireEvent.change(screen.getByLabelText(/Change reason/), { target: { value: "Preserve pending investigation evidence" } });
   fireEvent.click(screen.getByRole("button", { name: "Save workflow" }));
   await waitFor(() => expect(supportApi.update).toHaveBeenCalledWith("case-a", { retention_blocked: true, retention_until: new Date(`${year}-01-01T10:00`).toISOString(), reason: "Preserve pending investigation evidence" }));

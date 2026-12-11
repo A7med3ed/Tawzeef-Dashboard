@@ -19,7 +19,7 @@ export function AuditLogDetailPage() {
   const { can } = useAdminSession();
   const query = useQuery({ queryKey: ["audit-log", auditId], queryFn: ({ signal }) => auditApi.detail(auditId, signal), enabled: /^[1-9]\d*$/.test(auditId) });
   if (!/^[1-9]\d*$/.test(auditId)) return <ErrorState message={tr("audit:auditLogDetailPage.invalidAuditRecordId")} />;
-  if (query.isPending) return <LoadingState label={tr("audit:auditLogDetailPage.loadingAuditDetail")} />;
+  if (query.isPending) return <LoadingState layout="detail" label={tr("audit:auditLogDetailPage.loadingAuditDetail")} />;
   if (query.error) return <ErrorState error={query.error} message={query.error.message} onRetry={() => void query.refetch()} />;
   const log = query.data.audit_log;
   const subject = log.subject_type ? `${recordTypeLabel(log.subject_type)} #${log.subject_id ?? "—"}` : tr("audit:auditLogDetailPage.platform");

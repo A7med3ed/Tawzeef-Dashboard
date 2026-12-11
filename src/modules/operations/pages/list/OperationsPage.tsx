@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
+import { RefreshButton } from "@/shared/components/feedback/RefreshButton";
 import { useQuery } from "@tanstack/react-query";
-import { Activity, ExternalLink, RefreshCw, Server } from "lucide-react";
+import { Activity, ExternalLink, Server } from "lucide-react";
 import { useAdminSession } from "@/modules/auth/context/sessionContext";
 import { operationsApi, horizonHref } from "@/modules/operations/services/operationsApi";
 import { AdminPageHeader } from "@/shared/components/layout/AdminPageHeader";
@@ -28,12 +29,12 @@ export function OperationsPage() {
     finally { refreshInFlight.current = false; setRefreshing(false); }
   };
   if (!allowed) return <ErrorState message={tr("operations:operationsPage.operationsRequiresAdministratorSettingsAuthority")} />;
-  if (query.isPending) return <LoadingState label={tr("operations:operationsPage.loadingOperationsSnapshot")} />;
+  if (query.isPending) return <LoadingState layout="detail" label={tr("operations:operationsPage.loadingOperationsSnapshot")} />;
   if (!query.data) return <ErrorState message={query.error?.message ?? tr("operations:operationsPage.operationsSnapshotUnavailable")} onRetry={() => void refresh()} />;
   const { snapshot: data, horizon_path: path } = query.data;
   const horizon = horizonHref(path, query.data.horizon_url);
   return <div className="operations-page">
-    <AdminPageHeader eyebrow={tr("operations:operationsPage.platformHealth")} title={tr("operations:operationsPage.operations")} description={tr("operations:operationsPage.viewServiceAvailabilityAndBackgroundWork")} actions={<><button className="button button--secondary" type="button" disabled={query.isFetching || refreshing} onClick={() => void refresh()}><RefreshCw size={16} />{query.isFetching || refreshing ? tr("operations:operationsPage.refreshing") : tr("operations:operationsPage.refreshSnapshot")}</button>{horizon ? <a className="button button--primary" href={horizon} target="_blank" rel="noopener noreferrer">{tr("operations:operationsPage.openHorizon")}<ExternalLink size={15} /></a> : null}</>} />
+    <AdminPageHeader eyebrow={tr("operations:operationsPage.platformHealth")} title={tr("operations:operationsPage.operations")} description={tr("operations:operationsPage.viewServiceAvailabilityAndBackgroundWork")} actions={<><RefreshButton busy={query.isFetching || refreshing} label={tr("operations:operationsPage.refreshSnapshot")} busyLabel={tr("operations:operationsPage.refreshing")} onClick={() => void refresh()} />{horizon ? <a className="button button--primary" href={horizon} target="_blank" rel="noopener noreferrer">{tr("operations:operationsPage.openHorizon")}<ExternalLink size={15} /></a> : null}</>} />
     <div className="operations-summary"><div><Activity size={18} aria-hidden="true" /><StatusPill value={data.status} /><span>{tr("operations:operationsPage.checked", { value: formatDate(data.checked_at, true) })}</span></div><label className="checkbox-field"><input type="checkbox" checked={automatic} onChange={event => setAutomatic(event.target.checked)} />{tr("operations:operationsPage.refreshEvery30Seconds")}</label></div>
     {query.error ? <ErrorState message={tr("operations:operationsPage.showingTheLastSuccessfulSnapshot", { message: query.error.message })} onRetry={() => void refresh()} /> : null}
     <section className="panel" aria-labelledby="operations-services"><h2 id="operations-services">{tr("operations:operationsPage.serviceChecks")}</h2><p className="muted">{tr("operations:operationsPage.theseChecksShowWhetherLiveUpdate")}</p><div className="operations-checks">{data.checks.map(check => <article key={check.name}><strong>{dependencyLabels()[check.name]}</strong><StatusPill value={check.status} /></article>)}</div></section>

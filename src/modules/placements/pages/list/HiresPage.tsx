@@ -29,7 +29,7 @@ export function HiresPage() {
       <AdminPageHeader eyebrow={tr("placements:page.eyebrow")} title={tr("placements:page.title")} description={tr("placements:page.description")} />
       {notice ? <p className="mb-3 rounded-xl border border-success/20 bg-success/10 p-3 text-xs font-semibold text-success" role="status">{notice}</p> : null}
 
-      {page.analytics.isPending ? <SectionLoadingState label={tr("placements:analytics.loading")} /> : page.analytics.isError
+      {page.analytics.isPending ? <SectionLoadingState layout="metrics" label={tr("placements:analytics.loading")} /> : page.analytics.isError
         ? <ErrorState error={page.analytics.error} message={page.analytics.error.message} onRetry={() => void page.analytics.refetch()} />
         : <HireAnalytics data={page.analytics.data} range={page.range} onRangeChange={page.setRange} />}
 

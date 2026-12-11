@@ -28,7 +28,8 @@ import {
   ReceiptText,
   UsersRound,
 } from "lucide-react";
-import { useState } from "react";import { tr } from "@/i18n";
+import { useState } from "react";
+import { tr } from "@/i18n";
 import { useT } from "@/i18n/react";
 
 
@@ -84,7 +85,7 @@ export function OrganizationRecords({
     <>
       {searchField}
       {query.isPending ? (
-        <SectionLoadingState label={tr("organizations:organizationRecords.loading", { value: humanize(resource) })} />
+        <SectionLoadingState layout="table" label={tr("organizations:organizationRecords.loading", { value: humanize(resource) })} />
       ) : query.error ? (
         <ErrorState
           error={query.error}

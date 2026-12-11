@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { RefreshButton } from "@/shared/components/feedback/RefreshButton";
 import {
   supportLinkPermissions,
   supportLinkedHref,
@@ -36,7 +37,6 @@ import {
   History,
   Link2,
   MessageSquare,
-  RefreshCw,
   UserRound,
 } from "lucide-react";
 import { useParams } from "react-router-dom";
@@ -98,7 +98,7 @@ function SupportCaseContent({ supportId }: { supportId: string }) {
     setFailure,
     confirmWorkflow,
   } = useSupportCaseWorkflow({ supportId });
-  if (query.isPending) return <LoadingState label={tr("support:supportCaseContent.loadingSupportCase")} />;
+  if (query.isPending) return <LoadingState layout="detail" label={tr("support:supportCaseContent.loadingSupportCase")} />;
   if (query.error)
     return (
       <ErrorState
@@ -141,20 +141,7 @@ function SupportCaseContent({ supportId }: { supportId: string }) {
         description={`${item.public_id} · ${humanize(item.type)}`}
         actions={
           <div className="flex flex-wrap gap-2">
-            <button
-              className="button button--secondary"
-              type="button"
-              disabled={refreshing}
-              onClick={() =>
-                void Promise.all([
-                  query.refetch(),
-                  messages.refetch(),
-                  events.refetch(),
-                  attachments.refetch(),
-                ])
-              }
-            >
-              <RefreshCw size={16} />{" "}{tr("support:supportCaseContent.refreshCase")}</button>
+            <RefreshButton busy={refreshing} label={tr("support:supportCaseContent.refreshCase")} onClick={() => void Promise.all([query.refetch(), messages.refetch(), events.refetch(), attachments.refetch()])} />
             <BackLink to="/admin/support">{tr("support:supportCaseContent.backToInbox")}</BackLink>
           </div>
         }

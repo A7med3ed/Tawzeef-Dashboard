@@ -77,7 +77,7 @@ export function CourseVideoHosts({ canUpdate }: { canUpdate: boolean }) {
         {[["YouTube", "youtube.com"], ["Vimeo", "vimeo.com"]].map(([name, hostname]) => (
           <article className="collection-editor" key={hostname}><div className="collection-editor__title"><div><strong>{name}</strong><small>{hostname}</small></div><StatusPill value="active" /></div></article>
         ))}
-        {query.isPending ? <LoadingState label={tr("courses:courseVideoHosts.loadingVideoHosts")} /> : query.error ? <ErrorState error={query.error} message={tr("courses:courseVideoHosts.couldNotLoadVideoHosts")} onRetry={() => void query.refetch()} /> : query.data.items.map((host) => (
+        {query.isPending ? <LoadingState layout="list" label={tr("courses:courseVideoHosts.loadingVideoHosts")} /> : query.error ? <ErrorState error={query.error} message={tr("courses:courseVideoHosts.couldNotLoadVideoHosts")} onRetry={() => void query.refetch()} /> : query.data.items.map((host) => (
           <HostRow key={`${host.id}:${host.name}`} host={host} canUpdate={canUpdate} pending={mutation.isPending} save={(name, is_active) => mutation.mutate(() => coursesApi.updateVideoHost(host.id, { name, is_active }))} />
         ))}
       </section>

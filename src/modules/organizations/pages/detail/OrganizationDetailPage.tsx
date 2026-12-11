@@ -54,7 +54,7 @@ export function OrganizationDetailPage() {
   } = useOrganizationDetailPage();
 
   if (detail.isPending || (supportNeeded && support.isPending))
-    return <LoadingState label={tr("organizations:organizationDetailPage.loadingOrganizationContext")} />;
+    return <LoadingState layout="detail" label={tr("organizations:organizationDetailPage.loadingOrganizationContext")} />;
   if (detail.error || (supportNeeded && support.error))
     return (
       <ErrorState

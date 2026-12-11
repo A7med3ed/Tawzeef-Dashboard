@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { pickDate } from "../../../../support/datePicker";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { privacyApi, type PrivacyRecord } from "@/modules/privacy/services/privacyApi";
@@ -17,9 +18,7 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); clients.forEach((client) => client.clear()); clients.length = 0; vi.resetAllMocks(); });
 function pickDateTime(group: HTMLElement, year: number, month: string, day: string, hour: string, minute: string) {
-  for (const [name, value] of [["Year", String(year)], ["Month", month], ["Day", day], ["Hour", hour], ["Minute", minute]]) {
-    fireEvent.change(within(group).getByRole("combobox", { name }), { target: { value } });
-  }
+  pickDate(group, `${year}-${month}-${day}`, `${hour}:${minute}`);
 }
 function Location() {
   const location = useLocation();

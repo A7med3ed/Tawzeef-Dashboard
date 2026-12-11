@@ -323,15 +323,43 @@
   .search-input { position: relative; display: block; }
   .search-input > svg { position: absolute; z-index: 1; top: 50%; inset-inline-start: .75rem; transform: translateY(-50%); color: #75849a; pointer-events: none; }
   .search-input input { padding-inline-start: 2.35rem; }
-  .date-input { display: grid; width: 100%; min-width: 0; grid-template-columns: minmax(3.9rem, .8fr) minmax(0, 1.5fr) minmax(4.6rem, 1fr); gap: .4rem; font-size: inherit; }
-  .date-input[data-type="month"] { grid-template-columns: minmax(0, 1.5fr) minmax(4.6rem, 1fr); }
-  .date-input > .responsive-select, .date-input__time > .responsive-select { min-width: 0; }
-  .date-input__time { display: grid; grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: .35rem; }
-  .date-input__separator { color: var(--color-ink-muted); font-weight: 700; }
-  .date-input select, .date-input .responsive-select__trigger { min-width: 0; padding-inline: .6rem 1.9rem; font-weight: 500; text-overflow: ellipsis; }
-  .date-input select:disabled { background: var(--color-surface); color: var(--color-ink-muted); cursor: not-allowed; }
-  .date-input select[aria-invalid="true"] { border-color: var(--color-danger); }
-  .date-input .responsive-select__indicator { inset-inline-end: .4rem; width: 1.25rem; height: 1.25rem; }
+  .date-picker { position: relative; display: grid; width: 100%; min-width: 0; gap: .45rem; font-size: inherit; }
+  .date-picker[data-type="datetime-local"] { grid-template-columns: minmax(0, 1.45fr) minmax(7.25rem, 1fr); }
+  .date-picker__trigger { display: flex; width: 100%; min-width: 0; height: 2.75rem; align-items: center; gap: .55rem; border: 1px solid var(--color-line-strong); border-radius: .58rem; padding: 0 .75rem; background: white; color: var(--color-ink); font: inherit; font-weight: 500; text-align: start; cursor: pointer; box-shadow: 0 1px 2px rgb(18 60 114 / 3%); transition: border-color .15s, box-shadow .15s, background-color .15s; }
+  .date-picker__trigger > svg { flex: none; color: var(--color-brand); }
+  .date-picker__trigger > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .date-picker__placeholder { color: #8290a5; font-weight: 400; }
+  .date-picker__trigger:not(:disabled):hover { border-color: #9fc6ff; }
+  .date-picker__trigger:focus-visible, .date-picker__trigger[aria-expanded="true"] { border-color: var(--color-brand); outline: 3px solid rgb(29 94 204 / 12%); }
+  .date-picker__trigger:disabled { cursor: not-allowed; opacity: .55; background: var(--color-surface); }
+  .date-picker__trigger[aria-invalid="true"] { border-color: var(--color-danger); }
+  .date-picker__time { position: relative; display: block; min-width: 0; }
+  .date-picker__time > svg { position: absolute; z-index: 1; top: 50%; inset-inline-start: .7rem; transform: translateY(-50%); color: var(--color-brand); pointer-events: none; }
+  .date-picker__time select { padding-inline-start: 2.1rem; }
+  .date-picker__popover { position: fixed; z-index: 160; border: 1px solid var(--color-line); border-radius: 1rem; padding: .85rem; background: white; color: var(--color-ink); box-shadow: 0 18px 50px rgb(18 60 114 / 18%); }
+  .date-picker__popover--sheet { inset: auto 0 0 0; width: auto; border-radius: 1.1rem 1.1rem 0 0; padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom)); }
+  .date-picker__backdrop { position: fixed; z-index: 159; inset: 0; background: rgb(8 24 45 / 45%); }
+  .date-picker__header { display: flex; align-items: center; gap: .4rem; margin-bottom: .6rem; }
+  .date-picker__nav { display: grid; width: 2rem; height: 2rem; flex: none; place-items: center; border-radius: .55rem; color: var(--color-brand-dark); transition: background-color .15s; }
+  .date-picker__nav:hover { background: var(--color-brand-soft); }
+  .date-picker__heading { display: flex; min-width: 0; flex: 1; justify-content: center; gap: .35rem; }
+  .date-picker__heading select { width: auto; min-width: 0; height: 2rem; min-height: 2rem; border-color: var(--color-line); border-radius: .5rem; padding-block: 0; padding-inline: .55rem 1.6rem; font-size: .8rem; font-weight: 600; }
+  .date-picker__weekdays, .date-picker__days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .15rem; text-align: center; }
+  .date-picker__weekdays span { padding: .3rem 0; color: var(--color-ink-muted); font-size: .68rem; font-weight: 600; }
+  .date-picker__day, .date-picker__month { border-radius: .55rem; color: var(--color-ink); font-size: .8rem; font-weight: 500; transition: background-color .12s, color .12s; }
+  .date-picker__day { height: 2.3rem; }
+  .date-picker__month { height: 2.6rem; font-size: .78rem; }
+  .date-picker__months { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; }
+  .date-picker__day:not(:disabled):hover, .date-picker__month:not(:disabled):hover { background: var(--color-brand-soft); color: var(--color-brand-dark); }
+  .date-picker__day.is-today { box-shadow: inset 0 0 0 1px var(--color-brand); color: var(--color-brand-dark); font-weight: 700; }
+  .date-picker__day.is-selected, .date-picker__month.is-selected, .date-picker__day.is-selected:hover, .date-picker__month.is-selected:hover { background: var(--color-brand); color: white; box-shadow: none; }
+  .date-picker__day:disabled, .date-picker__month:disabled { color: #c3cad5; cursor: not-allowed; }
+  .date-picker__day:focus-visible, .date-picker__month:focus-visible, .date-picker__nav:focus-visible, .date-picker__link:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 1px; }
+  .date-picker__footer { display: flex; align-items: center; justify-content: space-between; margin-top: .6rem; border-top: 1px solid var(--color-line); padding-top: .55rem; }
+  .date-picker__link { border-radius: .45rem; padding: .3rem .55rem; color: var(--color-brand); font-size: .76rem; font-weight: 600; }
+  .date-picker__link:hover { background: var(--color-brand-soft); }
+  .date-picker__link--muted { color: var(--color-ink-muted); }
+  .filter-bar .date-picker, .application-filters__grid .date-picker { font-size: .75rem; }
   .application-filters__actions { display: flex; min-width: 0; width: 100%; gap: .5rem; }
   .application-filters__apply { min-width: 0; max-width: 100%; height: 2.75rem; flex: 1; overflow: hidden; padding-inline-end: .55rem; padding-inline-start: .55rem; white-space: nowrap; }
   .application-filters__clear { display: inline-flex; min-height: 1.8rem; grid-column: 1 / -1; align-items: center; justify-self: end; gap: .35rem; border: 0; padding: .2rem .25rem; background: transparent; color: var(--color-brand-dark); font-size: .68rem; font-weight: 700; cursor: pointer; }
@@ -563,10 +591,6 @@
   select option:disabled { color: var(--color-ink-muted); }
   .filter-bar input, .filter-bar select, .filter-bar .responsive-select, .filter-bar .responsive-select__native, .filter-bar .responsive-select__trigger { min-width: 0; max-width: 100%; height: 2.75rem; }
   .filter-bar input, .filter-bar select, .filter-bar .responsive-select__trigger, .application-filters__grid input, .application-filters__grid select, .application-filters__grid .responsive-select__trigger { font-size: .75rem; }
-  .filter-bar .date-input, .application-filters__grid .date-input { font-size: .75rem; }
-  .filter-bar:has(.date-input), .application-filters__grid:has(.date-input) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr)); }
-  .filter-bar > label:has(.date-input), .application-filters__grid > label:has(.date-input) { grid-column: span 2; }
-  .filter-bar:has(.date-input) > .button, .application-filters__grid:has(.date-input) > :is(.button, .application-filters__actions) { grid-column: span 2; }
   .filter-bar input::placeholder, .application-filters__grid input::placeholder { color: #8290a5; font-size: .75rem; font-weight: 400; opacity: 1; }
   .filter-bar > .button { min-width: 0; max-width: 100%; width: 100%; height: 2.75rem; overflow: hidden; padding-inline-end: .55rem; padding-inline-start: .55rem; white-space: nowrap; }
   input:focus, select:focus, textarea:focus { border-color: var(--color-brand); outline: 3px solid rgb(29 94 204 / 12%); }
@@ -1129,10 +1153,16 @@
 [dir="rtl"] :is(.lucide-arrow-left, .lucide-arrow-right, .lucide-chevron-left, .lucide-chevron-right, .lucide-chevrons-left, .lucide-chevrons-right) { transform: scaleX(-1); }
 
 @media (max-width: 640px) {
-  .filter-bar:has(.date-input), .application-filters__grid:has(.date-input) { grid-template-columns: minmax(0, 1fr); }
-  .filter-bar > label:has(.date-input), .application-filters__grid > label:has(.date-input), .filter-bar:has(.date-input) > .button, .application-filters__grid:has(.date-input) > :is(.button, .application-filters__actions) { grid-column: auto; }
-  .date-input { grid-template-columns: minmax(4.6rem, .9fr) minmax(0, 1.35fr) minmax(5rem, 1fr); gap: .35rem; }
-  .date-input[data-type="month"] { grid-template-columns: minmax(0, 1.4fr) minmax(5rem, 1fr); }
-  .date-input .responsive-select__trigger { gap: .2rem; padding-inline: .55rem .4rem; }
-  .date-input .responsive-select__trigger > svg { width: 1.15rem; height: 1.15rem; padding: .1rem; }
+  .date-picker__popover--sheet .date-picker__day { height: 2.75rem; font-size: .9rem; }
+  .date-picker__time > svg { display: none; }
+  .topbar .avatar { width: 2.25rem; height: 2.25rem; border-radius: .65rem; font-size: .74rem; }
+  .topbar .profile-trigger { padding: .15rem; border-radius: .75rem; }
+  .topbar__actions { gap: .4rem; }
+  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+  .metric-card { min-height: 0; flex-direction: column; gap: .5rem; padding: .85rem; }
+  button.metric-card { min-height: 0; gap: .45rem; }
+  .metric-card__icon { width: 2.1rem; height: 2.1rem; }
+  .metric-card__calendar, .metric-card__range { display: none; }
+  button.metric-card strong { font-size: 1.45rem; }
+  .metric-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 }

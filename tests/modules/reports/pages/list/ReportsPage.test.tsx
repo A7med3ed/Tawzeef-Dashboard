@@ -1,9 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { reportsApi, type AdvancedReport } from "@/modules/reports/services/reportsApi";
 import { ReportsPage } from "@/modules/reports/pages/list/ReportsPage";
+import { pickDate } from "../../../../support/datePicker";
 const access = vi.hoisted(() => ({ billing: true }));
 vi.mock("@/modules/auth/context/sessionContext", () => ({ useAdminSession: () => ({ can: (permission: string) => permission !== "billing.view" || access.billing }) }));
 vi.mock("@/modules/reports/services/reportsApi", async original => ({ ...await original<typeof import("@/modules/reports/services/reportsApi")>(), reportsApi: { advanced: vi.fn() } }));
@@ -14,7 +15,7 @@ beforeEach(() => { access.billing = true; vi.mocked(reportsApi.advanced).mockRes
 afterEach(() => { cleanup(); clients.forEach(client => client.clear()); clients.length = 0; vi.resetAllMocks(); });
 function mount(url = "/admin/reports?section=billing&from=2026-10-01&to=2026-10-12") { const client = new QueryClient({ defaultOptions: { queries: { retry: false } } }); clients.push(client); render(<QueryClientProvider client={client}><MemoryRouter initialEntries={[url]}><ReportsPage /></MemoryRouter></QueryClientProvider>); }
 function pickDay(group: string, day: string) {
-  fireEvent.change(within(screen.getByRole("group", { name: group })).getByRole("combobox", { name: "Day" }), { target: { value: day } });
+  pickDate(screen.getByRole("group", { name: group }), `2026-10-${day}`);
 }
 it("wires UTC deep links and renders separate currency values with metric definitions", async () => {
   mount(); expect(await screen.findByText("USD charges")).toBeInTheDocument();

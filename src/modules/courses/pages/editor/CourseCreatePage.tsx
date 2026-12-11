@@ -129,7 +129,7 @@ export function CourseCreatePage() {
     onError: (error: Error) => setFeedback(error.message),
   });
 
-  if (categoriesQuery.isPending) return <LoadingState label={tr("courses:courseCreatePage.loadingCourseCategories")} />;
+  if (categoriesQuery.isPending) return <LoadingState layout="form" label={tr("courses:courseCreatePage.loadingCourseCategories")} />;
   if (categoriesQuery.error) return <ErrorState error={categoriesQuery.error} message={categoriesQuery.error.message} onRetry={() => void categoriesQuery.refetch()} />;
 
   const stepTitle = current.id === "section" && activeSection > 0 ? tr("courses:courseCreatePage.section", { value: activeSection + 1 }) : current.id === "lesson" && activeSection > 0 ? tr("courses:courseCreatePage.lessonForSectionNumber", { value: activeSection + 1 }) : current.title;

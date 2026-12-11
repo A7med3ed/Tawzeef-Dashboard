@@ -1,4 +1,5 @@
 import { visibleFallbackInterval } from "@/shared/realtime/runtime/invalidation";
+import { RefreshButton } from "@/shared/components/feedback/RefreshButton";
 import { sameListPage } from "@/shared/utils/pagination/pageTransition";
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -394,13 +395,7 @@ export function ReportWorkspace({
                   }
                 >
                   <FileDown size={15} aria-hidden="true" />{tr("reports:reportWorkspace.queueAggregateCsv")}</button>
-                <button
-                  type="button"
-                  className="button button--secondary"
-                  disabled={exports.isFetching}
-                  onClick={() => void exports.refetch({ cancelRefetch: false })}
-                >
-                  <RefreshCw size={15} aria-hidden="true" />{tr("reports:reportWorkspace.refreshExports")}</button>
+                <RefreshButton busy={exports.isFetching} small label={tr("reports:reportWorkspace.refreshExports")} onClick={() => void exports.refetch({ cancelRefetch: false })} />
               </div>
             </div>
             {downloadError ? (

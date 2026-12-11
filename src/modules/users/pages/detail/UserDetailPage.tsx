@@ -53,7 +53,7 @@ function UserDetailView({ userId }: { userId: string }) {
   const [feedback, setFeedback] = useState("");
   const mutation = useMutation({ mutationFn: async (run: () => Promise<unknown>) => run(), onSuccess: async () => { setFeedback(tr("users:userDetailView.changeSavedAndAddedToThe")); setPending(null); await invalidateUserMutation(client, userId); }, onError: (error) => setFeedback(error instanceof ApiError ? error.message : tr("users:userDetailView.theChangeCouldNotBeSaved")) });
 
-  if (detail.isPending || (supportNeeded && support.isPending)) return <LoadingState label={tr("users:userDetailView.loadingAccountContext")} />;
+  if (detail.isPending || (supportNeeded && support.isPending)) return <LoadingState layout="detail" label={tr("users:userDetailView.loadingAccountContext")} />;
   if (detail.error || (supportNeeded && support.error)) return <ErrorState message={(detail.error ?? support.error)?.message ?? tr("users:userDetailView.accountRequestFailed")} onRetry={() => { void detail.refetch(); if (supportNeeded) void support.refetch(); }} />;
   const account = detail.data.user;
   const context = support.data?.context;
@@ -106,7 +106,7 @@ function UserDetailView({ userId }: { userId: string }) {
 function UserRecords({ userId, resource, page, onPageChange }: { userId: string; resource: UserRelatedResource; page: number; onPageChange: (page: number) => void }) {
   useT();
   const query = useQuery({ queryKey: usersQueryKeys.records(userId, resource, page), queryFn: ({ signal }) => usersApi.records(userId, resource, page, signal) });
-  if (query.isPending) return <SectionLoadingState label={tr("users:userRecords.loading", { value: humanize(resource) })} />;
+  if (query.isPending) return <SectionLoadingState layout="table" label={tr("users:userRecords.loading", { value: humanize(resource) })} />;
   if (query.error) return <ErrorState error={query.error} message={query.error.message} onRetry={() => void query.refetch()} />;
   return <AdminDataTable emptyIcon={({ applications: ClipboardList, enrollments: GraduationCap, "saved-jobs": Bookmark, matches: Sparkles, activity: Activity })[resource]} label={humanize(resource)} items={query.data.items} rowKey={(record) => text(record, "id") + text(record, "created_at")} columns={recordColumns(resource)} pagination={query.data.pagination} paginationBusy={query.isPlaceholderData} onPageChange={onPageChange} emptyTitle={tr("users:userRecords.no", { value: humanize(resource) })} emptyMessage={tr("users:userRecords.noLinkedRecordsAreAvailableFor")} />;
 }
