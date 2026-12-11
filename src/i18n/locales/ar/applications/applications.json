@@ -95,5 +95,6 @@
   "applicationsPage.matchingApplications": "طلبات مطابقة",
   "applicationsPage.totalApplications": "إجمالي الطلبات",
   "applicationsPage.candidateId": "معرّف المرشح #{{applicant_id}}",
-  "applicationDetailPage.notYet": "لم يحدث بعد"
+  "applicationDetailPage.notYet": "لم يحدث بعد",
+  "applicationDetailPage.reference": "الطلب #{{id}}"
 }

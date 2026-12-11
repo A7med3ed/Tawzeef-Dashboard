@@ -13,10 +13,14 @@ const clients: QueryClient[] = [];
 it("sends preservation controls with an audited reason without changing case workflow", async () => {
   mount(); await screen.findByLabelText(/Change reason/);
   fireEvent.change(screen.getByLabelText("Investigation / appeal preservation", { selector: "select" }), { target: { value: "yes" } });
-  fireEvent.change(screen.getByLabelText(/Extend preservation until/, { selector: "input" }), { target: { value: "2099-01-01T10:00" } });
+  const year = new Date().getFullYear() + 3;
+  const until = within(screen.getByRole("group", { name: /Extend preservation until/ }));
+  for (const [name, value] of [["Year", String(year)], ["Month", "01"], ["Day", "01"], ["Hour", "10"], ["Minute", "00"]]) {
+    fireEvent.change(until.getByRole("combobox", { name }), { target: { value } });
+  }
   fireEvent.change(screen.getByLabelText(/Change reason/), { target: { value: "Preserve pending investigation evidence" } });
   fireEvent.click(screen.getByRole("button", { name: "Save workflow" }));
-  await waitFor(() => expect(supportApi.update).toHaveBeenCalledWith("case-a", { retention_blocked: true, retention_until: new Date("2099-01-01T10:00").toISOString(), reason: "Preserve pending investigation evidence" }));
+  await waitFor(() => expect(supportApi.update).toHaveBeenCalledWith("case-a", { retention_blocked: true, retention_until: new Date(`${year}-01-01T10:00`).toISOString(), reason: "Preserve pending investigation evidence" }));
 });
 const page = { current_page: 1, per_page: 20, total: 1, last_page: 1 };
 const base: SupportCase = { public_id: "case-a", requester_id: 7, organization_id: 9, assignee_id: 2, subject: "Account request", type: "account", priority: "high", status: "open", created_at: "2026-10-01T12:00:00Z", first_response_due_at: "2026-10-01T20:00:00Z", resolution_due_at: "2026-10-04T12:00:00Z", requester: { id: 7, first_name: "Alex", last_name: "Brown", email: "alex@example.invalid" }, assignee: { id: 2, first_name: "Support", last_name: "Officer" }, organization: { id: 9, name: "Example organization" }, messages: [], attachments: [], events: [], messages_pagination: page, attachments_pagination: page, events_pagination: page, linked_type: "user", linked_id: "7", linked_context: { type: "user", record: { id: 7, first_name: "Alex", status: "active" } } };

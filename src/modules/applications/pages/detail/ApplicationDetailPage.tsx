@@ -70,7 +70,7 @@ export function ApplicationDetailPage() {
       actions={<BackLink  to="/admin/applications">{tr("applications:applicationDetailPage.backToApplications")}</BackLink>}
     />
 
-    <AdminDetailHero imageSource={applicationAvatarSource(application)} icon={UserRound} avatar={candidateInitials(application)} eyebrow={tr("applications:applicationDetailPage.candidate")} title={candidateName(application)} description={profile?.headline || tr("applications:applicationDetailPage.applicantProfileAttachedToThisVacancy")} status={application.status} reference={`Application #${application.id}`} meta={<>
+    <AdminDetailHero imageSource={applicationAvatarSource(application)} icon={UserRound} avatar={candidateInitials(application)} eyebrow={tr("applications:applicationDetailPage.candidate")} title={candidateName(application)} description={profile?.headline || tr("applications:applicationDetailPage.applicantProfileAttachedToThisVacancy")} status={application.status} reference={tr("applications:applicationDetailPage.reference", { id: application.id })} meta={<>
       {applicant?.email ? <span><Mail size={14} />{applicant.email}</span> : null}
       {applicant?.phone ? <span><Phone size={14} />{applicant.phone}</span> : null}
       {profile?.city ? <span><MapPin size={14} /><LocationText countryId={profile.country_id} value={profile.city} /></span> : null}

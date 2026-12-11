@@ -75,5 +75,6 @@
   "jobDetailPage.actor": "· Actor #{{actor_id}}",
   "jobDetailPage.system": "· System",
   "jobDetailPage.id": "ID",
-  "jobsPage.unverified": "Unverified"
+  "jobsPage.unverified": "Unverified",
+  "jobDetailPage.reference": "Job {{id}}"
 }

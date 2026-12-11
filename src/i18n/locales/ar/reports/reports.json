@@ -72,5 +72,11 @@
   "reportWorkspace.deleteViewMessage": "حذف {{name}}؟ يؤدي هذا إلى إزالة التفضيلات فقط.",
   "reportWorkspace.retryExportMessage": "إعادة إنشاء التصدير المجمّع الفاشل باستخدام صلاحياتك الحالية.",
   "reportWorkspace.queueExportMessage": "تصدير {{section}} للفترة {{from}} – {{to}} بتوقيت UTC. لا تتضمن البيانات أي سجلات شخصية.",
-  "reportWorkspace.queueExport": "إضافة التصدير إلى قائمة الانتظار"
+  "reportWorkspace.queueExport": "إضافة التصدير إلى قائمة الانتظار",
+  "reportWorkspace.exportCount_zero": "لا توجد تصديرات",
+  "reportWorkspace.exportCount_one": "تصدير واحد",
+  "reportWorkspace.exportCount_two": "تصديران",
+  "reportWorkspace.exportCount_few": "{{count}} تصديرات",
+  "reportWorkspace.exportCount_many": "{{count}} تصديرًا",
+  "reportWorkspace.exportCount_other": "{{count}} تصدير"
 }

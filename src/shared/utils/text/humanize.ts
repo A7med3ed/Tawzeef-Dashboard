@@ -9,3 +9,9 @@ export function humanize(value: string | null | undefined) {
     .replace(/[_\\.-]+/g, " ")
     .replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
+
+/** Display only: a stored class name such as App\\Modules\\Auth\\Models\\User shown as a translated record type. */
+export function recordTypeLabel(value: string | null | undefined) {
+  if (!value) return "—";
+  return humanize(value.split("\\").pop() ?? value);
+}

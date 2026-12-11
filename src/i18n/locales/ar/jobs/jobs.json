@@ -75,5 +75,6 @@
   "jobDetailPage.actor": "· المسؤول #{{actor_id}}",
   "jobDetailPage.system": "· النظام",
   "jobDetailPage.id": "المعرّف",
-  "jobsPage.unverified": "غير موثّقة"
+  "jobsPage.unverified": "غير موثّقة",
+  "jobDetailPage.reference": "الوظيفة {{id}}"
 }

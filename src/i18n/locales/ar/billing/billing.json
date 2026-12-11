@@ -165,5 +165,6 @@
   "billingDetailPage.platformBilling": "فوترة المنصة",
   "billingPage.providerStatus": "حالة المزوّد",
   "billingDetailPage.recordNumber": "السجل #{{id}}",
-  "billingPage.platform": "المنصة"
+  "billingPage.platform": "المنصة",
+  "planEditorCard.detailsAndPrice": "التفاصيل والسعر"
 }

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { reportsApi, type AdvancedReport } from "@/modules/reports/services/reportsApi";
@@ -13,6 +13,9 @@ const clients: QueryClient[] = [];
 beforeEach(() => { access.billing = true; vi.mocked(reportsApi.advanced).mockResolvedValue({ report }); });
 afterEach(() => { cleanup(); clients.forEach(client => client.clear()); clients.length = 0; vi.resetAllMocks(); });
 function mount(url = "/admin/reports?section=billing&from=2026-10-01&to=2026-10-12") { const client = new QueryClient({ defaultOptions: { queries: { retry: false } } }); clients.push(client); render(<QueryClientProvider client={client}><MemoryRouter initialEntries={[url]}><ReportsPage /></MemoryRouter></QueryClientProvider>); }
+function pickDay(group: string, day: string) {
+  fireEvent.change(within(screen.getByRole("group", { name: group })).getByRole("combobox", { name: "Day" }), { target: { value: day } });
+}
 it("wires UTC deep links and renders separate currency values with metric definitions", async () => {
   mount(); expect(await screen.findByText("USD charges")).toBeInTheDocument();
   expect(reportsApi.advanced).toHaveBeenCalledWith("billing", "2026-10-01", "2026-10-12", expect.any(AbortSignal));
@@ -26,12 +29,12 @@ it("wires UTC deep links and renders separate currency values with metric defini
 });
 it("applies valid ranges and rejects reversed or oversized dates before refetching", async () => {
   mount(); await screen.findByText("USD charges");
-  fireEvent.change(screen.getByLabelText("From date (UTC)"), { target: { value: "2026-10-11" } });
-  fireEvent.change(screen.getByLabelText("To date (UTC)"), { target: { value: "2026-10-01" } });
+  pickDay("From date (UTC)", "11");
+  pickDay("To date (UTC)", "01");
   fireEvent.click(screen.getByRole("button", { name: "Apply range" }));
   expect(await screen.findByText("Select an ordered date range of at most 366 days.")).toBeInTheDocument();
   expect(reportsApi.advanced).toHaveBeenCalledTimes(1);
-  fireEvent.change(screen.getByLabelText("To date (UTC)"), { target: { value: "2026-10-12" } });
+  pickDay("To date (UTC)", "12");
   fireEvent.click(screen.getByRole("button", { name: "Apply range" }));
   await waitFor(() => expect(reportsApi.advanced).toHaveBeenLastCalledWith("billing", "2026-10-11", "2026-10-12", expect.any(AbortSignal)));
 });

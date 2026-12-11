@@ -16,6 +16,11 @@ beforeEach(() => {
   vi.mocked(privacyApi.list).mockResolvedValue({ items: [record], pagination: { current_page: 1, per_page: 20, total: 1, last_page: 1 } });
 });
 afterEach(() => { cleanup(); clients.forEach((client) => client.clear()); clients.length = 0; vi.resetAllMocks(); });
+function pickDateTime(group: HTMLElement, year: number, month: string, day: string, hour: string, minute: string) {
+  for (const [name, value] of [["Year", String(year)], ["Month", month], ["Day", day], ["Hour", hour], ["Minute", minute]]) {
+    fireEvent.change(within(group).getByRole("combobox", { name }), { target: { value } });
+  }
+}
 function Location() {
   const location = useLocation();
   return <><output data-testid="location">{location.pathname}{location.search}</output><output data-testid="return-to">{(location.state as { returnTo?: string } | null)?.returnTo}</output></>;
@@ -61,7 +66,7 @@ it("preserves user and search filters across queues, resets status, and shows ap
   mount("?view=exports&user_id=7&search=alex&status=failed&page=2");
   await screen.findByRole("button", { name: "Retry" });
   expect(privacyApi.list).toHaveBeenCalledWith("exports", { user_id: "7", search: "alex", status: "failed", page: 2 }, expect.any(AbortSignal));
-  fireEvent.click(screen.getByRole("button", { name: /Legal Holds/ }));
+  fireEvent.click(screen.getByRole("button", { name: /Legal holds/i }));
   await waitFor(() => expect(privacyApi.list).toHaveBeenCalledWith("legal-holds", { user_id: "7", search: "alex", status: "", page: 1 }, expect.any(AbortSignal)));
   expect(screen.getByTestId("location")).toHaveTextContent("user_id=7");
   expect(screen.getByRole("button", { name: "Remove User filter" })).toBeInTheDocument();
@@ -104,7 +109,7 @@ it("creates a scoped hold and requires a recorded reason before releasing it", a
   const form = screen.getByRole("heading", { name: "Create legal hold" }).closest("section")!;
   expect(within(form).getByLabelText(/User ID/)).toHaveValue(7);
   fireEvent.change(within(form).getByLabelText(/Reference/), { target: { value: "NEW-CASE" } });
-  fireEvent.change(within(form).getByLabelText(/Review date/), { target: { value: new Date(Date.now() + 86400000).toISOString().slice(0, 16) } });
+  pickDateTime(within(form).getByRole("group", { name: /Review date/ }), new Date().getFullYear() + 1, "03", "15", "10", "30");
   fireEvent.change(within(form).getByLabelText(/Reason/), { target: { value: "Preserve required records." } });
   fireEvent.click(within(form).getByRole("button", { name: "Create hold" }));
   await waitFor(() => expect(privacyApi.createHold).toHaveBeenCalledWith(expect.objectContaining({ user_id: 7, reference: "NEW-CASE", reason: "Preserve required records." })));
@@ -211,7 +216,7 @@ it("cleans up history on queue navigation and shows only the selected row", asyn
   fireEvent.click(screen.getByRole("button", { name: "Close history" }));
   fireEvent.click(triggers[0]!);
   // Programmatic navigation also unmounts the modal; real background controls are inert.
-  fireEvent.click(screen.getByRole("button", { name: /Legal Holds/ }));
+  fireEvent.click(screen.getByRole("button", { name: /Legal holds/i }));
   await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   await waitFor(() => expect(document.querySelector('[data-page-loading="true"]')).not.toBeInTheDocument());
   expect(document.body.style.overflow).toBe("");
@@ -263,10 +268,11 @@ it("requires a later deadline and reason before extending only the selected rele
   expect(privacyApi.extendEvidence).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Save evidence extension" }));
   expect(await screen.findByText("Retention date is required.")).toBeInTheDocument();
-  fireEvent.change(screen.getByLabelText(/Retain evidence until/), { target: { value: "2099-10-01T12:00" } });
+  const year = new Date().getFullYear() + 5;
+  pickDateTime(screen.getByRole("group", { name: /Retain evidence until/ }), year, "10", "01", "12", "00");
   fireEvent.change(screen.getByLabelText(/Extension reason/), { target: { value: "  Preserve dispute proof.  " } });
   fireEvent.click(screen.getByRole("button", { name: "Save evidence extension" }));
-  await waitFor(() => expect(privacyApi.extendEvidence).toHaveBeenCalledWith(record.id, new Date("2099-10-01T12:00").toISOString(), "Preserve dispute proof."));
+  await waitFor(() => expect(privacyApi.extendEvidence).toHaveBeenCalledWith(record.id, new Date(`${year}-10-01T12:00`).toISOString(), "Preserve dispute proof."));
   expect(await screen.findByRole("alert")).toHaveTextContent("Extension unavailable.");
   expect(screen.getByLabelText(/Extension reason/)).toHaveValue("  Preserve dispute proof.  ");
   fireEvent.click(screen.getByRole("button", { name: "Cancel extension" }));

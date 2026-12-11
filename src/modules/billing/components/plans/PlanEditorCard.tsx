@@ -112,7 +112,7 @@ const toPayload = (values: Values): BillingPlanUpdate => ({
 
 function Toggle({ id, checked, disabled, onChange, title, description }: { id: string; checked: boolean; disabled?: boolean; onChange: (value: boolean) => void; title: string; description: string }) {
   return (
-    <label htmlFor={id} className={`flex items-start gap-3 rounded-lg border border-line p-3 ${disabled ? "opacity-60" : "cursor-pointer hover:border-line-strong"}`}>
+    <label htmlFor={id} className={`flex h-full items-start gap-3 rounded-xl border border-line bg-canvas p-3.5 transition-colors ${disabled ? "opacity-60" : "cursor-pointer hover:border-brand/40 has-[:checked]:border-brand/40 has-[:checked]:bg-brand-soft/40"}`}>
       <input id={id} type="checkbox" className="mt-1 size-4 accent-brand" checked={checked} disabled={disabled} onChange={(event) => onChange(event.target.checked)} />
       <span className="grid gap-0.5 text-sm font-medium text-ink">
         {title}
@@ -153,13 +153,28 @@ export function PlanEditorCard({ plan }: { plan: BillingPlan }) {
     if (name === "cv_ranking" && !value) void form.setFieldValue("cv_explanations", false);
   };
 
+  // One labelled field: the label line reserves two lines so inputs in a row always line up,
+  // and the hint/error sit under the input.
+  const numberField = (name: keyof Values, text: string, help?: string, extra: Record<string, unknown> = {}) => (
+    <label className="flex min-w-0 flex-col gap-1.5" htmlFor={`${plan.id}-${name}`}>
+      <span className="flex min-h-10 items-end text-sm font-medium leading-5 text-ink">{text}</span>
+      <input className={field} type="number" step={1} inputMode="numeric" {...bind(name)} {...extra} />
+      {help ? <small className={hint}>{help}</small> : null}
+      {err(name)}
+    </label>
+  );
+
   return (
-    <form onSubmit={form.handleSubmit} noValidate className="grid gap-5 rounded-2xl border border-line bg-canvas p-5 shadow-sm" aria-labelledby={`${plan.id}-title`}>
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="grid gap-1">
-          <h2 id={`${plan.id}-title`} className="font-display text-lg text-ink">{locale === "ar" && plan.name_ar ? plan.name_ar : plan.name}</h2>
-          <p className="text-xs text-ink-muted">
-            {tr("billing:planEditorCard.planKey")} <code className="rounded bg-surface px-1">{plan.id}</code> · {tr("billing:planEditorCard.paidSubscribers", { count: plan.paid_subscribers })} · {plan.customized ? tr("billing:planEditorCard.customised") : tr("billing:planEditorCard.defaultSettings")}
+    <form onSubmit={form.handleSubmit} noValidate className="grid gap-6 rounded-2xl border border-line bg-canvas p-5 shadow-sm sm:p-6" aria-labelledby={`${plan.id}-title`}>
+      <header className="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-4">
+        <div className="grid min-w-0 gap-1.5">
+          <h2 id={`${plan.id}-title`} className="font-display text-xl text-ink">{locale === "ar" && plan.name_ar ? plan.name_ar : plan.name}</h2>
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-muted">
+            <span>{tr("billing:planEditorCard.planKey")} <code className="rounded bg-surface px-1.5 py-0.5">{plan.id}</code></span>
+            <span aria-hidden="true">·</span>
+            <span>{tr("billing:planEditorCard.paidSubscribers", { count: plan.paid_subscribers })}</span>
+            <span aria-hidden="true">·</span>
+            <span>{plan.customized ? tr("billing:planEditorCard.customised") : tr("billing:planEditorCard.defaultSettings")}</span>
           </p>
         </div>
         <div className="flex flex-wrap gap-2 text-xs font-semibold">
@@ -169,53 +184,48 @@ export function PlanEditorCard({ plan }: { plan: BillingPlan }) {
         </div>
       </header>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <label className={label} htmlFor={`${plan.id}-name`}>{tr("billing:planEditorCard.name")}<input className={field} {...bind("name")} />{err("name")}
-        </label>
-        <label className={label} htmlFor={`${plan.id}-name_ar`}>{tr("billing:planEditorCard.nameArabic")}<input className={field} dir="rtl" lang="ar" {...bind("name_ar")} />{err("name_ar")}
-        </label>
-        <label className={label} htmlFor={`${plan.id}-monthly_price`}>{tr("billing:planEditorCard.pricePer30Days", { value: currency ? ` (${currency})` : "" })}<input className={field} type="number" min={plan.free ? 0 : 1} step={1} inputMode="numeric" {...bind("monthly_price")} disabled={!editable || plan.free} />
-          <small className={hint}>{plan.free ? tr("billing:planEditorCard.theFreePlanAlwaysCostsNothing") : tr("billing:planEditorCard.wholeCurrencyUnitsExistingPaidPeriods")}</small>
-          {err("monthly_price")}
-        </label>
-        <label className={`${label} md:col-span-2`} htmlFor={`${plan.id}-description`}>{tr("billing:planEditorCard.description")}<textarea className={`${field} min-h-20`} rows={2} {...bind("description")} />{err("description")}
-        </label>
-        <label className={`${label} md:col-span-2`} htmlFor={`${plan.id}-description_ar`}>{tr("billing:planEditorCard.descriptionArabic")}<textarea className={`${field} min-h-20`} rows={2} dir="rtl" lang="ar" {...bind("description_ar")} />{err("description_ar")}
-        </label>
-      </div>
+      <section className="grid gap-4" aria-labelledby={`${plan.id}-details`}>
+        <h3 id={`${plan.id}-details`} className="text-sm font-semibold text-ink">{tr("billing:planEditorCard.detailsAndPrice")}</h3>
+        <div className="grid gap-4 md:grid-cols-2">
+          <label className={label} htmlFor={`${plan.id}-name`}>{tr("billing:planEditorCard.name")}<input className={field} dir="ltr" lang="en" {...bind("name")} />{err("name")}</label>
+          <label className={label} htmlFor={`${plan.id}-name_ar`}>{tr("billing:planEditorCard.nameArabic")}<input className={field} dir="rtl" lang="ar" {...bind("name_ar")} />{err("name_ar")}</label>
+          <label className={label} htmlFor={`${plan.id}-monthly_price`}>{tr("billing:planEditorCard.pricePer30Days", { value: currency ? ` (${currency})` : "" })}
+            <input className={field} type="number" min={plan.free ? 0 : 1} step={1} inputMode="numeric" {...bind("monthly_price")} disabled={!editable || plan.free} />
+            <small className={hint}>{plan.free ? tr("billing:planEditorCard.theFreePlanAlwaysCostsNothing") : tr("billing:planEditorCard.wholeCurrencyUnitsExistingPaidPeriods")}</small>
+            {err("monthly_price")}
+          </label>
+          <label className={label} htmlFor={`${plan.id}-support`}>{tr("billing:planEditorCard.supportLevel")}
+            <select className={field} {...bind("support")}>
+              <option value="basic">{tr("billing:planEditorCard.basic")}</option>
+              <option value="priority">{tr("billing:planEditorCard.priority")}</option>
+            </select>
+          </label>
+          <label className={label} htmlFor={`${plan.id}-description`}>{tr("billing:planEditorCard.description")}<textarea className={`${field} min-h-24 resize-y`} rows={3} dir="ltr" lang="en" {...bind("description")} />{err("description")}</label>
+          <label className={label} htmlFor={`${plan.id}-description_ar`}>{tr("billing:planEditorCard.descriptionArabic")}<textarea className={`${field} min-h-24 resize-y`} rows={3} dir="rtl" lang="ar" {...bind("description_ar")} />{err("description_ar")}</label>
+        </div>
+      </section>
 
-      <fieldset className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <legend className="mb-2 text-sm font-semibold text-ink">{tr("billing:planEditorCard.limits")}</legend>
-        <label className={label} htmlFor={`${plan.id}-active_vacancies`}>{tr("billing:planEditorCard.activeVacancies")}<input className={field} type="number" min={1} step={1} {...bind("active_vacancies")} />{err("active_vacancies")}
-        </label>
-        <label className={label} htmlFor={`${plan.id}-team_members`}>{tr("billing:planEditorCard.teamMembers")}<input className={field} type="number" min={0} step={1} {...bind("team_members")} />
-          <small className={hint}>{tr("billing:planEditorCard.seatsBesidesTheOwner")}</small>{err("team_members")}
-        </label>
-        <label className={label} htmlFor={`${plan.id}-applications_per_vacancy`}>{tr("billing:planEditorCard.applicationsPerVacancy")}<input className={field} type="number" min={1} step={1} placeholder={tr("billing:planEditorCard.unlimited")} {...bind("applications_per_vacancy")} />
-          <small className={hint}>{tr("billing:planEditorCard.leaveEmptyForUnlimited")}</small>{err("applications_per_vacancy")}
-        </label>
-        <label className={label} htmlFor={`${plan.id}-vacancy_duration_days`}>{tr("billing:planEditorCard.fixedVacancyDurationDays")}<input className={field} type="number" min={1} step={1} placeholder={tr("billing:planEditorCard.companyChooses")} {...bind("vacancy_duration_days")} />
-          <small className={hint}>{tr("billing:planEditorCard.leaveEmptyToLetCompaniesPick")}</small>{err("vacancy_duration_days")}
-        </label>
+      <fieldset className="grid gap-4 border-t border-line pt-5">
+        <legend className="float-start mb-1 w-full text-sm font-semibold text-ink">{tr("billing:planEditorCard.limits")}</legend>
+        <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2 xl:grid-cols-4">
+          {numberField("active_vacancies", tr("billing:planEditorCard.activeVacancies"), undefined, { min: 1 })}
+          {numberField("team_members", tr("billing:planEditorCard.teamMembers"), tr("billing:planEditorCard.seatsBesidesTheOwner"), { min: 0 })}
+          {numberField("applications_per_vacancy", tr("billing:planEditorCard.applicationsPerVacancy"), tr("billing:planEditorCard.leaveEmptyForUnlimited"), { min: 1, placeholder: tr("billing:planEditorCard.unlimited") })}
+          {numberField("vacancy_duration_days", tr("billing:planEditorCard.fixedVacancyDurationDays"), tr("billing:planEditorCard.leaveEmptyToLetCompaniesPick"), { min: 1, placeholder: tr("billing:planEditorCard.companyChooses") })}
+        </div>
       </fieldset>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <label className={label} htmlFor={`${plan.id}-support`}>{tr("billing:planEditorCard.supportLevel")}<select className={field} {...bind("support")}>
-            <option value="basic">{tr("billing:planEditorCard.basic")}</option>
-            <option value="priority">{tr("billing:planEditorCard.priority")}</option>
-          </select>
-        </label>
-      </div>
-
-      <fieldset className="grid gap-3 md:grid-cols-2">
-        <legend className="mb-2 text-sm font-semibold text-ink">{tr("billing:planEditorCard.featuresAndAvailability")}</legend>
-        <Toggle id={`${plan.id}-team_roles`} checked={v.team_roles} disabled={!editable || plan.free} onChange={(value) => setFlag("team_roles", value)} title={tr("billing:planEditorCard.teamRoles")} description={plan.free ? tr("billing:planEditorCard.notAvailableOnTheFreePlan") : tr("billing:planEditorCard.ownersCanAssignRolesToTeam")} />
-        <Toggle id={`${plan.id}-cv_ranking`} checked={v.cv_ranking} disabled={!editable} onChange={(value) => setFlag("cv_ranking", value)} title={tr("billing:planEditorCard.aiCvRanking")} description={tr("billing:planEditorCard.ranksApplicantsByHowWellTheir")} />
-        <Toggle id={`${plan.id}-cv_explanations`} checked={v.cv_explanations} disabled={!editable || !v.cv_ranking} onChange={(value) => setFlag("cv_explanations", value)} title={tr("billing:planEditorCard.aiRankingExplanations")} description={tr("billing:planEditorCard.showsWhyEachCandidateWasRanked")} />
-        <Toggle id={`${plan.id}-recommended`} checked={v.recommended} disabled={!editable} onChange={(value) => setFlag("recommended", value)} title={tr("billing:planEditorCard.recommendedBadge")} description={tr("billing:planEditorCard.onlyOnePlanCanBeRecommended")} />
-        <Toggle id={`${plan.id}-enabled`} checked={v.enabled} disabled={!editable || plan.free} onChange={(value) => setFlag("enabled", value)} title={tr("billing:planEditorCard.availableForPurchase")} description={plan.free ? tr("billing:planEditorCard.theFreePlanIsAlwaysAvailable") : tr("billing:planEditorCard.whenOffThePlanIsHidden")} />
+      <fieldset className="grid gap-4 border-t border-line pt-5">
+        <legend className="float-start mb-1 w-full text-sm font-semibold text-ink">{tr("billing:planEditorCard.featuresAndAvailability")}</legend>
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          <Toggle id={`${plan.id}-team_roles`} checked={v.team_roles} disabled={!editable || plan.free} onChange={(value) => setFlag("team_roles", value)} title={tr("billing:planEditorCard.teamRoles")} description={plan.free ? tr("billing:planEditorCard.notAvailableOnTheFreePlan") : tr("billing:planEditorCard.ownersCanAssignRolesToTeam")} />
+          <Toggle id={`${plan.id}-cv_ranking`} checked={v.cv_ranking} disabled={!editable} onChange={(value) => setFlag("cv_ranking", value)} title={tr("billing:planEditorCard.aiCvRanking")} description={tr("billing:planEditorCard.ranksApplicantsByHowWellTheir")} />
+          <Toggle id={`${plan.id}-cv_explanations`} checked={v.cv_explanations} disabled={!editable || !v.cv_ranking} onChange={(value) => setFlag("cv_explanations", value)} title={tr("billing:planEditorCard.aiRankingExplanations")} description={tr("billing:planEditorCard.showsWhyEachCandidateWasRanked")} />
+          <Toggle id={`${plan.id}-recommended`} checked={v.recommended} disabled={!editable} onChange={(value) => setFlag("recommended", value)} title={tr("billing:planEditorCard.recommendedBadge")} description={tr("billing:planEditorCard.onlyOnePlanCanBeRecommended")} />
+          <Toggle id={`${plan.id}-enabled`} checked={v.enabled} disabled={!editable || plan.free} onChange={(value) => setFlag("enabled", value)} title={tr("billing:planEditorCard.availableForPurchase")} description={plan.free ? tr("billing:planEditorCard.theFreePlanIsAlwaysAvailable") : tr("billing:planEditorCard.whenOffThePlanIsHidden")} />
+        </div>
+        {err("cv_explanations")}
       </fieldset>
-      {err("cv_explanations")}
 
       {plan.price_rows.length ? (
         <details className="rounded-lg bg-surface p-3 text-xs text-ink-muted">
@@ -234,9 +244,9 @@ export function PlanEditorCard({ plan }: { plan: BillingPlan }) {
       {mutation.isSuccess && !form.dirty ? <p role="status" className="rounded-lg bg-success-soft p-3 text-sm text-status-positive-ink">{tr("billing:planEditorCard.planSavedCompaniesSeeTheChange")}</p> : null}
 
       {editable ? (
-        <div className="flex flex-wrap justify-end gap-2">
-          <button type="button" className="rounded-lg border border-line-strong px-4 py-2 text-sm font-semibold text-ink transition hover:bg-surface disabled:opacity-50" disabled={!form.dirty || mutation.isPending} onClick={() => { form.resetForm(); mutation.reset(); }}>{tr("billing:planEditorCard.reset")}</button>
-          <button type="submit" className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-dark disabled:opacity-50" disabled={!form.dirty || mutation.isPending}>{mutation.isPending ? tr("billing:planEditorCard.saving") : tr("billing:planEditorCard.savePlan")}</button>
+        <div className="flex flex-wrap justify-end gap-2 border-t border-line pt-4">
+          <button type="button" className="button button--secondary" disabled={!form.dirty || mutation.isPending} onClick={() => { form.resetForm(); mutation.reset(); }}>{tr("billing:planEditorCard.reset")}</button>
+          <button type="submit" className="button button--primary" disabled={!form.dirty || mutation.isPending}>{mutation.isPending ? tr("billing:planEditorCard.saving") : tr("billing:planEditorCard.savePlan")}</button>
         </div>
       ) : (
         <p className="text-xs text-ink-muted">{tr("billing:planEditorCard.youCanViewPlansButNeed")}</p>

@@ -9,7 +9,7 @@ import { AdminDetailHero, AdminDetailMetrics, AdminDetailPanelHeader } from "@/s
 import { AdminPageHeader } from "@/shared/components/layout/AdminPageHeader";
 import { ErrorState, LoadingState } from "@/shared/components/feedback/AsyncState";
 import {formatDate} from "@/shared/utils/dates/formatDate";
-import {humanize} from "@/shared/utils/text/humanize";
+import { humanize, recordTypeLabel } from "@/shared/utils/text/humanize";
 import { tr } from "@/i18n";
 import { useT } from "@/i18n/react";
 
@@ -22,7 +22,7 @@ export function AuditLogDetailPage() {
   if (query.isPending) return <LoadingState label={tr("audit:auditLogDetailPage.loadingAuditDetail")} />;
   if (query.error) return <ErrorState error={query.error} message={query.error.message} onRetry={() => void query.refetch()} />;
   const log = query.data.audit_log;
-  const subject = log.subject_type ? `${humanize(log.subject_type)} #${log.subject_id ?? "—"}` : tr("audit:auditLogDetailPage.platform");
+  const subject = log.subject_type ? `${recordTypeLabel(log.subject_type)} #${log.subject_id ?? "—"}` : tr("audit:auditLogDetailPage.platform");
   return <div className="record-detail">
     <AdminPageHeader eyebrow={tr("audit:auditLogDetailPage.auditRecord")} title={humanize(log.action)} description={tr("audit:auditLogDetailPage.record", { id: log.id, value: formatDate(log.created_at, true) })} actions={<BackLink to="/admin/audit-logs">{tr("audit:auditLogDetailPage.allRecords")}</BackLink>} />
     <AdminDetailHero icon={History} eyebrow={tr("audit:auditLogDetailPage.auditTrail")} title={humanize(log.action)} description={subject} statusLabel={tr("audit:auditLogDetailPage.recordIntegrity")} reference={tr("audit:auditLogDetailPage.immutableRecord")} />

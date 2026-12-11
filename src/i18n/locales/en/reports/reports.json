@@ -72,5 +72,7 @@
   "reportWorkspace.deleteViewMessage": "Delete {{name}}? This removes preferences only.",
   "reportWorkspace.retryExportMessage": "Regenerate the failed aggregate export using your current permissions.",
   "reportWorkspace.queueExportMessage": "Export {{section}} for {{from}} – {{to}} UTC. No personal records are included.",
-  "reportWorkspace.queueExport": "Queue export"
+  "reportWorkspace.queueExport": "Queue export",
+  "reportWorkspace.exportCount_one": "{{count}} export",
+  "reportWorkspace.exportCount_other": "{{count}} exports"
 }

@@ -91,7 +91,7 @@ export function AdminLayout() {
             <Link aria-label={tr("ui:adminLayout.landaskabAdminDashboard")} className="topbar__logo" to={adminPaths.dashboard}><LandaskabLogo compact /></Link>
             <div className="topbar__context"><span>{tr("ui:adminLayout.administration")}</span><strong>{tr("ui:adminLayout.controlCenter")}</strong></div>
           </div>
-          <div className="flex items-center gap-2 max-[800px]:ms-auto">
+          <div className="topbar__actions flex items-center gap-2">
             <LanguageSwitcher compact />
           <div className="profile-menu" ref={profileMenu}>
             <button className="profile-trigger" ref={profileTrigger} aria-label={tr("ui:adminLayout.account", { value: user?.first_name ?? "", value2: user?.last_name ?? "" })} aria-expanded={profileOpen} aria-controls="admin-account-menu" onClick={() => setProfileOpen((value) => !value)} type="button">

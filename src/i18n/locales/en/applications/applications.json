@@ -95,5 +95,6 @@
   "applicationsPage.matchingApplications": "matching applications",
   "applicationsPage.totalApplications": "total applications",
   "applicationsPage.candidateId": "Candidate ID #{{applicant_id}}",
-  "applicationDetailPage.notYet": "Not yet"
+  "applicationDetailPage.notYet": "Not yet",
+  "applicationDetailPage.reference": "Application #{{id}}"
 }

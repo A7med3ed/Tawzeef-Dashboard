@@ -33,7 +33,7 @@ export function JobDetailPage() {
   const ask = (dialog: ConfirmDialogState, run: (code: string, note: string) => Promise<unknown>, remove = false) => { setFeedback(""); setReason(""); setReasonCode("other"); setPending({ dialog: { ...dialog, reasonOptions }, run, remove }); };
   return <div className="record-detail">
     <AdminPageHeader eyebrow={tr("jobs:jobDetailPage.jobModeration")} title={job.title} description={`${job.organization.name} · ${humanize(job.status)}`} actions={<BackLink  to="/admin/jobs">{tr("jobs:jobDetailPage.backToJobs")}</BackLink>} />
-    <AdminDetailHero icon={BriefcaseBusiness} eyebrow={tr("jobs:jobDetailPage.vacancy")} title={job.title} description={job.organization.name} status={job.deleted_at ? "deleted" : job.status} reference={`Job ${job.id}`} meta={<><span><MapPin size={14} /><LocationText countryId={job.country_id} value={job.city} fallback={humanize(job.workplace_type)} /></span><span><BriefcaseBusiness size={14} />{humanize(job.employment_type)}</span></>} />
+    <AdminDetailHero icon={BriefcaseBusiness} eyebrow={tr("jobs:jobDetailPage.vacancy")} title={job.title} description={job.organization.name} status={job.deleted_at ? "deleted" : job.status} reference={tr("jobs:jobDetailPage.reference", { id: job.id })} meta={<><span><MapPin size={14} /><LocationText countryId={job.country_id} value={job.city} fallback={humanize(job.workplace_type)} /></span><span><BriefcaseBusiness size={14} />{humanize(job.employment_type)}</span></>} />
     <AdminDetailMetrics items={[
       { label: tr("jobs:jobDetailPage.applications"), value: job.application_summary?.total ?? 0, icon: Send },
       { label: tr("jobs:jobDetailPage.openings"), value: job.vacancy_count, icon: Users },

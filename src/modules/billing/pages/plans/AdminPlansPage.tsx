@@ -22,7 +22,7 @@ export function AdminPlansPage() {
         description={tr("billing:adminPlansPage.controlPlanPricesDetailsLimitsFeatures")}
         actions={<Link className="button button--secondary" to={adminPaths.billing}>{tr("billing:adminPlansPage.backToBilling")}</Link>}
       />
-      <p className="text-xs leading-5 text-ink-muted" role="note">{tr("billing:adminPlansPage.priceChangesApplyToNewCheckouts")}</p>
+      <p className="mb-5 rounded-xl border border-line bg-surface px-4 py-3 text-xs leading-5 text-ink-muted" role="note">{tr("billing:adminPlansPage.priceChangesApplyToNewCheckouts")}</p>
       {query.isPending ? <LoadingState label={tr("billing:adminPlansPage.loadingPlans")} /> : null}
       {query.isError ? <ErrorState message={query.error.message} onRetry={() => void query.refetch()} /> : null}
       {query.data ? (

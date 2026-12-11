@@ -15,7 +15,7 @@ import {
   referenceSchema,
 } from "@/modules/referenceData/validation/referenceForm";
 import { tr } from "@/i18n";
-import { useT } from "@/i18n/react";
+import { useLocale, useT } from "@/i18n/react";
 
 export function ReferenceEditor({
   type,
@@ -35,6 +35,7 @@ export function ReferenceEditor({
   onDelete: () => void;
 }) {
   useT();
+  const { locale } = useLocale();
   const editorForm = useAdminForm({
     initialValues: {
       name_en: item.name_en,
@@ -54,9 +55,9 @@ export function ReferenceEditor({
     <details className="reference-row">
       <summary>
         <span>
-          <strong>{item.name_en}</strong>
+          <strong>{locale === "ar" ? item.name_ar || item.name_en : item.name_en}</strong>
           <small>
-            {item.name_ar} · {item.slug}
+            {locale === "ar" ? item.name_en : item.name_ar} · <bdi dir="ltr">{item.slug}</bdi>
           </small>
         </span>
         <span>

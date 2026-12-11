@@ -369,7 +369,7 @@ export function ReportWorkspace({
             icon={FileDown}
             count={
               exportCount !== undefined
-                ? `${exportCount} ${exportCount === 1 ? "export" : "exports"}`
+                ? tr("reports:reportWorkspace.exportCount", { count: exportCount })
                 : undefined
             }
           />

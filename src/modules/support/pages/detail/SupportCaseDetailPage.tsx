@@ -440,6 +440,7 @@ function SupportCaseContent({ supportId }: { supportId: string }) {
                   <span>{tr("support:supportCaseContent.extendPreservationUntilLocalTime")}</span>
                   <DateInput
                     type="datetime-local"
+                    aria-label={tr("support:supportCaseContent.extendPreservationUntilLocalTime")}
                     disabled={mutation.isPending}
                     value={values.retention_until}
                     onChange={(event) =>
