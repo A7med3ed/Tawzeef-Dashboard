@@ -259,10 +259,10 @@ export function DateInput({
           </ResponsiveSelect>
         </span>
       ) : null}
-      {name ? <input type="hidden" name={name} value={value} /> : null}
+      {name ? <input type="hidden" name={name} value={value} disabled={disabled} /> : null}
       {open ? (
         <>
-          {sheet ? <span className="date-picker__backdrop" aria-hidden="true" onClick={() => close()} /> : null}
+          {sheet ? <span className="date-picker__backdrop" aria-hidden="true" onClick={(event) => { event.preventDefault(); close(); }} /> : null}
           <div
             ref={popoverRef}
             id={dialogId}
@@ -271,6 +271,7 @@ export function DateInput({
             className={`date-picker__popover ${sheet ? "date-picker__popover--sheet" : ""}`}
             style={position}
             onKeyDown={onGridKey}
+            onClick={(event) => { if (!(event.target as HTMLElement).closest("button, select")) event.preventDefault(); }}
           >
             <div className="date-picker__header">
               <button type="button" className="date-picker__nav" aria-label={prevLabel} onClick={() => moveView(-step)}><Prev size={17} aria-hidden="true" /></button>
