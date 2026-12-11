@@ -3,6 +3,7 @@ import { RefreshButton } from "@/shared/components/feedback/RefreshButton";
 import { useQuery } from "@tanstack/react-query";
 import { CircleCheck, Clock3, Database, ExternalLink, Globe, HardDrive, ListChecks, Radio, Rocket, Server, ShieldCheck, TriangleAlert, Webhook, Zap, type LucideIcon } from "lucide-react";
 import { useAdminSession } from "@/modules/auth/context/sessionContext";
+import { FailedJobsPanel } from "@/modules/operations/components/failedJobs/FailedJobsPanel";
 import { operationsApi, horizonHref } from "@/modules/operations/services/operationsApi";
 import { AdminPageHeader } from "@/shared/components/layout/AdminPageHeader";
 import { ErrorState, LoadingState, EmptyState } from "@/shared/components/feedback/AsyncState";
@@ -66,7 +67,7 @@ export function OperationsPage() {
   const hints = dependencyHints();
   const healthy = data.status === "healthy";
   const storage = data.storage.used_percent;
-  const failedJobs = data.queues.failed_count ?? 0;
+  const failedJobs = data.failed_jobs?.affecting ?? data.queues.failed_count ?? 0;
   const failedWebhooks = data.webhooks.failed ?? 0;
   const reasons = [
     ...data.checks.filter((check) => check.status !== "healthy").map((check) => tr("operations:reasons.check", { name: labels[check.name] ?? humanize(check.name), status: humanize(check.status) })),
@@ -124,9 +125,11 @@ export function OperationsPage() {
       </div>
     </section>
 
+    <FailedJobsPanel />
+
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       <Tile icon={ListChecks} label={tr("operations:operationsPage.waitingWork")} value={count(data.queues.pending_count)} hint={data.queues.pending_count === 0 ? tr("operations:operationsPage.noPendingWork") : undefined} />
-      <Tile icon={TriangleAlert} label={tr("operations:operationsPage.failedTasks")} value={count(data.queues.failed_count)} tone={failedJobs > 0 ? "warning" : "brand"} hint={failedJobs > 0 ? tr("operations:operationsPage.reviewInHorizon") : undefined} />
+      <Tile icon={TriangleAlert} label={tr("operations:operationsPage.failedTasks")} value={count(data.failed_jobs?.total ?? data.queues.failed_count)} tone={failedJobs > 0 ? "warning" : "brand"} hint={failedJobs > 0 ? tr("operations:operationsPage.failedJobsHint") : undefined} />
       <Tile icon={HardDrive} label={tr("operations:operationsPage.storageUsed")} value={storage === null ? tr("operations:operationsPage.unknown") : `${formatNumber(storage)}%`} tone={storage !== null && storage >= STORAGE_ALERT ? "warning" : "brand"}>
         {storage !== null ? <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-surface" aria-hidden="true"><span className={`block h-full rounded-full ${storage >= STORAGE_ALERT ? "bg-warning" : "bg-brand"}`} style={{ width: `${Math.min(100, storage)}%` }} /></span> : null}
       </Tile>

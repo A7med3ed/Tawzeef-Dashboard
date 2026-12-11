@@ -6,10 +6,10 @@ import { operationsApi, type OperationsData } from "@/modules/operations/service
 import { OperationsPage } from "@/modules/operations/pages/list/OperationsPage";
 const access = vi.hoisted(() => ({ allowed: true }));
 vi.mock("@/modules/auth/context/sessionContext", () => ({ useAdminSession: () => ({ can: (permission: string) => access.allowed && permission === "settings.manage" }) }));
-vi.mock("@/modules/operations/services/operationsApi", async original => ({ ...await original<typeof import("@/modules/operations/services/operationsApi")>(), operationsApi: { snapshot: vi.fn() } }));
+vi.mock("@/modules/operations/services/operationsApi", async original => ({ ...await original<typeof import("@/modules/operations/services/operationsApi")>(), operationsApi: { snapshot: vi.fn(), failedJobs: vi.fn(), actOnFailedJob: vi.fn(), clearResolvedFailedJobs: vi.fn() } }));
 const sample: OperationsData = { horizon_path: null, snapshot: { checked_at: "2026-10-12T12:00:00Z", status: "degraded", checks: [{ name: "api", status: "healthy" }, { name: "clamav", status: "unavailable" }, { name: "scheduler", status: "stale" }], queues: { available: true, driver: "redis", pending_count: 3, failed_count: 2, oldest_pending_age_seconds: null, items: [{ name: "notifications", ready: 1, delayed: 1, reserved: 1 }] }, scheduler: { last_seen_at: null, age_seconds: null, threshold_seconds: 300 }, storage: { used_percent: 50.5 }, webhooks: { available: true, received: 0, processing: 1, processed: 4, failed: 2, ignored: 0 }, release: { environment: "local", version: null, deployed_at: null } } };
 const clients: QueryClient[] = [];
-beforeEach(() => { access.allowed = true; vi.mocked(operationsApi.snapshot).mockResolvedValue(sample); });
+beforeEach(() => { access.allowed = true; vi.mocked(operationsApi.snapshot).mockResolvedValue(sample); vi.mocked(operationsApi.failedJobs).mockResolvedValue({ items: [], total: 0, affecting: 0, resolved: 0 }); });
 afterEach(() => { cleanup(); clients.forEach(client => client.clear()); clients.length = 0; vi.resetAllMocks(); });
 function mount() { const client = new QueryClient({ defaultOptions: { queries: { retry: false } } }); clients.push(client); render(<QueryClientProvider client={client}><MemoryRouter><OperationsPage /></MemoryRouter></QueryClientProvider>); }
 it("shows service states, bounded metadata and unknown values without invented zeros", async () => {
@@ -57,4 +57,26 @@ it("shows configured fleet health, empty work and the authorized external Horizo
   expect(screen.getByText("worker-a").parentElement).toHaveTextContent("Healthy 30 s");
   expect(within(screen.getByRole("region", { name: "Queues" })).getByText("No pending work")).toBeInTheDocument();
   expect(screen.queryByText(/The waiting time is not known/)).not.toBeInTheDocument();
+});
+
+it("lists failed tasks with cause and effect and deletes one only with a reason", async () => {
+  const resolved = { id: "11111111-1111-4111-8111-111111111111", job: "UploadCvDocument", queue: "cv-intelligence", failed_at: "2026-11-29T22:15:11Z", cause: { type: "remote_http_error" as const, status: 500, exception: "RequestException" }, impact: "resolved" as const, impact_reason: "record_removed" as const, retryable: false };
+  const affecting = { ...resolved, id: "22222222-2222-4222-8222-222222222222", impact: "affected" as const, impact_reason: "cv_not_analysed" as const, retryable: true };
+  vi.mocked(operationsApi.failedJobs).mockResolvedValue({ items: [resolved, affecting], total: 2, affecting: 1, resolved: 1 });
+  vi.mocked(operationsApi.actOnFailedJob).mockResolvedValue({ job: resolved, action: "delete" });
+  mount();
+  const panel = within(await screen.findByRole("region", { name: "Failed background tasks" }));
+  expect(await panel.findByText("1 still need attention.", { exact: false })).toBeInTheDocument();
+  expect(panel.getAllByText("The external service returned an error (500).")).toHaveLength(2);
+  expect(panel.getByText("No effect now")).toBeInTheDocument();
+  expect(panel.getByText("Needs attention")).toBeInTheDocument();
+  expect(panel.getAllByRole("button", { name: "Retry" })).toHaveLength(1);
+  fireEvent.click(panel.getAllByRole("button", { name: "Delete" })[0]!);
+  const dialog = within(screen.getByRole("dialog"));
+  const confirm = dialog.getByRole("button", { name: "Delete" });
+  expect(confirm).toBeDisabled();
+  fireEvent.change(dialog.getByRole("textbox", { name: /Reason/ }), { target: { value: "CV was deleted." } });
+  fireEvent.click(confirm);
+  await waitFor(() => expect(operationsApi.actOnFailedJob).toHaveBeenCalledWith(resolved.id, "delete", "CV was deleted."));
+  expect(await panel.findByText("The failed task was deleted.")).toBeInTheDocument();
 });

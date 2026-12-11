@@ -466,6 +466,52 @@ export type AdminAdvancedReportResponse = {
     };
 };
 
+export type AdminFailedJobReason = {
+    /**
+     * Audited reason for the action.
+     */
+    reason: string;
+};
+
+export type AdminFailedJob = {
+    id: string;
+    /**
+     * Job class name without namespace.
+     */
+    job: string;
+    queue: string;
+    failed_at: string | null;
+    cause: {
+        type: 'remote_http_error' | 'remote_unreachable' | 'too_many_attempts' | 'timed_out' | 'record_missing' | 'database_error' | 'application_error';
+        /**
+         * HTTP status returned by a remote service.
+         */
+        status: number | null;
+        /**
+         * Exception class name only; never the message.
+         */
+        exception: string | null;
+    };
+    impact: 'resolved' | 'affected' | 'pending';
+    impact_reason: 'record_removed' | 'completed_later' | 'retry_in_progress' | 'cv_not_analysed' | 'unknown';
+    retryable: boolean;
+};
+
+export type AdminFailedJobsResponse = {
+    data: {
+        items: Array<AdminFailedJob>;
+        total: number;
+        /**
+         * Failures that still affect something or whose impact is unknown.
+         */
+        affecting: number;
+        /**
+         * Listed failures that no longer affect anything.
+         */
+        resolved: number;
+    };
+};
+
 export type AdminOperationsResponse = {
     data: {
         /**
@@ -528,6 +574,13 @@ export type AdminOperationsSnapshot = {
         processed: number | null;
         failed: number | null;
         ignored: number | null;
+    };
+    /**
+     * Failed background jobs; only those that still affect something degrade the status.
+     */
+    failed_jobs?: {
+        total: number | null;
+        affecting: number | null;
     };
     release: {
         environment: string;
@@ -10842,6 +10895,121 @@ export type GetAdminOperationsHealthResponses = {
 };
 
 export type GetAdminOperationsHealthResponse = GetAdminOperationsHealthResponses[keyof GetAdminOperationsHealthResponses];
+
+export type ListAdminFailedJobsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/admin/operations/failed-jobs';
+};
+
+export type ListAdminFailedJobsErrors = {
+    /**
+     * Authentication is required or no longer valid.
+     */
+    401: ErrorResponse;
+    /**
+     * Account is unavailable or the operation is not authorized.
+     */
+    403: ErrorResponse;
+};
+
+export type ListAdminFailedJobsError = ListAdminFailedJobsErrors[keyof ListAdminFailedJobsErrors];
+
+export type ListAdminFailedJobsResponses = {
+    /**
+     * Failed jobs and impact totals.
+     */
+    200: AdminFailedJobsResponse;
+};
+
+export type ListAdminFailedJobsResponse = ListAdminFailedJobsResponses[keyof ListAdminFailedJobsResponses];
+
+export type ClearResolvedAdminFailedJobsData = {
+    body: AdminFailedJobReason;
+    path?: never;
+    query?: never;
+    url: '/admin/operations/failed-jobs/clear-resolved';
+};
+
+export type ClearResolvedAdminFailedJobsErrors = {
+    /**
+     * Authentication is required or no longer valid.
+     */
+    401: ErrorResponse;
+    /**
+     * Account is unavailable or the operation is not authorized.
+     */
+    403: ErrorResponse;
+    /**
+     * Input is invalid or the supplied identity/code/token is not accepted.
+     */
+    422: ErrorResponse;
+};
+
+export type ClearResolvedAdminFailedJobsError = ClearResolvedAdminFailedJobsErrors[keyof ClearResolvedAdminFailedJobsErrors];
+
+export type ClearResolvedAdminFailedJobsResponses = {
+    /**
+     * Number of deleted failures.
+     */
+    200: {
+        data: {
+            deleted: number;
+        };
+    };
+};
+
+export type ClearResolvedAdminFailedJobsResponse = ClearResolvedAdminFailedJobsResponses[keyof ClearResolvedAdminFailedJobsResponses];
+
+export type ActOnAdminFailedJobData = {
+    body: AdminFailedJobReason;
+    path: {
+        uuid: string;
+        action: 'retry' | 'delete';
+    };
+    query?: never;
+    url: '/admin/operations/failed-jobs/{uuid}/{action}';
+};
+
+export type ActOnAdminFailedJobErrors = {
+    /**
+     * Authentication is required or no longer valid.
+     */
+    401: ErrorResponse;
+    /**
+     * Account is unavailable or the operation is not authorized.
+     */
+    403: ErrorResponse;
+    /**
+     * The requested record does not exist.
+     */
+    404: ErrorResponse;
+    /**
+     * The operation violates a hierarchy, uniqueness, deletion, or administrator safeguard.
+     */
+    409: ErrorResponse;
+    /**
+     * Input is invalid or the supplied identity/code/token is not accepted.
+     */
+    422: ErrorResponse;
+};
+
+export type ActOnAdminFailedJobError = ActOnAdminFailedJobErrors[keyof ActOnAdminFailedJobErrors];
+
+export type ActOnAdminFailedJobResponses = {
+    /**
+     * The failed job as it was before the action.
+     */
+    200: {
+        data: {
+            job: AdminFailedJob;
+            action: 'retry' | 'delete';
+        };
+    };
+};
+
+export type ActOnAdminFailedJobResponse = ActOnAdminFailedJobResponses[keyof ActOnAdminFailedJobResponses];
 
 export type GetAdminAdvancedReportData = {
     body?: never;

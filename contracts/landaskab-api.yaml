@@ -3857,6 +3857,60 @@ paths:
         '401': {$ref: '#/components/responses/Unauthenticated'}
         '403': {$ref: '#/components/responses/Forbidden'}
         '429': {description: Probe rate limit exceeded}
+  /admin/operations/failed-jobs:
+    get:
+      operationId: listAdminFailedJobs
+      summary: Review failed background jobs
+      description: Requires settings.manage and an active platform administrator. Newest 50 failed jobs with a safe cause category and current impact. Raw payloads and exception messages are never returned. Failures whose work later completed or whose record no longer exists are marked resolved and do not degrade the operations status.
+      tags: [Administration]
+      security: [{cookieAuth: []}, {bearerAuth: []}]
+      responses:
+        '200':
+          description: Failed jobs and impact totals.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AdminFailedJobsResponse'}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /admin/operations/failed-jobs/clear-resolved:
+    post:
+      operationId: clearResolvedAdminFailedJobs
+      summary: Delete failed jobs that no longer affect anything
+      description: Deletes only failures marked resolved and writes one audit entry with the reason.
+      tags: [Administration]
+      security: [{cookieAuth: []}, {bearerAuth: []}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/AdminFailedJobReason'}}}}
+      responses:
+        '200':
+          description: Number of deleted failures.
+          content:
+            application/json:
+              schema: {type: object, required: [data], properties: {data: {type: object, required: [deleted], properties: {deleted: {type: integer}}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
+  /admin/operations/failed-jobs/{uuid}/{action}:
+    post:
+      operationId: actOnAdminFailedJob
+      summary: Retry or delete one failed job
+      description: Retry first restores the domain state the job needs (for example a failed CV analysis is queued again) and refuses jobs with nothing left to do. Both actions require a reason and are audited.
+      tags: [Administration]
+      security: [{cookieAuth: []}, {bearerAuth: []}]
+      parameters:
+        - {name: uuid, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: action, in: path, required: true, schema: {type: string, enum: [retry, delete]}}
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/AdminFailedJobReason'}}}}
+      responses:
+        '200':
+          description: The failed job as it was before the action.
+          content:
+            application/json:
+              schema: {type: object, required: [data], properties: {data: {type: object, required: [job, action], properties: {job: {$ref: '#/components/schemas/AdminFailedJob'}, action: {type: string, enum: [retry, delete]}}}}}
+        '401': {$ref: '#/components/responses/Unauthenticated'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/ValidationFailed'}
   /admin/reports/advanced/{section}:
     get:
       operationId: getAdminAdvancedReport
@@ -5743,6 +5797,41 @@ components:
                           properties:
                             label: {type: string}
                             count: {type: integer}
+    AdminFailedJobReason:
+      type: object
+      required: [reason]
+      properties:
+        reason: {type: string, minLength: 3, maxLength: 500, description: Audited reason for the action.}
+    AdminFailedJob:
+      type: object
+      required: [id, job, queue, failed_at, cause, impact, impact_reason, retryable]
+      properties:
+        id: {type: string, format: uuid}
+        job: {type: string, description: Job class name without namespace.}
+        queue: {type: string}
+        failed_at: {type: string, format: date-time, nullable: true}
+        cause:
+          type: object
+          required: [type, status, exception]
+          properties:
+            type: {type: string, enum: [remote_http_error, remote_unreachable, too_many_attempts, timed_out, record_missing, database_error, application_error]}
+            status: {type: integer, nullable: true, description: HTTP status returned by a remote service.}
+            exception: {type: string, nullable: true, description: Exception class name only; never the message.}
+        impact: {type: string, enum: [resolved, affected, pending]}
+        impact_reason: {type: string, enum: [record_removed, completed_later, retry_in_progress, cv_not_analysed, unknown]}
+        retryable: {type: boolean}
+    AdminFailedJobsResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [items, total, affecting, resolved]
+          properties:
+            items: {type: array, items: {$ref: '#/components/schemas/AdminFailedJob'}}
+            total: {type: integer}
+            affecting: {type: integer, description: Failures that still affect something or whose impact is unknown.}
+            resolved: {type: integer, description: Listed failures that no longer affect anything.}
     AdminOperationsResponse:
       type: object
       required: [data]
@@ -5821,6 +5910,13 @@ components:
             processed: {type: integer, nullable: true}
             failed: {type: integer, nullable: true}
             ignored: {type: integer, nullable: true}
+        failed_jobs:
+          type: object
+          description: Failed background jobs; only those that still affect something degrade the status.
+          required: [total, affecting]
+          properties:
+            total: {type: integer, nullable: true}
+            affecting: {type: integer, nullable: true}
         release:
           type: object
           required: [environment, version, deployed_at]
