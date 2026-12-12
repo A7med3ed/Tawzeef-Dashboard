@@ -45,7 +45,7 @@ export function splitDuration(value: number | ""): { minutes: string; seconds: s
 
 export function joinDuration(minutes: string, seconds: string): number | "" {
   if (minutes.trim() === "" && seconds.trim() === "") return "";
-  return Number(minutes || "0") * 60 + Number(seconds || "0");
+  return Math.max(0, Number(minutes || "0")) * 60 + Math.max(0, Number(seconds || "0"));
 }
 
 export function formatDuration(totalSeconds: number) {

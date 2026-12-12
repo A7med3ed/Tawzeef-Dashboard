@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, BookOpen, Check, Clock3, Image, Layers, ListChecks, Rocket, Save } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import * as yup from "yup";
 import { useAdminSession } from "@/modules/auth/context/sessionContext";
 import { CurriculumBuilder, type BuilderEditing } from "@/modules/courses/components/builder/CurriculumBuilder";
@@ -87,7 +87,7 @@ export function CourseCreatePage() {
     <AdminPageHeader eyebrow={tr("courses:courseCreatePage.learningCatalog")} title={tr("courses:courseCreatePage.createCourse")} description={tr("courses:courseCreatePage.createCourseDescription")} actions={<BackLink to="/admin/courses">{tr("courses:courseCreatePage.backToCatalog")}</BackLink>} />
     <ol className="course-wizard__steps" style={{ ["--wizard-steps" as string]: steps.length }} aria-label={tr("courses:courseCreatePage.courseCreationProgress")}>{steps.map((id, index) => {
       const item = stepCopy(id);
-      return <li key={id} className={index === stepIndex ? "is-current" : index < stepIndex ? "is-complete" : ""} aria-current={index === stepIndex ? "step" : undefined}><span>{index < stepIndex ? <Check aria-hidden="true" size={16} /> : index + 1}</span><span className="course-wizard__step-text"><strong>{item.title}</strong><small>{item.description}</small></span></li>;
+      return <li key={id} className={index === stepIndex ? "is-current" : index < stepIndex ? "is-complete" : ""} aria-current={index === stepIndex ? "step" : undefined}><span className="course-wizard__step-number">{index < stepIndex ? <Check aria-hidden="true" size={16} /> : index + 1}</span><span className="course-wizard__step-text"><strong>{item.title}</strong><small>{item.description}</small></span></li>;
     })}</ol>
     <div className="application-detail-layout">
       <section className="panel application-detail-main">
@@ -165,6 +165,7 @@ export function CourseCreatePage() {
 }
 
 function ThumbnailPreview({ file }: { file: File }) {
-  const url = typeof URL.createObjectURL === "function" ? URL.createObjectURL(file) : "";
-  return url ? <img alt="" className="course-review-card__image" src={url} onLoad={() => URL.revokeObjectURL(url)} /> : <span className="course-review-card__placeholder"><Image aria-hidden="true" size={30} /></span>;
+  const url = useMemo(() => typeof URL.createObjectURL === "function" ? URL.createObjectURL(file) : "", [file]);
+  useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
+  return url ? <img alt="" className="course-review-card__image" src={url} /> : <span className="course-review-card__placeholder"><Image aria-hidden="true" size={30} /></span>;
 }
