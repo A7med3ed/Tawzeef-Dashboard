@@ -506,5 +506,10 @@
   "yearly": "سنوي",
   "yes": "نعم",
   "youtube": "YouTube",
-  "courses_video_host_deleted": "تم حذف مستضيف فيديو"
+  "courses_video_host_deleted": "تم حذف مستضيف فيديو",
+  "auth_social_linked": "تم ربط حساب Google",
+  "auth_social_unlinked": "تم فصل حساب Google",
+  "auth_account_replaced": "تم استبدال تسجيل غير مؤكد",
+  "signed_in": "تم تسجيل الدخول",
+  "signup_required": "يلزم إنشاء حساب"
 }

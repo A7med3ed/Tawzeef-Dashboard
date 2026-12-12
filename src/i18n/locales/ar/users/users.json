@@ -258,5 +258,8 @@
   "permissionGroups.settings": "المنصة",
   "permissionGroups.support": "الدعم",
   "permissionGroups.users": "المستخدمون",
-  "userPermissionsEditor.fromRole": "مشمولة في الدور"
+  "userPermissionsEditor.fromRole": "مشمولة في الدور",
+  "userDetailView.signInMethods": "طرق تسجيل الدخول",
+  "userDetailView.signInPassword": "كلمة المرور",
+  "userDetailView.signInGoogle": "Google"
 }

@@ -1085,6 +1085,10 @@
   .video-host-mode:has(input:disabled) { cursor: not-allowed; opacity: .65; }
   @media (max-width: 1100px) { .video-hosts-layout { grid-template-columns: 1fr; } }
   @media (max-width: 560px) { .video-host-modes { grid-template-columns: 1fr; } .video-hosts-grid { grid-template-columns: 1fr; } }
+
+  /* User detail: password / Google sign-in badges */
+  .detail-list dd.sign-in-methods { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .detail-list dd.sign-in-methods small { flex-basis: 100%; color: var(--color-ink-muted); overflow-wrap: anywhere; }
 }
 
 @media (max-width: 1180px) {

@@ -391,6 +391,172 @@ paths:
           $ref: '#/components/responses/ValidationFailed'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /auth/providers:
+    get:
+      operationId: authProviders
+      summary: Sign-in providers available to customer clients
+      description: The website shows "Continue with Google" only when google.enabled is true. web_client_id is the public OAuth client id for Google Identity Services.
+      tags: [Authentication]
+      responses:
+        '200':
+          description: Provider availability.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AuthProvidersResponse'}
+  /auth/google/nonce:
+    get:
+      operationId: googleSignInNonce
+      summary: Issue a one-time nonce for a Google ID token
+      description: Pass nonce to Google Identity Services and send nonce_id with the ID token. Each nonce works once and expires after expires_in_minutes. GOOGLE_SIGNIN_DISABLED (403) when the feature is off.
+      tags: [Authentication]
+      responses:
+        '200':
+          description: Nonce issued.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/GoogleNonceResponse'}
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /auth/google:
+    post:
+      operationId: googleSignIn
+      summary: Sign in with a Google ID token, or start sign-up for a new person
+      description: |
+        Verifies the Google ID token (signature, audience, issuer, expiry, verified
+        email and the one-time nonce). A Google account already linked signs in.
+        Otherwise an active, verified account with the same email is linked and
+        signed in. When no account uses the email, status is signup_required with
+        a short-lived signup_ticket for /auth/google/complete; an earlier sign-up
+        attempt that never verified this email is replaced at completion.
+        Administrator accounts receive SOCIAL_LOGIN_NOT_ALLOWED. Web clients use
+        Sanctum stateful sessions exactly like /auth/login.
+        Errors: GOOGLE_SIGNIN_DISABLED (403), SOCIAL_LOGIN_NOT_ALLOWED (403),
+        SOCIAL_ACCOUNT_UNAVAILABLE (403), SOCIAL_ALREADY_LINKED (409),
+        GOOGLE_TOKEN_INVALID (422), GOOGLE_EMAIL_NOT_VERIFIED (422),
+        EMAIL_VERIFICATION_REQUIRED (422), GOOGLE_UNAVAILABLE (503).
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/GoogleSignInRequest'}
+      responses:
+        '200':
+          description: Signed in, or sign-up must be completed.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/GoogleSignInResponse'}
+        '400':
+          description: STATEFUL_SESSION_REQUIRED when the web session is unavailable.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ErrorResponse'}
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /auth/google/complete:
+    post:
+      operationId: completeGoogleSignup
+      summary: Finish sign-up for a new person who continued with Google
+      description: |
+        Creates an active account with the Google-verified email and no password,
+        then signs in. Account setup (account_setup_status pending) runs next as
+        for email sign-up. The ticket is single-use. GOOGLE_SIGNUP_EXPIRED (410)
+        when the ticket is missing or expired; ACCOUNT_ALREADY_EXISTS (422) with
+        field errors when the email or phone is taken; SOCIAL_ACCOUNT_IN_USE (409).
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/GoogleSignupCompleteRequest'}
+      responses:
+        '201':
+          description: Account created and signed in.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/GoogleSignInResponse'}
+        '400':
+          description: STATEFUL_SESSION_REQUIRED when the web session is unavailable.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ErrorResponse'}
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '410':
+          description: GOOGLE_SIGNUP_EXPIRED.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ErrorResponse'}
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /me/connected-accounts/google:
+    post:
+      operationId: linkGoogleAccount
+      summary: Connect a Google account to the signed-in account
+      description: The Google email does not have to match the account email. SOCIAL_ACCOUNT_IN_USE (409) when another account uses this Google account; SOCIAL_ALREADY_LINKED (409); SOCIAL_LOGIN_NOT_ALLOWED (403) for administrators.
+      tags: [Account]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/LinkGoogleAccountRequest'}
+      responses:
+        '200':
+          description: Updated account.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/UserResponse'}
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    delete:
+      operationId: unlinkGoogleAccount
+      summary: Disconnect Google from the signed-in account
+      description: SOCIAL_UNLINK_REQUIRES_PASSWORD (409) when the account has no password, so it would have no way to sign in; SOCIAL_NOT_LINKED (409).
+      tags: [Account]
+      security:
+        - cookieAuth: []
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Updated account.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/UserResponse'}
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /me:
     get:
       operationId: getCurrentAccount
@@ -6443,6 +6609,92 @@ components:
           type: string
           enum: [male, female, other, prefer_not_to_say]
           description: Required for legacy jobseeker signup when accepted_terms is omitted. Accepted only for jobseekers.
+    GoogleSignInRequest:
+      type: object
+      required: [id_token, nonce_id, client_type]
+      properties:
+        id_token: {type: string, maxLength: 8192, description: The credential (ID token) returned by Google Identity Services.}
+        nonce_id: {type: string, minLength: 40, maxLength: 40}
+        client_type: {type: string, enum: [web, mobile]}
+        remember: {type: boolean, default: false, description: Supported only for first-party web sessions.}
+        device_name: {type: string, maxLength: 100, description: Required when client_type is mobile.}
+    GoogleSignupCompleteRequest:
+      type: object
+      required: [signup_ticket, account_type, first_name, last_name, phone, accepted_terms, client_type]
+      properties:
+        signup_ticket: {type: string, minLength: 40, maxLength: 40}
+        account_type: {type: string, enum: [employer, job_seeker]}
+        first_name: {type: string, maxLength: 100}
+        last_name: {type: string, maxLength: 100}
+        phone: {type: string, pattern: '^\+[1-9][0-9]{7,14}$'}
+        accepted_terms: {type: boolean, enum: [true]}
+        client_type: {type: string, enum: [web, mobile]}
+        remember: {type: boolean, default: false}
+        device_name: {type: string, maxLength: 100}
+    LinkGoogleAccountRequest:
+      type: object
+      required: [id_token, nonce_id]
+      properties:
+        id_token: {type: string, maxLength: 8192}
+        nonce_id: {type: string, minLength: 40, maxLength: 40}
+    ConnectedAccount:
+      type: object
+      required: [provider, email, linked_at, last_used_at]
+      properties:
+        provider: {type: string, enum: [google]}
+        email: {type: string, format: email, description: Provider email when the account was connected.}
+        linked_at: {type: string, format: date-time, nullable: true}
+        last_used_at: {type: string, format: date-time, nullable: true}
+    AuthProvidersResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          required: [providers]
+          properties:
+            providers:
+              type: object
+              required: [google]
+              properties:
+                google:
+                  type: object
+                  required: [enabled, web_client_id]
+                  properties:
+                    enabled: {type: boolean}
+                    web_client_id: {type: string, nullable: true}
+        meta: {$ref: '#/components/schemas/ResponseMeta'}
+    GoogleNonceResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          required: [nonce, nonce_id, expires_in_minutes]
+          properties:
+            nonce: {type: string}
+            nonce_id: {type: string}
+            expires_in_minutes: {type: integer}
+        meta: {$ref: '#/components/schemas/ResponseMeta'}
+    GoogleSignInResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          required: [status]
+          description: When status is signed_in, user and token fields are present (token fields are null for web). When status is signup_required, the signup fields are present.
+          properties:
+            status: {type: string, enum: [signed_in, signup_required]}
+            user: {$ref: '#/components/schemas/User'}
+            access_token: {type: string, nullable: true}
+            token_type: {type: string, nullable: true, enum: [Bearer, null]}
+            signup_ticket: {type: string}
+            email: {type: string, format: email}
+            first_name: {type: string, nullable: true}
+            last_name: {type: string, nullable: true}
+            expires_in_minutes: {type: integer}
+        meta: {$ref: '#/components/schemas/ResponseMeta'}
     LoginRequest:
       type: object
       required: [email, password, client_type]
@@ -6518,6 +6770,12 @@ components:
         last_login_at: {type: string, format: date-time, nullable: true}
         created_at: {type: string, format: date-time, nullable: true}
         updated_at: {type: string, format: date-time, nullable: true}
+        has_password:
+          type: boolean
+          description: False for accounts that only sign in with Google; they set a password through the password reset code flow.
+        connected_accounts:
+          type: array
+          items: {$ref: '#/components/schemas/ConnectedAccount'}
     AdminUser:
       allOf:
         - $ref: '#/components/schemas/User'
@@ -6530,6 +6788,11 @@ components:
               nullable: true
             direct_permissions: {type: array, items: {type: string}, uniqueItems: true}
             effective_permissions: {type: array, items: {type: string}, uniqueItems: true}
+            sign_in_methods:
+              type: array
+              items: {type: string, enum: [password, google]}
+              uniqueItems: true
+            google_email: {type: string, format: email, nullable: true}
     EmployerAccountContext:
       type: object
       required: [organization_id, organization_name, organization_slug, organization_type, verification_status, lifecycle_status, membership_id, role, joined_at]

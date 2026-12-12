@@ -2330,6 +2330,11 @@ export type CatalogKey =
   | "labels:yes"
   | "labels:youtube"
   | "labels:courses_video_host_deleted"
+  | "labels:auth_social_linked"
+  | "labels:auth_social_unlinked"
+  | "labels:auth_account_replaced"
+  | "labels:signed_in"
+  | "labels:signup_required"
   | "ui:appProviders.restoringYourAdminWorkspace"
   | "ui:routeErrorPage.somethingWentWrong"
   | "ui:routeErrorPage.reloadPage"
@@ -2946,4 +2951,7 @@ export type CatalogKey =
   | "users:permissionGroups.settings"
   | "users:permissionGroups.support"
   | "users:permissionGroups.users"
-  | "users:userPermissionsEditor.fromRole";
+  | "users:userPermissionsEditor.fromRole"
+  | "users:userDetailView.signInMethods"
+  | "users:userDetailView.signInPassword"
+  | "users:userDetailView.signInGoogle";

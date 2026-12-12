@@ -506,5 +506,10 @@
   "yearly": "Yearly",
   "yes": "Yes",
   "youtube": "YouTube",
-  "courses_video_host_deleted": "Video host deleted"
+  "courses_video_host_deleted": "Video host deleted",
+  "auth_social_linked": "Google account connected",
+  "auth_social_unlinked": "Google account disconnected",
+  "auth_account_replaced": "Unverified sign-up replaced",
+  "signed_in": "Signed in",
+  "signup_required": "Sign-up required"
 }

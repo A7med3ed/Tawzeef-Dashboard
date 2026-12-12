@@ -258,5 +258,8 @@
   "permissionGroups.settings": "Platform",
   "permissionGroups.support": "Support",
   "permissionGroups.users": "Users",
-  "userPermissionsEditor.fromRole": "Included in role"
+  "userPermissionsEditor.fromRole": "Included in role",
+  "userDetailView.signInMethods": "Sign-in methods",
+  "userDetailView.signInPassword": "Password",
+  "userDetailView.signInGoogle": "Google"
 }

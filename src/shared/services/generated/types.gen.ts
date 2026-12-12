@@ -1047,6 +1047,89 @@ export type RegisterRequest = {
     gender?: 'male' | 'female' | 'other' | 'prefer_not_to_say';
 };
 
+export type GoogleSignInRequest = {
+    /**
+     * The credential (ID token) returned by Google Identity Services.
+     */
+    id_token: string;
+    nonce_id: string;
+    client_type: 'web' | 'mobile';
+    /**
+     * Supported only for first-party web sessions.
+     */
+    remember?: boolean;
+    /**
+     * Required when client_type is mobile.
+     */
+    device_name?: string;
+};
+
+export type GoogleSignupCompleteRequest = {
+    signup_ticket: string;
+    account_type: 'employer' | 'job_seeker';
+    first_name: string;
+    last_name: string;
+    phone: string;
+    accepted_terms: true;
+    client_type: 'web' | 'mobile';
+    remember?: boolean;
+    device_name?: string;
+};
+
+export type LinkGoogleAccountRequest = {
+    id_token: string;
+    nonce_id: string;
+};
+
+export type ConnectedAccount = {
+    provider: 'google';
+    /**
+     * Provider email when the account was connected.
+     */
+    email: string;
+    linked_at: string | null;
+    last_used_at: string | null;
+};
+
+export type AuthProvidersResponse = {
+    data: {
+        providers: {
+            google: {
+                enabled: boolean;
+                web_client_id: string | null;
+            };
+        };
+    };
+    meta: ResponseMeta;
+};
+
+export type GoogleNonceResponse = {
+    data: {
+        nonce: string;
+        nonce_id: string;
+        expires_in_minutes: number;
+    };
+    meta: ResponseMeta;
+};
+
+export type GoogleSignInResponse = {
+    /**
+     * When status is signed_in, user and token fields are present (token fields are null for web). When status is signup_required, the signup fields are present.
+     */
+    data: {
+        status: 'signed_in' | 'signup_required';
+        user?: User;
+        access_token?: string | null;
+        token_type?: 'Bearer' | null;
+        signup_ticket?: string;
+        email?: string;
+        first_name?: string | null;
+        last_name?: string | null;
+        expires_in_minutes?: number;
+    };
+    meta: ResponseMeta;
+};
+
 export type LoginRequest = {
     email: string;
     password: string;
@@ -1114,6 +1197,11 @@ export type User = {
     last_login_at: string | null;
     created_at: string | null;
     updated_at: string | null;
+    /**
+     * False for accounts that only sign in with Google; they set a password through the password reset code flow.
+     */
+    has_password?: boolean;
+    connected_accounts?: Array<ConnectedAccount>;
 };
 
 export type AdminUser = User & {
@@ -1124,6 +1212,8 @@ export type AdminUser = User & {
     employer_context?: EmployerAccountContext | null;
     direct_permissions: Array<string>;
     effective_permissions: Array<string>;
+    sign_in_methods?: Array<'password' | 'google'>;
+    google_email?: string | null;
 };
 
 export type EmployerAccountContext = {
@@ -3550,6 +3640,223 @@ export type ResetPasswordResponses = {
 };
 
 export type ResetPasswordResponse = ResetPasswordResponses[keyof ResetPasswordResponses];
+
+export type AuthProvidersData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/auth/providers';
+};
+
+export type AuthProvidersResponses = {
+    /**
+     * Provider availability.
+     */
+    200: AuthProvidersResponse;
+};
+
+export type AuthProvidersResponse2 = AuthProvidersResponses[keyof AuthProvidersResponses];
+
+export type GoogleSignInNonceData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/auth/google/nonce';
+};
+
+export type GoogleSignInNonceErrors = {
+    /**
+     * Account is unavailable or the operation is not authorized.
+     */
+    403: ErrorResponse;
+    /**
+     * The endpoint-specific rate limit was exceeded.
+     */
+    429: ErrorResponse;
+};
+
+export type GoogleSignInNonceError = GoogleSignInNonceErrors[keyof GoogleSignInNonceErrors];
+
+export type GoogleSignInNonceResponses = {
+    /**
+     * Nonce issued.
+     */
+    200: GoogleNonceResponse;
+};
+
+export type GoogleSignInNonceResponse = GoogleSignInNonceResponses[keyof GoogleSignInNonceResponses];
+
+export type GoogleSignInData = {
+    body: GoogleSignInRequest;
+    path?: never;
+    query?: never;
+    url: '/auth/google';
+};
+
+export type GoogleSignInErrors = {
+    /**
+     * STATEFUL_SESSION_REQUIRED when the web session is unavailable.
+     */
+    400: ErrorResponse;
+    /**
+     * Account is unavailable or the operation is not authorized.
+     */
+    403: ErrorResponse;
+    /**
+     * The operation violates a hierarchy, uniqueness, deletion, or administrator safeguard.
+     */
+    409: ErrorResponse;
+    /**
+     * Input is invalid or the supplied identity/code/token is not accepted.
+     */
+    422: ErrorResponse;
+    /**
+     * The endpoint-specific rate limit was exceeded.
+     */
+    429: ErrorResponse;
+    /**
+     * The external video provider could not be reached.
+     */
+    503: ErrorResponse;
+};
+
+export type GoogleSignInError = GoogleSignInErrors[keyof GoogleSignInErrors];
+
+export type GoogleSignInResponses = {
+    /**
+     * Signed in, or sign-up must be completed.
+     */
+    200: GoogleSignInResponse;
+};
+
+export type GoogleSignInResponse2 = GoogleSignInResponses[keyof GoogleSignInResponses];
+
+export type CompleteGoogleSignupData = {
+    body: GoogleSignupCompleteRequest;
+    path?: never;
+    query?: never;
+    url: '/auth/google/complete';
+};
+
+export type CompleteGoogleSignupErrors = {
+    /**
+     * STATEFUL_SESSION_REQUIRED when the web session is unavailable.
+     */
+    400: ErrorResponse;
+    /**
+     * Account is unavailable or the operation is not authorized.
+     */
+    403: ErrorResponse;
+    /**
+     * The operation violates a hierarchy, uniqueness, deletion, or administrator safeguard.
+     */
+    409: ErrorResponse;
+    /**
+     * GOOGLE_SIGNUP_EXPIRED.
+     */
+    410: ErrorResponse;
+    /**
+     * Input is invalid or the supplied identity/code/token is not accepted.
+     */
+    422: ErrorResponse;
+    /**
+     * The endpoint-specific rate limit was exceeded.
+     */
+    429: ErrorResponse;
+};
+
+export type CompleteGoogleSignupError = CompleteGoogleSignupErrors[keyof CompleteGoogleSignupErrors];
+
+export type CompleteGoogleSignupResponses = {
+    /**
+     * Account created and signed in.
+     */
+    201: GoogleSignInResponse;
+};
+
+export type CompleteGoogleSignupResponse = CompleteGoogleSignupResponses[keyof CompleteGoogleSignupResponses];
+
+export type UnlinkGoogleAccountData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/me/connected-accounts/google';
+};
+
+export type UnlinkGoogleAccountErrors = {
+    /**
+     * Authentication is required or no longer valid.
+     */
+    401: ErrorResponse;
+    /**
+     * Account is unavailable or the operation is not authorized.
+     */
+    403: ErrorResponse;
+    /**
+     * The operation violates a hierarchy, uniqueness, deletion, or administrator safeguard.
+     */
+    409: ErrorResponse;
+    /**
+     * The endpoint-specific rate limit was exceeded.
+     */
+    429: ErrorResponse;
+};
+
+export type UnlinkGoogleAccountError = UnlinkGoogleAccountErrors[keyof UnlinkGoogleAccountErrors];
+
+export type UnlinkGoogleAccountResponses = {
+    /**
+     * Updated account.
+     */
+    200: UserResponse;
+};
+
+export type UnlinkGoogleAccountResponse = UnlinkGoogleAccountResponses[keyof UnlinkGoogleAccountResponses];
+
+export type LinkGoogleAccountData = {
+    body: LinkGoogleAccountRequest;
+    path?: never;
+    query?: never;
+    url: '/me/connected-accounts/google';
+};
+
+export type LinkGoogleAccountErrors = {
+    /**
+     * Authentication is required or no longer valid.
+     */
+    401: ErrorResponse;
+    /**
+     * Account is unavailable or the operation is not authorized.
+     */
+    403: ErrorResponse;
+    /**
+     * The operation violates a hierarchy, uniqueness, deletion, or administrator safeguard.
+     */
+    409: ErrorResponse;
+    /**
+     * Input is invalid or the supplied identity/code/token is not accepted.
+     */
+    422: ErrorResponse;
+    /**
+     * The endpoint-specific rate limit was exceeded.
+     */
+    429: ErrorResponse;
+    /**
+     * The external video provider could not be reached.
+     */
+    503: ErrorResponse;
+};
+
+export type LinkGoogleAccountError = LinkGoogleAccountErrors[keyof LinkGoogleAccountErrors];
+
+export type LinkGoogleAccountResponses = {
+    /**
+     * Updated account.
+     */
+    200: UserResponse;
+};
+
+export type LinkGoogleAccountResponse = LinkGoogleAccountResponses[keyof LinkGoogleAccountResponses];
 
 export type GetCurrentAccountData = {
     body?: never;
