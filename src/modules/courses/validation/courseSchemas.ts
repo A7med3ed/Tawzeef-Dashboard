@@ -42,3 +42,15 @@ export function coursePriceAmount(value: string) {
 export const sectionSchema = yup.object({ title: requiredText(() => tr("courses:courseSchemas.sectionTitle")) });
 export const categorySchema = yup.object({ name: requiredText(() => tr("courses:courseSchemas.categoryName")), parent_id: yup.string(), is_active: yup.boolean().required() });
 export const thumbnailSchema = yup.mixed<File>().nullable().test("type", () => tr("courses:courseSchemas.chooseAJpgPngOrWebp"), (file) => !file || ["image/jpeg", "image/png", "image/webp"].includes(file.type)).test("size", () => tr("courses:courseSchemas.chooseAJpgPngOrWebp"), (file) => !file || file.size <= 2 * 1024 * 1024);
+
+const hostnamePattern = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{1,62}$/;
+/** Mirrors the API's exact-public-hostname rule for custom video hosts. */
+export const videoHostSchema = yup.object({
+  name: requiredText(() => tr("courses:videoHosts.displayName"), 120),
+  hostname: yup.string().trim().lowercase().required(() => tr("courses:videoHosts.hostnameRequired")).max(190)
+    .matches(hostnamePattern, { message: () => tr("courses:videoHosts.hostnameInvalid") })
+    .test("custom", () => tr("courses:videoHosts.hostnameBuiltIn"), (value) => !value || !builtInHosts.has(value.trim().toLowerCase()))
+    .test("public", () => tr("courses:videoHosts.hostnameInvalid"), (value) => !value || !/\.(?:localhost|local|internal|test|invalid|example|onion)$/.test(value.trim().toLowerCase())),
+  mode: yup.string().oneOf(["embed", "mp4"]).required(),
+  is_active: yup.boolean().required(),
+});

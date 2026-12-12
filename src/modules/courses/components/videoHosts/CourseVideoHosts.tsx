@@ -1,86 +1,60 @@
-import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Globe2, Plus, ShieldCheck } from "lucide-react";
+import { useState } from "react";
+import { VideoHostCard } from "@/modules/courses/components/videoHosts/VideoHostCard";
+import { VideoHostForm, type VideoHostValues } from "@/modules/courses/components/videoHosts/VideoHostForm";
 import { coursesApi, type CourseVideoHost } from "@/modules/courses/services/coursesApi";
-import { ErrorState, LoadingState } from "@/shared/components/feedback/AsyncState";
-import { ResponsiveSelect } from "@/shared/components/forms/ResponsiveSelect";
+import { EmptyState, ErrorState, LoadingState } from "@/shared/components/feedback/AsyncState";
+import { ConfirmDialog } from "@/shared/components/feedback/ConfirmDialog";
+import { AdminDetailPanelHeader } from "@/shared/components/layout/AdminDetail";
 import { StatusPill } from "@/shared/components/records/StatusPill";
 import { tr } from "@/i18n";
 import { useT } from "@/i18n/react";
 
+const emptyHost: VideoHostValues = { name: "", hostname: "", mode: "embed", is_active: true };
+const builtIn = [{ name: "YouTube", hostname: "youtube.com · youtu.be" }, { name: "Vimeo", hostname: "vimeo.com" }];
 
-const emptyHost: Omit<CourseVideoHost, "id"> = { name: "", hostname: "", mode: "embed", is_active: true };
-
-function HostRow({ host, canUpdate, save, pending }: {
-  host: CourseVideoHost;
-  canUpdate: boolean;
-  pending: boolean;
-  save: (name: string, active: boolean) => void;
-}) {
-  useT();
-  const [name, setName] = useState(host.name);
-  return (
-    <article className="collection-editor">
-      <div className="collection-editor__title">
-        <div><strong>{host.hostname}</strong><small>{host.mode === "mp4" ? tr("courses:hostRow.directMp4") : tr("courses:hostRow.embedPlayer")}</small></div>
-        <StatusPill value={host.is_active ? "active" : "inactive"} />
-      </div>
-      {canUpdate ? (
-        <form className="form-stack" onSubmit={(event) => { event.preventDefault(); if (!pending && name.trim()) save(name.trim(), host.is_active); }}>
-          <label className="field"><span>{tr("courses:hostRow.displayName")}</span><input required maxLength={120} value={name} onChange={(event) => setName(event.target.value)} /></label>
-          <div className="button-row">
-            <button className="button button--secondary" disabled={pending || name.trim() === host.name} type="submit">{tr("courses:hostRow.saveName")}</button>
-            <button className="button button--secondary" disabled={pending} type="button" onClick={() => save(host.name, !host.is_active)}>{host.is_active ? tr("courses:hostRow.disable") : tr("courses:hostRow.enable")}</button>
-          </div>
-        </form>
-      ) : <p>{host.name}</p>}
-    </article>
-  );
-}
-
-export function CourseVideoHosts({ canUpdate }: { canUpdate: boolean }) {
+export function CourseVideoHosts({ canUpdate, canDelete }: { canUpdate: boolean; canDelete: boolean }) {
   useT();
   const client = useQueryClient();
   const key = ["course-video-hosts"] as const;
   const query = useQuery({ queryKey: key, queryFn: ({ signal }) => coursesApi.videoHosts(signal) });
-  const [form, setForm] = useState(emptyHost);
+  const [feedback, setFeedback] = useState<{ tone: "success" | "error"; message: string } | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<CourseVideoHost | null>(null);
   const mutation = useMutation({
-    mutationFn: (action: () => Promise<{ host: CourseVideoHost }>) => action(),
-    onSuccess: ({ host }) => client.setQueryData<{ items: CourseVideoHost[]; currency: string }>(key, (data) => data && ({
-      ...data,
-      items: [...data.items.filter((item) => item.id !== host.id), host].sort((a, b) => a.name.localeCompare(b.name)),
-    })),
+    mutationFn: ({ run }: { run: () => Promise<unknown>; success: string }) => run(),
+    onSuccess: async (_value, { success }) => { setFeedback({ tone: "success", message: success }); setPendingDelete(null); await client.invalidateQueries({ queryKey: key }); },
+    onError: (error: Error) => { setFeedback({ tone: "error", message: error.message }); setPendingDelete(null); void client.invalidateQueries({ queryKey: key }); },
   });
+  const run = (operation: () => Promise<unknown>, success: string) => { setFeedback(null); return mutation.mutateAsync({ run: operation, success }).then(() => true, () => false); };
+  const hosts = query.data?.items ?? [];
 
-  return (
-    <div className="catalog-layout">
-      <section className="panel">
-        <h2>{tr("courses:courseVideoHosts.videoHosts")}</h2>
-        <p className="muted">{tr("courses:courseVideoHosts.youtubeAndVimeoAreBuiltIn")}</p>
-        {canUpdate ? (
-          <form className="form-stack" onSubmit={(event) => {
-            event.preventDefault();
-            if (mutation.isPending) return;
-            mutation.mutate(() => coursesApi.addVideoHost({
-              ...form, name: form.name.trim(), hostname: form.hostname.trim().toLowerCase(),
-            }), { onSuccess: () => setForm(emptyHost) });
-          }}>
-            <label className="field"><span>{tr("courses:courseVideoHosts.displayName")}</span><input required maxLength={120} value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} /></label>
-            <label className="field"><span>{tr("courses:courseVideoHosts.hostname")}</span><input required maxLength={190} placeholder={tr("courses:courseVideoHosts.videoYourdomainCom")} value={form.hostname} onChange={(event) => setForm({ ...form, hostname: event.target.value })} /></label>
-            <label className="field"><span>{tr("courses:courseVideoHosts.playback")}</span><ResponsiveSelect mobileTitle={tr("courses:courseVideoHosts.playback")} value={form.mode} onChange={(event) => setForm({ ...form, mode: event.target.value === "mp4" ? "mp4" : "embed" })}><option value="embed">{tr("courses:courseVideoHosts.embedPlayer")}</option><option value="mp4">{tr("courses:courseVideoHosts.directMp4")}</option></ResponsiveSelect></label>
-            <label className="checkbox-field"><input type="checkbox" checked={form.is_active} onChange={(event) => setForm({ ...form, is_active: event.target.checked })} />{" "}{tr("courses:courseVideoHosts.enabledForLearners")}</label>
-            <button className="button button--primary" disabled={mutation.isPending || query.isPending} type="submit">{tr("courses:courseVideoHosts.addVideoHost")}</button>
-          </form>
-        ) : null}
-        {mutation.error ? <p className="form-error" role="alert">{mutation.error.message}</p> : null}
-      </section>
-      <section className="collection-grid">
-        {[["YouTube", "youtube.com"], ["Vimeo", "vimeo.com"]].map(([name, hostname]) => (
-          <article className="collection-editor" key={hostname}><div className="collection-editor__title"><div><strong>{name}</strong><small>{hostname}</small></div><StatusPill value="active" /></div></article>
-        ))}
-        {query.isPending ? <LoadingState layout="list" label={tr("courses:courseVideoHosts.loadingVideoHosts")} /> : query.error ? <ErrorState error={query.error} message={tr("courses:courseVideoHosts.couldNotLoadVideoHosts")} onRetry={() => void query.refetch()} /> : query.data.items.map((host) => (
-          <HostRow key={`${host.id}:${host.name}`} host={host} canUpdate={canUpdate} pending={mutation.isPending} save={(name, is_active) => mutation.mutate(() => coursesApi.updateVideoHost(host.id, { name, is_active }))} />
-        ))}
-      </section>
-    </div>
-  );
+  return <div className="video-hosts-layout">
+    <section className="panel">
+      <AdminDetailPanelHeader icon={Globe2} title={tr("courses:courseVideoHosts.videoHosts")} description={tr("courses:videoHosts.intro")} />
+      {canUpdate ? <>
+        <h3 className="video-hosts__subtitle"><Plus aria-hidden="true" size={16} />{tr("courses:courseVideoHosts.addVideoHost")}</h3>
+        <VideoHostForm label={tr("courses:courseVideoHosts.addVideoHost")} initial={emptyHost} busy={mutation.isPending} submitLabel={tr("courses:courseVideoHosts.addVideoHost")} onSubmit={(values) => run(() => coursesApi.addVideoHost(values), tr("courses:videoHosts.hostAdded"))} />
+      </> : <p className="muted">{tr("courses:videoHosts.readOnly")}</p>}
+    </section>
+    <section className="video-hosts-list" aria-label={tr("courses:courseVideoHosts.videoHosts")}>
+      {feedback ? <p className={feedback.tone === "success" ? "notice" : "form-error"} role={feedback.tone === "error" ? "alert" : "status"}>{feedback.message}</p> : null}
+      <h3 className="video-hosts__subtitle"><ShieldCheck aria-hidden="true" size={16} />{tr("courses:videoHosts.builtIn")}</h3>
+      <div className="video-hosts-grid">
+        {builtIn.map((host) => <article className="video-host-card video-host-card--builtin" key={host.name}>
+          <header className="video-host-card__header"><span className="video-host-card__icon"><ShieldCheck aria-hidden="true" size={18} /></span><span className="video-host-card__title"><strong>{host.name}</strong><small dir="ltr">{host.hostname}</small></span><StatusPill value="active" /></header>
+          <p className="video-host-card__note">{tr("courses:videoHosts.builtInNote")}</p>
+        </article>)}
+      </div>
+      <h3 className="video-hosts__subtitle"><Globe2 aria-hidden="true" size={16} />{tr("courses:videoHosts.customHosts")}</h3>
+      {query.isPending ? <LoadingState layout="list" label={tr("courses:courseVideoHosts.loadingVideoHosts")} />
+        : query.error ? <ErrorState error={query.error} message={tr("courses:courseVideoHosts.couldNotLoadVideoHosts")} onRetry={() => void query.refetch()} />
+          : hosts.length ? <div className="video-hosts-grid">{hosts.map((host) => <VideoHostCard key={host.id} host={host} canUpdate={canUpdate} canDelete={canDelete} busy={mutation.isPending}
+            onSave={(values) => run(() => coursesApi.updateVideoHost(host.id, { name: values.name, is_active: host.is_active, ...(host.lesson_count ? {} : { hostname: values.hostname, mode: values.mode }) }), tr("courses:videoHosts.hostSaved"))}
+            onToggle={() => void run(() => coursesApi.updateVideoHost(host.id, { name: host.name, is_active: !host.is_active }), host.is_active ? tr("courses:videoHosts.hostDisabled") : tr("courses:videoHosts.hostEnabled"))}
+            onDelete={() => setPendingDelete(host)} />)}</div>
+            : <EmptyState icon={Globe2} size="compact" message={tr("courses:videoHosts.noCustomHosts")} />}
+    </section>
+    <ConfirmDialog state={pendingDelete ? { title: tr("courses:videoHosts.deleteHost", { name: pendingDelete.name }), message: tr("courses:videoHosts.deleteMessage", { hostname: pendingDelete.hostname }), confirmLabel: tr("courses:videoHosts.delete"), tone: "danger" } : null} reason="" onReasonChange={() => undefined} busy={mutation.isPending} onCancel={() => setPendingDelete(null)} onConfirm={() => { if (pendingDelete) void run(() => coursesApi.deleteVideoHost(pendingDelete.id), tr("courses:videoHosts.hostDeleted")); }} />
+  </div>;
 }

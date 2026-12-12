@@ -3123,9 +3123,21 @@ paths:
               properties:
                 name: {type: string, maxLength: 120}
                 is_active: {type: boolean}
+                hostname: {type: string, maxLength: 190, description: Changeable only while no lesson uses the host.}
+                mode: {type: string, enum: [embed, mp4], description: Changeable only while no lesson uses the host.}
       responses:
         '200': {$ref: '#/components/responses/CourseVideoHost'}
+        '409': {$ref: '#/components/responses/Conflict'}
         '422': {$ref: '#/components/responses/ValidationFailed'}
+    delete:
+      operationId: deleteCourseVideoHost
+      tags: [Course Administration]
+      security: [{cookieAuth: []}, {bearerAuth: []}]
+      description: Deletes a custom host that no lesson uses.
+      responses:
+        '200': {$ref: '#/components/responses/MessageSuccess'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
   /admin/course-categories:
     get:
       operationId: listAdminCourseCategories
@@ -6173,13 +6185,17 @@ components:
         mode: {type: string, enum: [embed, mp4]}
     CourseVideoHost:
       type: object
-      required: [id, name, hostname, mode, is_active]
+      required: [id, name, hostname, mode, is_active, lesson_count]
       properties:
         id: {type: integer}
         name: {type: string}
         hostname: {type: string}
         mode: {type: string, enum: [embed, mp4]}
         is_active: {type: boolean}
+        lesson_count:
+          type: integer
+          minimum: 0
+          description: Lessons that play from this host. Hostname and mode are locked and the host cannot be deleted while this is above zero.
     CourseCheckout:
       type: object
       required: [id, status, amount, currency, provider, checkout_url]

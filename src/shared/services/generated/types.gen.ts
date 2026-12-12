@@ -833,6 +833,10 @@ export type CourseVideoHost = {
     hostname: string;
     mode: 'embed' | 'mp4';
     is_active: boolean;
+    /**
+     * Lessons that play from this host. Hostname and mode are locked and the host cannot be deleted while this is above zero.
+     */
+    lesson_count: number;
 };
 
 export type CourseCheckout = {
@@ -8912,10 +8916,49 @@ export type CreateCourseVideoHostResponses = {
 
 export type CreateCourseVideoHostResponse = CreateCourseVideoHostResponses[keyof CreateCourseVideoHostResponses];
 
+export type DeleteCourseVideoHostData = {
+    body?: never;
+    path: {
+        host: number;
+    };
+    query?: never;
+    url: '/admin/course-video-hosts/{host}';
+};
+
+export type DeleteCourseVideoHostErrors = {
+    /**
+     * The requested record does not exist.
+     */
+    404: ErrorResponse;
+    /**
+     * The operation violates a hierarchy, uniqueness, deletion, or administrator safeguard.
+     */
+    409: ErrorResponse;
+};
+
+export type DeleteCourseVideoHostError = DeleteCourseVideoHostErrors[keyof DeleteCourseVideoHostErrors];
+
+export type DeleteCourseVideoHostResponses = {
+    /**
+     * Operation accepted successfully.
+     */
+    200: MessageResponse;
+};
+
+export type DeleteCourseVideoHostResponse = DeleteCourseVideoHostResponses[keyof DeleteCourseVideoHostResponses];
+
 export type UpdateCourseVideoHostData = {
     body: {
         name: string;
         is_active: boolean;
+        /**
+         * Changeable only while no lesson uses the host.
+         */
+        hostname?: string;
+        /**
+         * Changeable only while no lesson uses the host.
+         */
+        mode?: 'embed' | 'mp4';
     };
     path: {
         host: number;
@@ -8925,6 +8968,10 @@ export type UpdateCourseVideoHostData = {
 };
 
 export type UpdateCourseVideoHostErrors = {
+    /**
+     * The operation violates a hierarchy, uniqueness, deletion, or administrator safeguard.
+     */
+    409: ErrorResponse;
     /**
      * Input is invalid or the supplied identity/code/token is not accepted.
      */

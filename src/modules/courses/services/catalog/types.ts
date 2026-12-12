@@ -81,6 +81,8 @@ export type CourseVideoHost = {
   hostname: string;
   mode: "embed" | "mp4";
   is_active: boolean;
+  /** Lessons playing from this host; hostname and mode lock while above zero. */
+  lesson_count: number;
 };
 
 export type LessonMutation = {

@@ -19,7 +19,7 @@ describe("lesson draft helpers", () => {
   });
 
   it("recognises approved video sources only", () => {
-    const hosts = [{ id: 1, name: "Academy CDN", hostname: "video.example.com", mode: "mp4" as const, is_active: true }];
+    const hosts = [{ id: 1, name: "Academy CDN", hostname: "video.example.com", mode: "mp4" as const, is_active: true, lesson_count: 0 }];
     expect(detectVideoSource("https://youtu.be/abc", hosts).kind).toBe("youtube");
     expect(detectVideoSource("https://player.vimeo.com/video/1", hosts).kind).toBe("vimeo");
     expect(detectVideoSource("https://video.example.com/intro.mp4", hosts)).toEqual({ kind: "custom", host: "Academy CDN" });

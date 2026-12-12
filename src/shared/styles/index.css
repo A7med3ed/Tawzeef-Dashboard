@@ -1046,6 +1046,45 @@
     .builder-section__header .lesson-card__actions, .builder-lesson .lesson-card__actions { grid-column: 1 / -1; justify-content: flex-end; }
     .course-outline > li > ol > li { align-items: flex-start; flex-direction: column; gap: .2rem; }
   }
+  .video-hosts-layout { display: grid; grid-template-columns: minmax(17rem, .8fr) minmax(0, 1.7fr); align-items: start; gap: 1rem; }
+  .video-hosts-list { display: flex; flex-direction: column; gap: .75rem; min-width: 0; }
+  .video-hosts__subtitle { display: flex; align-items: center; gap: .45rem; margin: .35rem 0 0; color: var(--color-ink); font-size: .82rem; }
+  .video-hosts__subtitle svg { color: var(--color-brand); }
+  .panel > .video-hosts__subtitle { margin: 1.1rem 0 .75rem; }
+  .video-hosts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); align-items: start; gap: .75rem; }
+  .video-host-form input:disabled { background: var(--color-surface); color: var(--color-ink-muted); cursor: not-allowed; }
+  .course-lock-notice > svg { flex: 0 0 auto; }
+  .video-host-card { display: grid; gap: .7rem; padding: .95rem; border: 1px solid var(--color-line); border-radius: .9rem; background: white; box-shadow: 0 4px 14px rgb(18 60 114 / 4%); }
+  .video-host-card.is-disabled { background: #fbfcfe; }
+  .video-host-card.is-disabled .video-host-card__icon { background: var(--color-surface); color: var(--color-ink-muted); }
+  .video-host-card--builtin { background: linear-gradient(135deg, #f7faff, white); }
+  .video-host-card__header { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .65rem; }
+  .video-host-card__icon { display: grid; width: 2.2rem; height: 2.2rem; place-items: center; border-radius: .6rem; background: var(--color-brand-soft); color: var(--color-brand); }
+  .video-host-card__title { display: grid; gap: .1rem; min-width: 0; }
+  .video-host-card__title strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .85rem; }
+  .video-host-card__title small { overflow: hidden; color: var(--color-ink-muted); font-size: .7rem; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
+  .video-host-card__meta { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .video-host-card__meta span { display: inline-flex; align-items: center; gap: .3rem; padding: .25rem .55rem; border-radius: 999px; background: var(--color-surface); color: var(--color-ink-muted); font-size: .68rem; font-weight: 600; }
+  .video-host-card__actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .video-host-card__note { margin: 0; color: var(--color-ink-muted); font-size: .7rem; line-height: 1.5; }
+  .video-host-form { display: grid; gap: .85rem; }
+  .video-host-card .video-host-form { padding-top: .75rem; border-top: 1px solid var(--color-line); }
+  .video-host-form__fields { display: grid; gap: .8rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+  .video-host-form .field > span:first-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem 0; white-space: normal; }
+  .video-host-form .field > span:first-child small { margin-inline-start: auto; padding-inline-start: .75rem; color: var(--color-ink-muted); font-size: .66rem; font-weight: 400; }
+  .video-host-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  .video-host-mode { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: .5rem; padding: .7rem; border: 1px solid var(--color-line-strong); border-radius: .75rem; background: white; cursor: pointer; }
+  .video-host-mode input { position: absolute; opacity: 0; pointer-events: none; }
+  .video-host-mode > svg { margin-top: .1rem; color: var(--color-ink-muted); }
+  .video-host-mode > span { display: grid; gap: .15rem; }
+  .video-host-mode strong { font-size: .76rem; }
+  .video-host-mode small { color: var(--color-ink-muted); font-size: .66rem; line-height: 1.4; }
+  .video-host-mode.is-selected { border-color: var(--color-brand); background: var(--color-brand-soft); box-shadow: 0 0 0 1px var(--color-brand); }
+  .video-host-mode.is-selected > svg { color: var(--color-brand); }
+  .video-host-mode:has(input:focus-visible) { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+  .video-host-mode:has(input:disabled) { cursor: not-allowed; opacity: .65; }
+  @media (max-width: 1100px) { .video-hosts-layout { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .video-host-modes { grid-template-columns: 1fr; } .video-hosts-grid { grid-template-columns: 1fr; } }
 }
 
 @media (max-width: 1180px) {
