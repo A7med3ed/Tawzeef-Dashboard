@@ -7829,7 +7829,7 @@ components:
         avatar_file_id: {type: integer, format: int64, nullable: true, description: 'Approved profile photo reference, when available.'}
         skills:
           type: array
-          maxItems: 7
+          maxItems: 15
           items: {$ref: '#/components/schemas/ProfileSkill'}
         experiences:
           type: array
@@ -7937,7 +7937,7 @@ components:
         pending_cv: {allOf: [{$ref: '#/components/schemas/ManagedFile'}], nullable: true}
         skills:
           type: array
-          maxItems: 7
+          maxItems: 15
           items: {$ref: '#/components/schemas/ProfileSkill'}
         experiences:
           type: array
