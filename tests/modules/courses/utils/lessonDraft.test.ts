@@ -3,12 +3,14 @@ import { detectVideoSource, formatDuration, joinDuration, lessonPayload, splitDu
 import { curriculumIssues, moveItem } from "@/modules/courses/utils/curriculum/draftCurriculum";
 
 describe("lesson draft helpers", () => {
-  it("converts between seconds and minute/second inputs", () => {
-    expect(splitDuration(605)).toEqual({ minutes: "10", seconds: "5" });
-    expect(splitDuration("")).toEqual({ minutes: "", seconds: "" });
-    expect(joinDuration("10", "5")).toBe(605);
-    expect(joinDuration("", "45")).toBe(45);
-    expect(joinDuration("", "")).toBe("");
+  it("converts between seconds and hour/minute/second inputs without an upper limit", () => {
+    expect(splitDuration(605)).toEqual({ hours: "0", minutes: "10", seconds: "5" });
+    expect(splitDuration(30 * 3600 + 15 * 60 + 9)).toEqual({ hours: "30", minutes: "15", seconds: "9" });
+    expect(splitDuration("")).toEqual({ hours: "", minutes: "", seconds: "" });
+    expect(joinDuration("", "10", "5")).toBe(605);
+    expect(joinDuration("2", "0", "30")).toBe(7230);
+    expect(joinDuration("", "", "45")).toBe(45);
+    expect(joinDuration("", "", "")).toBe("");
   });
 
   it("formats learning time for people", () => {
@@ -16,6 +18,8 @@ describe("lesson draft helpers", () => {
     expect(formatDuration(600)).toBe("10 min");
     expect(formatDuration(605)).toBe("10 min 5 s");
     expect(formatDuration(3900)).toBe("1 h 5 min");
+    expect(formatDuration(7200)).toBe("2 h");
+    expect(formatDuration(3909)).toBe("1 h 5 min 9 s");
   });
 
   it("recognises approved video sources only", () => {

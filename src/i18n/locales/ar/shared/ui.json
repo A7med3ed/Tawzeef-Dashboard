@@ -121,5 +121,7 @@
   "locationText.notProvided": "غير مقدَّم",
   "detailTabs.detailSections": "أقسام التفاصيل",
   "referenceLabels.loading": "جارٍ تحميل التسمية…",
-  "referenceLabels.unavailable": "{{type}} غير متاح (#{{id}})"
+  "referenceLabels.unavailable": "{{type}} غير متاح (#{{id}})",
+  "currencySelect.loading": "جارٍ تحميل العملات…",
+  "currencySelect.choose": "اختر عملة"
 }

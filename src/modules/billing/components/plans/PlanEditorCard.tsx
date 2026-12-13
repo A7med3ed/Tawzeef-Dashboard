@@ -6,6 +6,7 @@ import {
   type BillingPlanUpdate,
 } from "@/modules/billing/services/billingApi";
 import { useAdminForm } from "@/shared/hooks/forms/useAdminForm";
+import { CurrencySelect } from "@/shared/components/forms/CurrencySelect";
 import * as yup from "yup";
 import { tr } from "@/i18n";
 import { fieldLabel, type FieldLabel } from "@/shared/validation/filters/filterSchema";
@@ -23,6 +24,7 @@ type Values = {
   name_ar: string;
   description_ar: string;
   monthly_price: string;
+  currency: string;
   recommended: boolean;
   enabled: boolean;
   active_vacancies: string;
@@ -41,6 +43,7 @@ const toValues = (plan: BillingPlan): Values => ({
   name_ar: plan.name_ar,
   description_ar: plan.description_ar,
   monthly_price: String(plan.monthly_price),
+  currency: (plan.currency ?? plan.price_rows[0]?.currency ?? "").toUpperCase(),
   recommended: plan.recommended,
   enabled: plan.enabled,
   active_vacancies: String(plan.active_vacancies),
@@ -98,6 +101,7 @@ const toPayload = (values: Values): BillingPlanUpdate => ({
   name_ar: values.name_ar.trim(),
   description_ar: values.description_ar.trim(),
   monthly_price: Number(values.monthly_price),
+  ...(values.currency ? { currency: values.currency } : {}),
   recommended: values.recommended,
   enabled: values.enabled,
   active_vacancies: Number(values.active_vacancies),
@@ -146,7 +150,7 @@ export function PlanEditorCard({ plan }: { plan: BillingPlan }) {
     const message = form.errors[name];
     return (form.touched[name] || form.submitCount > 0) && typeof message === "string" ? <small className={errorText}>{message}</small> : null;
   };
-  const currency = plan.price_rows[0]?.currency?.toUpperCase();
+  const currency = v.currency || plan.price_rows[0]?.currency?.toUpperCase();
   const bind = (name: keyof Values) => ({ id: `${plan.id}-${name}`, name, value: String(v[name]), onChange: form.handleChange, onBlur: form.handleBlur, disabled: !editable });
   const setFlag = (name: "recommended" | "enabled" | "team_roles" | "cv_ranking" | "cv_explanations", value: boolean) => {
     void form.setFieldValue(name, value);
@@ -194,6 +198,10 @@ export function PlanEditorCard({ plan }: { plan: BillingPlan }) {
             <small className={hint}>{plan.free ? tr("billing:planEditorCard.theFreePlanAlwaysCostsNothing") : tr("billing:planEditorCard.wholeCurrencyUnitsExistingPaidPeriods")}</small>
             {err("monthly_price")}
           </label>
+          {plan.free ? null : <div className={label}>{tr("billing:planEditorCard.currency")}
+            <CurrencySelect label={tr("billing:planEditorCard.currency")} value={v.currency} disabled={!editable} onChange={(code) => void form.setFieldValue("currency", code)} />
+            {err("currency")}
+          </div>}
           <label className={label} htmlFor={`${plan.id}-support`}>{tr("billing:planEditorCard.supportLevel")}
             <select className={field} {...bind("support")}>
               <option value="basic">{tr("billing:planEditorCard.basic")}</option>

@@ -36,7 +36,7 @@ function mount(can: (permission?: string) => boolean = () => true) {
 
 async function details() {
   const form = await screen.findByRole("form", { name: "Course details" });
-  fireEvent.change(within(form).getByRole("combobox"), { target: { value: "7" } });
+  fireEvent.change(within(form).getByRole("combobox", { name: /categor/i }), { target: { value: "7" } });
   fireEvent.change(screen.getByLabelText(/^Title/), { target: { value: "Design foundations" } });
   fireEvent.change(screen.getByLabelText(/^Summary/), { target: { value: "Learn design" } });
   fireEvent.submit(form);
@@ -216,7 +216,7 @@ describe("course creation", () => {
   it("creates only the details for an administrator without content permission", async () => {
     mount((permission?: string) => permission !== "courses.update");
     const form = await screen.findByRole("form", { name: "Course details" });
-    fireEvent.change(within(form).getByRole("combobox"), { target: { value: "7" } });
+    fireEvent.change(within(form).getByRole("combobox", { name: /categor/i }), { target: { value: "7" } });
     fireEvent.change(screen.getByLabelText(/^Title/), { target: { value: "Design foundations" } });
     fireEvent.change(screen.getByLabelText(/^Summary/), { target: { value: "Learn design" } });
     fireEvent.submit(form);

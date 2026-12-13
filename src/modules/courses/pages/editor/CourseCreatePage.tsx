@@ -1,3 +1,4 @@
+import { CurrencySelect } from "@/shared/components/forms/CurrencySelect";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, BookOpen, Check, Clock3, Image, Layers, ListChecks, Rocket, Save } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -57,14 +58,15 @@ export function CourseCreatePage() {
 
   const detailsSchema = metadataSchema.shape({ category_id: yup.string().required(() => tr("courses:courseCreatePage.categoryIsRequired")).oneOf(categories.map((item) => String(item.id)), () => tr("courses:courseCreatePage.chooseAnActiveCategory")) });
   const detailsForm = useAdminForm<CourseDetailsDraft>({
-    initialValues: { category_id: "", title: "", description: "", price: "" },
+    initialValues: { category_id: "", title: "", description: "", price: "", currency: "" },
     validationSchema: detailsSchema,
     onSubmit: () => go(stepIndex + 1),
   });
   const details = detailsForm.values;
   const category = categories.find((item) => String(item.id) === details.category_id);
   const price = coursePriceAmount(details.price || "0");
-  const priceText = price > 0 ? formatMoney(price, currency) : tr("courses:courseCreatePage.free");
+  const priceCurrency = details.currency || currency;
+  const priceText = price > 0 ? formatMoney(price, priceCurrency) : tr("courses:courseCreatePage.free");
 
   function go(next: number) { setIssues([]); setStepIndex(Math.max(0, Math.min(steps.length - 1, next))); }
   const continueFromCurriculum = () => {
@@ -106,7 +108,10 @@ export function CourseCreatePage() {
                 <textarea rows={6} maxLength={10000} placeholder={tr("courses:courseCreatePage.whatWillLearnersAchieveInThis")} value={details.description} onChange={(event) => void detailsForm.setFieldValue("description", event.target.value)} />
               </AdminFormField>
               <AdminFormField form={detailsForm} name="price" label={tr("courses:courseCreatePage.price")} hint={tr("courses:courseCreatePage.leaveEmptyForFree")}>
-                <span className="input-with-prefix">{currency ? <span aria-hidden="true">{currency}</span> : null}<input inputMode="decimal" placeholder={tr("courses:courseCreatePage.pricePlaceholder")} value={details.price} onChange={(event) => void detailsForm.setFieldValue("price", event.target.value)} /></span>
+                <span className="input-with-prefix">{priceCurrency ? <span aria-hidden="true">{priceCurrency}</span> : null}<input inputMode="decimal" placeholder={tr("courses:courseCreatePage.pricePlaceholder")} value={details.price} onChange={(event) => void detailsForm.setFieldValue("price", event.target.value)} /></span>
+              </AdminFormField>
+              <AdminFormField form={detailsForm} name="currency" label={tr("courses:courseCreatePage.currency")}>
+                <CurrencySelect label={tr("courses:courseCreatePage.currency")} value={priceCurrency ?? ""} onChange={(code) => void detailsForm.setFieldValue("currency", code)} />
               </AdminFormField>
             </div>
             {canBuildContent ? <ThumbnailPicker file={thumbnail} onChange={setThumbnail} error={fileError} onError={setFileError} /> : null}

@@ -16,7 +16,7 @@ const videoUrlSchema = (hosts: CourseVideoHost[]) => requiredText(() => tr("cour
     return Boolean(host && url.pathname !== "/" && (host.mode === "embed" || /\.mp4$/i.test(url.pathname)));
   } catch { return false; }
 });
-export const durationSchema = yup.number().typeError(() => tr("courses:courseSchemas.enterAWholeNumberDurationBetween")).integer(() => tr("courses:courseSchemas.enterAWholeNumberDurationBetween")).min(1, () => tr("courses:courseSchemas.enterAWholeNumberDurationBetween")).max(86400, () => tr("courses:courseSchemas.enterAWholeNumberDurationBetween")).required(() => tr("courses:courseSchemas.durationIsRequired"));
+export const durationSchema = yup.number().typeError(() => tr("courses:courseSchemas.enterAWholeNumberDurationBetween")).integer(() => tr("courses:courseSchemas.enterAWholeNumberDurationBetween")).min(1, () => tr("courses:courseSchemas.enterAWholeNumberDurationBetween")).max(2147483647, () => tr("courses:courseSchemas.enterAWholeNumberDurationBetween")).required(() => tr("courses:courseSchemas.durationIsRequired"));
 export const rightsReferenceSchema = yup.string().nullable().max(500).when("rights_basis", { is: (value: string) => value !== "owned", then: (schema) => schema.trim().required(() => tr("courses:then.enterTheRequiredVideoRightsReference")), otherwise: (schema) => schema.notRequired() });
 const courseLessonSchema = (hosts: CourseVideoHost[]) => yup.object({ title: requiredText(() => tr("courses:courseSchemas.lessonTitle")), description: yup.string().nullable().max(10000), video_url: videoUrlSchema(hosts), duration_seconds: durationSchema, rights_basis: yup.string().oneOf(["owned", "licensed", "creative_commons"]).required(), rights_reference: rightsReferenceSchema });
 export const lessonSchema = courseLessonSchema([]);
@@ -33,6 +33,7 @@ export const metadataSchema = yup.object({
     get message() { return tr("courses:courseSchemas.enterAPriceUpTo999999"); },
     excludeEmptyString: true,
   }),
+  currency: yup.string().matches(/^[A-Z]{3}$/, { message: () => tr("courses:courseSchemas.chooseACurrency"), excludeEmptyString: true }),
 });
 
 export function coursePriceAmount(value: string) {

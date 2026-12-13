@@ -232,7 +232,7 @@
   "coursesPage.youCanInspectCourseCategoriesBut": "You can inspect course categories but cannot create them.",
   "videoUrlSchema.useAnHttpsYoutubeOrVimeo": "Use an HTTPS YouTube or Vimeo URL or an enabled custom video host.",
   "courseSchemas.durationIsRequired": "Duration is required.",
-  "courseSchemas.enterAWholeNumberDurationBetween": "Enter a whole-number duration between 1 and 86400 seconds.",
+  "courseSchemas.enterAWholeNumberDurationBetween": "Enter a lesson length of at least 1 second.",
   "then.enterTheRequiredVideoRightsReference": "Enter the required video rights reference.",
   "courseSchemas.categoryIsRequired": "Category is required.",
   "courseSchemas.enterAPriceUpTo999999": "Enter a price up to 999999.99 with at most two decimal places.",
@@ -403,5 +403,12 @@
   "videoHosts.hostSaved": "Video host saved.",
   "videoHosts.hostEnabled": "Video host enabled.",
   "videoHosts.hostDisabled": "Video host disabled.",
-  "videoHosts.hostDeleted": "Video host deleted."
+  "videoHosts.hostDeleted": "Video host deleted.",
+  "metadataEditor.currency": "Currency",
+  "courseCreatePage.currency": "Currency",
+  "courseSchemas.chooseACurrency": "Choose the currency for this price.",
+  "lessonFields.durationHours": "Duration hours",
+  "lessonFields.hr": "hr",
+  "duration.hoursMinutesSeconds": "{{hours}} h {{minutes}} min {{seconds}} s",
+  "duration.hours": "{{hours}} h"
 }

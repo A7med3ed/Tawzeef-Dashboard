@@ -73,6 +73,7 @@ export type CourseMutation = {
   title: string;
   description: string;
   price_amount?: number;
+  price_currency?: string;
 };
 
 export type CourseVideoHost = {

@@ -37,15 +37,16 @@ export function lessonPayload(draft: LessonDraft): LessonMutation {
   };
 }
 
-/** Splits seconds into the minute/second pair shown by the duration input. */
-export function splitDuration(value: number | ""): { minutes: string; seconds: string } {
-  if (value === "" || !Number.isFinite(value)) return { minutes: "", seconds: "" };
-  return { minutes: String(Math.floor(value / 60)), seconds: String(value % 60) };
+/** Splits seconds into the hour/minute/second fields shown by the duration input; lessons have no upper length. */
+export function splitDuration(value: number | ""): { hours: string; minutes: string; seconds: string } {
+  if (value === "" || !Number.isFinite(value)) return { hours: "", minutes: "", seconds: "" };
+  return { hours: String(Math.floor(value / 3600)), minutes: String(Math.floor((value % 3600) / 60)), seconds: String(value % 60) };
 }
 
-export function joinDuration(minutes: string, seconds: string): number | "" {
-  if (minutes.trim() === "" && seconds.trim() === "") return "";
-  return Math.max(0, Number(minutes || "0")) * 60 + Math.max(0, Number(seconds || "0"));
+export function joinDuration(hours: string, minutes: string, seconds: string): number | "" {
+  if (hours.trim() === "" && minutes.trim() === "" && seconds.trim() === "") return "";
+  const part = (text: string) => Math.max(0, Math.floor(Number(text || "0")) || 0);
+  return part(hours) * 3600 + part(minutes) * 60 + part(seconds);
 }
 
 export function formatDuration(totalSeconds: number) {
@@ -53,7 +54,10 @@ export function formatDuration(totalSeconds: number) {
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
   const rest = seconds % 60;
-  if (hours) return tr("courses:duration.hoursMinutes", { hours, minutes });
+  if (hours) {
+    if (rest) return tr("courses:duration.hoursMinutesSeconds", { hours, minutes, seconds: rest });
+    return minutes ? tr("courses:duration.hoursMinutes", { hours, minutes }) : tr("courses:duration.hours", { hours });
+  }
   if (minutes) return rest ? tr("courses:duration.minutesSeconds", { minutes, seconds: rest }) : tr("courses:duration.minutes", { minutes });
   return tr("courses:duration.seconds", { seconds: rest });
 }

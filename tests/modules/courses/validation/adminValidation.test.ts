@@ -22,7 +22,7 @@ describe("admin form validation", () => {
   it("requires rights evidence, an approved HTTPS URL and integer duration", async () => {
     const valid = { title: "Lesson", video_url: "https://youtu.be/abc", duration_seconds: 60, rights_basis: "owned", rights_reference: "" };
     await expect(lessonSchema.validate(valid)).resolves.toBeTruthy();
-    await expect(lessonSchema.validate({ ...valid, duration_seconds: 1.5 })).rejects.toThrow("whole-number");
+    await expect(lessonSchema.validate({ ...valid, duration_seconds: 1.5 })).rejects.toThrow("at least 1 second");
     await expect(lessonSchema.validate({ ...valid, rights_basis: "licensed" })).rejects.toThrow("rights reference");
     await expect(lessonSchema.validate({ ...valid, video_url: "https://youtube.com.attacker.test/video" })).rejects.toThrow("HTTPS YouTube or Vimeo");
     await expect(thumbnailSchema.validate(new File(["svg"], "a.svg", { type: "image/svg+xml" }))).rejects.toThrow("JPG, PNG or WebP");

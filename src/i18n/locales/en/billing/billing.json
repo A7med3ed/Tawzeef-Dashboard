@@ -162,5 +162,6 @@
   "billingPage.providerStatus": "Provider status",
   "billingDetailPage.recordNumber": "Record #{{id}}",
   "billingPage.platform": "Platform",
-  "planEditorCard.detailsAndPrice": "Details and price"
+  "planEditorCard.detailsAndPrice": "Details and price",
+  "planEditorCard.currency": "Currency"
 }

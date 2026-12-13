@@ -121,5 +121,7 @@
   "locationText.notProvided": "Not provided",
   "detailTabs.detailSections": "Detail sections",
   "referenceLabels.loading": "Loading label…",
-  "referenceLabels.unavailable": "Unavailable {{type}} (#{{id}})"
+  "referenceLabels.unavailable": "Unavailable {{type}} (#{{id}})",
+  "currencySelect.loading": "Loading currencies…",
+  "currencySelect.choose": "Choose a currency"
 }

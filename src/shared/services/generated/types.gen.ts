@@ -762,6 +762,10 @@ export type CourseMutation = {
      * Price in minor billing units. Zero is free.
      */
     price_amount?: number;
+    /**
+     * Active ISO 4217 currency code from the currencies reference list.
+     */
+    price_currency?: string;
 };
 
 export type CourseSectionMutation = {
@@ -775,6 +779,9 @@ export type CourseLessonMutation = {
      * Canonical HTTPS YouTube or Vimeo URL; the server verifies public/unlisted passwordless embeddability.
      */
     video_url: string;
+    /**
+     * Lesson length in seconds; no practical upper limit.
+     */
     duration_seconds: number;
     rights_basis: 'owned' | 'licensed' | 'creative_commons';
     /**
@@ -1689,6 +1696,10 @@ export type OrganizationSubscription = {
      * Whole currency units, not cents. Legacy field name for the 30-day plan price; Starter is zero.
      */
     monthly_price: number;
+    /**
+     * ISO 4217 currency code chosen by administrators; defaults to the platform billing currency.
+     */
+    currency?: string;
     started_at: string | null;
     status: 'incomplete' | 'active' | 'past_due' | 'unpaid' | 'paused' | 'canceled';
     provider: string;
@@ -1841,6 +1852,10 @@ export type OrganizationSubscriptionPlanOption = {
      * Whole currency units, not cents. Legacy field name for the 30-day plan price; Starter is zero.
      */
     monthly_price: number;
+    /**
+     * ISO 4217 currency code chosen by administrators; defaults to the platform billing currency.
+     */
+    currency?: string;
     recommended: boolean;
     limits: {
         active_vacancies: number;
@@ -1879,6 +1894,10 @@ export type AdminBillingPlan = {
      * Whole currency units for the 30-day plan price.
      */
     monthly_price: number;
+    /**
+     * ISO 4217 currency code chosen by administrators; defaults to the platform billing currency.
+     */
+    currency?: string;
     recommended: boolean;
     /**
      * Disabled plans are hidden and cannot be purchased; current subscribers keep their paid access.
@@ -1921,6 +1940,10 @@ export type AdminBillingPlanUpdate = {
     name_ar: string;
     description_ar: string;
     monthly_price: number;
+    /**
+     * Active ISO 4217 currency code; omitted keeps the current currency.
+     */
+    currency?: string;
     recommended: boolean;
     enabled: boolean;
     active_vacancies: number;
@@ -2683,6 +2706,7 @@ export type AdminOrganizationSupportContext = {
              * Whole currency units, not cents. Price per 30 days; free Starter is zero.
              */
             monthly_price: number;
+            currency?: string;
             started_at: string | null;
             status: string;
             provider: string;

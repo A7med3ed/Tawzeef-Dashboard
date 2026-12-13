@@ -4,6 +4,7 @@ import type { RunMutation } from "@/modules/courses/utils/editor/editorTypes";
 import { coursePriceAmount, metadataSchema } from "@/modules/courses/validation/courseSchemas";
 import { AdminFormErrors, AdminFormField } from "@/shared/components/forms/AdminFormFields";
 import { ResponsiveSelect } from "@/shared/components/forms/ResponsiveSelect";
+import { CurrencySelect } from "@/shared/components/forms/CurrencySelect";
 import { AdminDetailPanelHeader } from "@/shared/components/layout/AdminDetail";
 import { useAdminForm } from "@/shared/hooks/forms/useAdminForm";
 import { tr } from "@/i18n";
@@ -13,9 +14,9 @@ export function MetadataEditor({ course, categories, busy, run }: { course: Admi
   useT();
   const locked = course.status === "published";
   const form = useAdminForm({
-    initialValues: { category_id: String(course.category_id ?? course.category.id), title: course.title, description: course.description, price: ((course.price_amount ?? 0) / 100).toFixed(2) },
+    initialValues: { category_id: String(course.category_id ?? course.category.id), title: course.title, description: course.description, price: ((course.price_amount ?? 0) / 100).toFixed(2), currency: course.price_currency ?? "" },
     validationSchema: metadataSchema,
-    onSubmit: (values) => run(() => coursesApi.update(course.id, { category_id: Number(values.category_id), title: values.title.trim(), description: values.description.trim(), price_amount: coursePriceAmount(values.price) }), tr("courses:metadataEditor.courseInformationSaved")),
+    onSubmit: (values) => run(() => coursesApi.update(course.id, { category_id: Number(values.category_id), title: values.title.trim(), description: values.description.trim(), price_amount: coursePriceAmount(values.price), ...(values.currency ? { price_currency: values.currency } : {}) }), tr("courses:metadataEditor.courseInformationSaved")),
   });
   const { values } = form;
   return <section className="panel">
@@ -26,8 +27,11 @@ export function MetadataEditor({ course, categories, busy, run }: { course: Admi
         <AdminFormField form={form} name="category_id" label={tr("courses:metadataEditor.category")} required>
           <ResponsiveSelect aria-label={tr("courses:metadataEditor.category")} mobileTitle={tr("courses:metadataEditor.selectCourseCategory")} value={values.category_id} onChange={(event) => void form.setFieldValue("category_id", event.target.value)}>{categories.filter((item) => item.is_active || item.id === Number(values.category_id)).map((item) => <option key={item.id} value={item.id}>{"— ".repeat(item.depth)}{item.name}</option>)}</ResponsiveSelect>
         </AdminFormField>
-        <AdminFormField form={form} name="price" label={tr("courses:metadataEditor.price", { value: course.price_currency ? ` (${course.price_currency})` : "" })} hint={tr("courses:courseCreatePage.leaveEmptyForFree")}>
+        <AdminFormField form={form} name="price" label={tr("courses:metadataEditor.price", { value: values.currency ? ` (${values.currency})` : "" })} hint={tr("courses:courseCreatePage.leaveEmptyForFree")}>
           <input inputMode="decimal" aria-label={tr("courses:metadataEditor.coursePrice")} placeholder={tr("courses:courseCreatePage.pricePlaceholder")} value={values.price} onChange={(event) => void form.setFieldValue("price", event.target.value)} />
+        </AdminFormField>
+        <AdminFormField form={form} name="currency" label={tr("courses:metadataEditor.currency")}>
+          <CurrencySelect label={tr("courses:metadataEditor.currency")} value={values.currency} onChange={(code) => void form.setFieldValue("currency", code)} />
         </AdminFormField>
         <AdminFormField form={form} name="title" label={tr("courses:metadataEditor.title")} required wide>
           <input maxLength={180} value={values.title} onChange={(event) => void form.setFieldValue("title", event.target.value)} />

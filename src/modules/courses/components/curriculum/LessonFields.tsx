@@ -33,8 +33,9 @@ export function LessonFields({ form, disabled = false }: { form: Pick<FormikProp
     </AdminFormField>
     <AdminFormField form={form} name="duration_seconds" label={tr("courses:lessonFields.duration")} required>
       <span className="duration-input">
-        <span><input aria-label={tr("courses:lessonFields.durationMinutes")} inputMode="numeric" type="number" min={0} max={1440} step={1} placeholder="0" value={duration.minutes} onChange={(event) => set("duration_seconds", joinDuration(event.target.value, duration.seconds))} /><small>{tr("courses:lessonFields.min")}</small></span>
-        <span><input aria-label={tr("courses:lessonFields.durationSeconds")} inputMode="numeric" type="number" min={0} max={59} step={1} placeholder="0" value={duration.seconds} onChange={(event) => set("duration_seconds", joinDuration(duration.minutes, event.target.value))} /><small>{tr("courses:lessonFields.sec")}</small></span>
+        <span><input aria-label={tr("courses:lessonFields.durationHours")} inputMode="numeric" type="number" min={0} step={1} placeholder="0" value={duration.hours} onChange={(event) => set("duration_seconds", joinDuration(event.target.value, duration.minutes, duration.seconds))} /><small>{tr("courses:lessonFields.hr")}</small></span>
+        <span><input aria-label={tr("courses:lessonFields.durationMinutes")} inputMode="numeric" type="number" min={0} max={59} step={1} placeholder="0" value={duration.minutes} onChange={(event) => set("duration_seconds", joinDuration(duration.hours, event.target.value, duration.seconds))} /><small>{tr("courses:lessonFields.min")}</small></span>
+        <span><input aria-label={tr("courses:lessonFields.durationSeconds")} inputMode="numeric" type="number" min={0} max={59} step={1} placeholder="0" value={duration.seconds} onChange={(event) => set("duration_seconds", joinDuration(duration.hours, duration.minutes, event.target.value))} /><small>{tr("courses:lessonFields.sec")}</small></span>
         {typeof values.duration_seconds === "number" && values.duration_seconds > 0 ? <small className="duration-input__total"><Clock3 aria-hidden="true" size={13} />{formatDuration(values.duration_seconds)}</small> : null}
       </span>
     </AdminFormField>
