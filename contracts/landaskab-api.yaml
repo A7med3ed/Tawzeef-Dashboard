@@ -5643,7 +5643,7 @@ components:
       additionalProperties: false
       properties:
         professional_summary: {type: string, nullable: true, maxLength: 5000}
-        skills: {type: array, maxItems: 7, uniqueItems: true, items: {type: integer}}
+        skills: {type: array, maxItems: 15, uniqueItems: true, items: {type: integer}}
         experiences: {type: array, maxItems: 50, items: {$ref: '#/components/schemas/ExperienceMutation'}}
         education: {type: array, maxItems: 50, items: {$ref: '#/components/schemas/EducationMutation'}}
         certifications: {type: array, maxItems: 50, items: {$ref: '#/components/schemas/CertificationMutation'}}
@@ -7739,19 +7739,24 @@ components:
           type: object
           required: [score, components]
           properties:
-            score: {type: number, format: float, minimum: 0, maximum: 100, description: 'Profile compatibility percentage based on skills, title, and experience. Location is excluded.'}
+            score: {type: number, format: float, minimum: 0, maximum: 100, description: 'Profile compatibility percentage: skills weighted by the seeker level (45), job title closeness (20), experience requirement and level fit (20), location (10) and freshness (5).'}
             components:
               type: object
-              required: [skills, title, experience, matched_skill_count, required_skill_count, candidate_experience_months, required_experience_months, candidate_total_experience_months, skill_scale, title_relationship]
+              required: [skills, title, experience, experience_requirement, experience_level_fit, location, freshness, matched_skill_count, required_skill_count, candidate_experience_months, candidate_effective_experience_months, required_experience_months, candidate_total_experience_months, skill_scale, title_relationship]
               properties:
-                skills: {type: number, minimum: 0, maximum: 50}
+                skills: {type: number, minimum: 0, maximum: 45, description: 'Share of required skills the seeker has; expert/advanced count 1, intermediate or unstated 0.85, beginner 0.65.'}
                 title: {type: number, minimum: 0, maximum: 20}
                 skill_scale: {type: number, minimum: 0, maximum: 1, description: '1 for directly related titles; 0.7 by default for unrelated or unspecified titles. Skill-only recommendations remain eligible.'}
                 title_relationship: {type: string, enum: [exact, parent, ancestor, child, descendant, unrelated, unspecified], description: 'Job title relationship relative to the candidate title; siblings do not receive title credit.'}
-                experience: {type: number, minimum: 0, maximum: 15}
+                experience: {type: number, minimum: 0, maximum: 20, description: 'experience_requirement plus experience_level_fit.'}
+                experience_requirement: {type: number, minimum: 0, maximum: 15, description: 'Effective months against the required years; zero required years gives full points.'}
+                experience_level_fit: {type: number, minimum: 0, maximum: 5, description: 'Total experience inside the usual years for the job level (5), within two years of it (3), or further (1).'}
+                location: {type: number, minimum: 0, maximum: 10, description: 'Remote 10; same country and city 10; same country 8; other country hybrid 2, on-site 0; 5 when the seeker has no country (remote still 10).'}
+                freshness: {type: number, minimum: 0, maximum: 5, description: 'Published within 7 days 5, 14 days 4, 30 days 3, 60 days 2, older 1.'}
+                candidate_effective_experience_months: {type: integer, minimum: 0, description: 'Related months plus 30% of other experience months.'}
                 matched_skill_count: {type: integer, minimum: 0}
                 required_skill_count: {type: integer, minimum: 0}
-                candidate_experience_months: {type: integer, minimum: 0, description: Merged experience months from recorded occupations directly related to this job title. Untagged and unrelated experience is excluded.}
+                candidate_experience_months: {type: integer, minimum: 0, description: Merged experience months from recorded occupations directly related to this job title.}
                 candidate_total_experience_months: {type: integer, minimum: 0, description: Total merged experience months across all roles for explanation only.}
                 required_experience_months: {type: integer, minimum: 0}
     CreateApplication:

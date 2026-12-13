@@ -2114,10 +2114,13 @@ export type JobMatch = {
     job: Job;
     match: {
         /**
-         * Profile compatibility percentage based on skills, title, and experience. Location is excluded.
+         * Profile compatibility percentage: skills weighted by the seeker level (45), job title closeness (20), experience requirement and level fit (20), location (10) and freshness (5).
          */
         score: number;
         components: {
+            /**
+             * Share of required skills the seeker has; expert/advanced count 1, intermediate or unstated 0.85, beginner 0.65.
+             */
             skills: number;
             title: number;
             /**
@@ -2128,11 +2131,34 @@ export type JobMatch = {
              * Job title relationship relative to the candidate title; siblings do not receive title credit.
              */
             title_relationship: 'exact' | 'parent' | 'ancestor' | 'child' | 'descendant' | 'unrelated' | 'unspecified';
+            /**
+             * experience_requirement plus experience_level_fit.
+             */
             experience: number;
+            /**
+             * Effective months against the required years; zero required years gives full points.
+             */
+            experience_requirement: number;
+            /**
+             * Total experience inside the usual years for the job level (5), within two years of it (3), or further (1).
+             */
+            experience_level_fit: number;
+            /**
+             * Remote 10; same country and city 10; same country 8; other country hybrid 2, on-site 0; 5 when the seeker has no country (remote still 10).
+             */
+            location: number;
+            /**
+             * Published within 7 days 5, 14 days 4, 30 days 3, 60 days 2, older 1.
+             */
+            freshness: number;
+            /**
+             * Related months plus 30% of other experience months.
+             */
+            candidate_effective_experience_months: number;
             matched_skill_count: number;
             required_skill_count: number;
             /**
-             * Merged experience months from recorded occupations directly related to this job title. Untagged and unrelated experience is excluded.
+             * Merged experience months from recorded occupations directly related to this job title.
              */
             candidate_experience_months: number;
             /**
