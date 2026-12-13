@@ -7737,8 +7737,13 @@ components:
         job: {$ref: '#/components/schemas/Job'}
         match:
           type: object
-          required: [score, components]
+          required: [score, badge, components]
           properties:
+            badge:
+              type: string
+              nullable: true
+              enum: [perfect, excellent, good]
+              description: 'Compatibility tier: perfect 90-100, excellent 80-89, good 70-79. Between 50 and 69 a job is good only when skills earn at least 40% of their points, experience at least 15 of 20 and the job title is the seeker title or related to it. A sibling title never exceeds good. Null means a plain recommendation without a badge.'
             score: {type: number, format: float, minimum: 0, maximum: 100, description: 'Profile compatibility percentage: skills weighted by the seeker level (45), job title closeness (20), experience requirement and level fit (20), location (10) and freshness (5).'}
             components:
               type: object
@@ -7747,7 +7752,7 @@ components:
                 skills: {type: number, minimum: 0, maximum: 45, description: 'Share of required skills the seeker has; expert/advanced count 1, intermediate or unstated 0.85, beginner 0.65.'}
                 title: {type: number, minimum: 0, maximum: 20}
                 skill_scale: {type: number, minimum: 0, maximum: 1, description: '1 for directly related titles; 0.7 by default for unrelated or unspecified titles. Skill-only recommendations remain eligible.'}
-                title_relationship: {type: string, enum: [exact, parent, ancestor, child, descendant, unrelated, unspecified], description: 'Job title relationship relative to the candidate title; siblings do not receive title credit.'}
+                title_relationship: {type: string, enum: [exact, parent, ancestor, child, descendant, sibling, unrelated, unspecified], description: 'Job title relationship relative to the candidate title. Siblings (same occupation parent) receive fewer title points than any parent or child.'}
                 experience: {type: number, minimum: 0, maximum: 20, description: 'experience_requirement plus experience_level_fit.'}
                 experience_requirement: {type: number, minimum: 0, maximum: 15, description: 'Effective months against the required years; zero required years gives full points.'}
                 experience_level_fit: {type: number, minimum: 0, maximum: 5, description: 'Total experience inside the usual years for the job level (5), within two years of it (3), or further (1).'}
