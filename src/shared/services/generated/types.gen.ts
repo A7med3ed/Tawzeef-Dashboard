@@ -2114,7 +2114,7 @@ export type JobMatch = {
     job: Job;
     match: {
         /**
-         * Compatibility tier: perfect 90-100, excellent 80-89, good 70-79. Between 50 and 69 a job is good only when skills earn at least 40% of their points, experience at least 15 of 20 and the job title is the seeker title or related to it. A sibling title never exceeds good. Null means a plain recommendation without a badge.
+         * Compatibility tier: perfect 90-100, excellent 80-89, good 70-79. Between 50 and 69 a job is good only when skills earn at least 40% of their points, experience at least 15 of 20 and the job title is the seeker title or related to it. A sibling or cousin title never exceeds good. Null means a plain recommendation without a badge.
          */
         badge: 'perfect' | 'excellent' | 'good';
         /**
@@ -2132,9 +2132,9 @@ export type JobMatch = {
              */
             skill_scale: number;
             /**
-             * Job title relationship relative to the candidate title. Siblings (same occupation parent) receive fewer title points than any parent or child.
+             * Job title relationship relative to the candidate title. Siblings (same occupation parent) receive fewer title points than any parent or child, and cousins (another branch of the same classification group) receive the fewest.
              */
-            title_relationship: 'exact' | 'parent' | 'ancestor' | 'child' | 'descendant' | 'sibling' | 'unrelated' | 'unspecified';
+            title_relationship: 'exact' | 'parent' | 'ancestor' | 'child' | 'descendant' | 'sibling' | 'cousin' | 'unrelated' | 'unspecified';
             /**
              * experience_requirement plus experience_level_fit.
              */
