@@ -1,22 +1,21 @@
 /**
- * The backend stores money in minor units (cents, fils, yen ...). A currency's decimal places come from
- * the number formatter: JPY 0, USD 2, KWD 3. A broken or unknown code uses 2.
+ * The backend stores money in minor units (cents, fils, yen ...). How many decimal places a currency has
+ * follows ISO 4217, the same table the backend uses (CurrencyMinorUnits.php), so every screen and the
+ * server agree: JPY 0, USD 2, KWD and IQD 3. Any other or unknown code has 2.
  */
-const digitsByCurrency = new Map<string, number>();
+const zeroDecimalCurrencies = new Set([
+  "BIF", "CLP", "DJF", "GNF", "ISK", "JPY", "KMF", "KRW", "PYG",
+  "RWF", "UGX", "UYI", "VND", "VUV", "XAF", "XOF", "XPF",
+]);
+const threeDecimalCurrencies = new Set(["BHD", "IQD", "JOD", "KWD", "LYD", "OMR", "TND"]);
+const fourDecimalCurrencies = new Set(["CLF", "UYW"]);
 
 export function currencyFractionDigits(currency: string): number {
-  const code = currency.toUpperCase();
-  const known = digitsByCurrency.get(code);
-  if (known !== undefined) return known;
-  let digits: number;
-  try {
-    digits =
-      new Intl.NumberFormat("en", { style: "currency", currency: code }).resolvedOptions().maximumFractionDigits ?? 2;
-  } catch {
-    digits = 2;
-  }
-  digitsByCurrency.set(code, digits);
-  return digits;
+  const code = currency.trim().toUpperCase();
+  if (zeroDecimalCurrencies.has(code)) return 0;
+  if (threeDecimalCurrencies.has(code)) return 3;
+  if (fourDecimalCurrencies.has(code)) return 4;
+  return 2;
 }
 
 export function fromMinorUnits(minorUnits: number, currency: string): number {

@@ -1,10 +1,13 @@
 import { formatNumber } from "@/i18n/format";
-import { fromMinorUnits } from "./minorUnits";
+import { currencyFractionDigits, fromMinorUnits } from "./minorUnits";
 
 export function formatMoney(minorUnits: number, currency = "USD") {
+  const digits = currencyFractionDigits(currency);
   return formatNumber(fromMinorUnits(minorUnits, currency), {
     style: "currency",
     currency: currency.toUpperCase(),
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
   });
 }
 

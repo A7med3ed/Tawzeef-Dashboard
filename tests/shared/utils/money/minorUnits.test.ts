@@ -7,6 +7,9 @@ describe("money in minor units", () => {
     expect(currencyFractionDigits("USD")).toBe(2);
     expect(currencyFractionDigits("jpy")).toBe(0);
     expect(currencyFractionDigits("KWD")).toBe(3);
+    // Same ISO table as the backend: browsers would say 0 for these.
+    expect(currencyFractionDigits("IQD")).toBe(3);
+    expect(currencyFractionDigits("LBP")).toBe(2);
     expect(currencyFractionDigits("")).toBe(2);
   });
 
