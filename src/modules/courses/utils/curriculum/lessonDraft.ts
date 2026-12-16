@@ -54,10 +54,8 @@ export function formatDuration(totalSeconds: number) {
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
   const rest = seconds % 60;
-  if (hours) {
-    if (rest) return tr("courses:duration.hoursMinutesSeconds", { hours, minutes, seconds: rest });
-    return minutes ? tr("courses:duration.hoursMinutes", { hours, minutes }) : tr("courses:duration.hours", { hours });
-  }
+  // From an hour on, seconds are not shown (same wording as the website and the app).
+  if (hours) return minutes ? tr("courses:duration.hoursMinutes", { hours, minutes }) : tr("courses:duration.hours", { hours });
   if (minutes) return rest ? tr("courses:duration.minutesSeconds", { minutes, seconds: rest }) : tr("courses:duration.minutes", { minutes });
   return tr("courses:duration.seconds", { seconds: rest });
 }

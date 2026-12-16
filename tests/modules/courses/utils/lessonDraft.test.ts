@@ -19,7 +19,8 @@ describe("lesson draft helpers", () => {
     expect(formatDuration(605)).toBe("10 min 5 s");
     expect(formatDuration(3900)).toBe("1 h 5 min");
     expect(formatDuration(7200)).toBe("2 h");
-    expect(formatDuration(3909)).toBe("1 h 5 min 9 s");
+    expect(formatDuration(3909)).toBe("1 h 5 min");
+    expect(formatDuration(26 * 3600 + 5 * 60 + 30)).toBe("26 h 5 min");
   });
 
   it("recognises approved video sources only", () => {

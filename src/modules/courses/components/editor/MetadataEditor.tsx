@@ -1,7 +1,7 @@
 import { Lock, Save } from "lucide-react";
 import { coursesApi, type AdminCourse, type CourseCategory } from "@/modules/courses/services/coursesApi";
 import type { RunMutation } from "@/modules/courses/utils/editor/editorTypes";
-import { coursePriceAmount, metadataSchema } from "@/modules/courses/validation/courseSchemas";
+import { coursePriceAmount, metadataSchemaFor } from "@/modules/courses/validation/courseSchemas";
 import { AdminFormErrors, AdminFormField } from "@/shared/components/forms/AdminFormFields";
 import { ResponsiveSelect } from "@/shared/components/forms/ResponsiveSelect";
 import { CurrencySelect } from "@/shared/components/forms/CurrencySelect";
@@ -9,14 +9,15 @@ import { AdminDetailPanelHeader } from "@/shared/components/layout/AdminDetail";
 import { useAdminForm } from "@/shared/hooks/forms/useAdminForm";
 import { tr } from "@/i18n";
 import { useT } from "@/i18n/react";
+import { minorUnitsInput } from "@/shared/utils/money/minorUnits";
 
 export function MetadataEditor({ course, categories, busy, run }: { course: AdminCourse; categories: Array<CourseCategory & { depth: number }>; busy: boolean; run: RunMutation }) {
   useT();
   const locked = course.status === "published";
   const form = useAdminForm({
-    initialValues: { category_id: String(course.category_id ?? course.category.id), title: course.title, description: course.description, price: ((course.price_amount ?? 0) / 100).toFixed(2), currency: course.price_currency ?? "" },
-    validationSchema: metadataSchema,
-    onSubmit: (values) => run(() => coursesApi.update(course.id, { category_id: Number(values.category_id), title: values.title.trim(), description: values.description.trim(), price_amount: coursePriceAmount(values.price), ...(values.currency ? { price_currency: values.currency } : {}) }), tr("courses:metadataEditor.courseInformationSaved")),
+    initialValues: { category_id: String(course.category_id ?? course.category.id), title: course.title, description: course.description, price: minorUnitsInput(course.price_amount ?? 0, course.price_currency ?? ""), currency: course.price_currency ?? "" },
+    validationSchema: metadataSchemaFor(course.price_currency ?? ""),
+    onSubmit: (values) => run(() => coursesApi.update(course.id, { category_id: Number(values.category_id), title: values.title.trim(), description: values.description.trim(), price_amount: coursePriceAmount(values.price, values.currency || course.price_currency || ""), ...(values.currency ? { price_currency: values.currency } : {}) }), tr("courses:metadataEditor.courseInformationSaved")),
   });
   const { values } = form;
   return <section className="panel">

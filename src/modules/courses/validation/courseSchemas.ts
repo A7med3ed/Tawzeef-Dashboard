@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import {requiredText} from "@/shared/validation/filters/filterSchema";
 import { coursesApi, type CourseVideoHost } from "../services/coursesApi";
 import { tr } from "@/i18n";
+import { currencyFractionDigits, fromMinorUnits, maxMinorUnits, toMinorUnits } from "@/shared/utils/money/minorUnits";
 
 
 const builtInHosts = new Set(["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be", "youtube-nocookie.com", "www.youtube-nocookie.com", "vimeo.com", "www.vimeo.com", "player.vimeo.com"]);
@@ -25,20 +26,26 @@ export function useCourseLessonSchema(enabled = true) {
   const hosts = useQuery({ queryKey: ["course-video-hosts"], queryFn: ({ signal }) => coursesApi.videoHosts(signal), enabled, staleTime: 30_000 });
   return hosts.data ? courseLessonSchema(hosts.data.items) : lessonSchema;
 }
-export const metadataSchema = yup.object({
+/** The price must fit the chosen currency (JPY has no decimals, KWD three). `defaultCurrency` applies when none is chosen. */
+export const metadataSchemaFor = (defaultCurrency = "") => yup.object({
   category_id: yup.string().required(() => tr("courses:courseSchemas.categoryIsRequired")),
   title: requiredText(() => tr("courses:courseSchemas.title")),
   description: requiredText(() => tr("courses:courseSchemas.description"), 10000),
-  price: yup.string().matches(/^\d{1,6}(?:\.\d{1,2})?$/, {
-    get message() { return tr("courses:courseSchemas.enterAPriceUpTo999999"); },
-    excludeEmptyString: true,
+  price: yup.string().test("price", function (value) {
+    if (!value) return true;
+    const currency = (this.parent as { currency?: string }).currency || defaultCurrency;
+    if (toMinorUnits(value, currency) !== null) return true;
+    return this.createError({
+      message: tr("courses:courseSchemas.enterAValidPrice", { digits: currencyFractionDigits(currency), max: String(fromMinorUnits(maxMinorUnits, currency)) }),
+    });
   }),
   currency: yup.string().matches(/^[A-Z]{3}$/, { message: () => tr("courses:courseSchemas.chooseACurrency"), excludeEmptyString: true }),
 });
+export const metadataSchema = metadataSchemaFor();
 
-export function coursePriceAmount(value: string) {
-  const [whole, decimal = ""] = value.split(".");
-  return Number(whole || "0") * 100 + Number(decimal.padEnd(2, "0"));
+/** Minor units for a typed price in the given currency; an invalid price counts as 0 (the form blocks it first). */
+export function coursePriceAmount(value: string, currency = "") {
+  return toMinorUnits(value || "0", currency) ?? 0;
 }
 export const sectionSchema = yup.object({ title: requiredText(() => tr("courses:courseSchemas.sectionTitle")) });
 export const categorySchema = yup.object({ name: requiredText(() => tr("courses:courseSchemas.categoryName")), parent_id: yup.string(), is_active: yup.boolean().required() });

@@ -36,7 +36,7 @@ export function useCourseCreation(canBuildContent: boolean) {
 
       step(tr("courses:courseCreation.creatingCourse"));
       if (!state.courseId) {
-        const { course } = await coursesApi.create({ category_id: Number(details.category_id), title: details.title.trim(), description: details.description.trim(), ...(details.price ? { price_amount: coursePriceAmount(details.price) } : {}), ...(details.currency ? { price_currency: details.currency } : {}) });
+        const { course } = await coursesApi.create({ category_id: Number(details.category_id), title: details.title.trim(), description: details.description.trim(), ...(details.price ? { price_amount: coursePriceAmount(details.price, details.currency) } : {}), ...(details.currency ? { price_currency: details.currency } : {}) });
         state.courseId = course.id;
         setSavedCourseId(course.id);
       }

@@ -11,6 +11,7 @@ import * as yup from "yup";
 import { tr } from "@/i18n";
 import { fieldLabel, type FieldLabel } from "@/shared/validation/filters/filterSchema";
 import { useLocale, useT } from "@/i18n/react";
+import { minorUnitsInput } from "@/shared/utils/money/minorUnits";
 
 const field =
   "w-full rounded-lg border border-line-strong bg-canvas px-3 py-2 text-sm text-ink outline-none transition focus:border-brand focus:ring-2 focus:ring-brand-soft disabled:cursor-not-allowed disabled:bg-surface disabled:text-ink-muted";
@@ -241,7 +242,7 @@ export function PlanEditorCard({ plan }: { plan: BillingPlan }) {
           <ul className="mt-2 grid gap-1">
             {plan.price_rows.map((row) => (
               <li key={`${row.provider}-${row.currency}-${row.provider_price_id ?? "none"}`}>
-                {row.provider} · {(row.unit_amount / 100).toFixed(2)} {row.currency.toUpperCase()}{row.provider_price_id ? ` · ${row.provider_price_id}` : ""}
+                {row.provider} · {minorUnitsInput(row.unit_amount, row.currency)} {row.currency.toUpperCase()}{row.provider_price_id ? ` · ${row.provider_price_id}` : ""}
               </li>
             ))}
           </ul>

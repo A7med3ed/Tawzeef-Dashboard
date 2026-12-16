@@ -2,7 +2,7 @@ import { formatNumber } from "@/i18n/format";
 import type { AdminOrganizationSupportContext } from "@/shared/services/generated/types.gen";
 import { StatusPill } from "@/shared/components/records/StatusPill";
 import {formatDate} from "@/shared/utils/dates/formatDate";
-import {formatMoney} from "@/shared/utils/money/formatMoney";
+import {formatWholeMoney} from "@/shared/utils/money/formatMoney";
 import { tr } from "@/i18n";
 import { useT } from "@/i18n/react";
 
@@ -37,7 +37,7 @@ export function CompanyPlanDetails({
         <div>
           <dt>{free ? tr("organizations:companyPlanDetails.price") : tr("organizations:companyPlanDetails.price30Days")}</dt>
           <dd>
-            {free ? tr("organizations:companyPlanDetails.free") : formatMoney(subscription.monthly_price * 100)}
+            {free ? tr("organizations:companyPlanDetails.free") : formatWholeMoney(subscription.monthly_price, subscription.currency)}
           </dd>
         </div>
         <div>

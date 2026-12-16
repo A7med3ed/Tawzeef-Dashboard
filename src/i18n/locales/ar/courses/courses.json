@@ -235,7 +235,7 @@
   "courseSchemas.enterAWholeNumberDurationBetween": "أدخل مدة للدرس لا تقل عن ثانية واحدة.",
   "then.enterTheRequiredVideoRightsReference": "أدخل مرجع حقوق الفيديو المطلوب.",
   "courseSchemas.categoryIsRequired": "الفئة مطلوبة.",
-  "courseSchemas.enterAPriceUpTo999999": "أدخل سعرًا حتى 999999.99 بحد أقصى منزلتين عشريتين.",
+  "courseSchemas.enterAValidPrice": "أدخل سعرًا صحيحًا: حتى {{digits}} منازل عشرية لهذه العملة وبحد أقصى {{max}}.",
   "courseSchemas.chooseAJpgPngOrWebp": "اختر صورة JPG أو PNG أو WebP لا يزيد حجمها عن 2 ميجابايت.",
   "courseCreatePage.notRequiredForOwnedVideos": "غير مطلوب للفيديوهات المملوكة",
   "hostRow.directMp4": "MP4 مباشر",
@@ -425,6 +425,5 @@
   "courseSchemas.chooseACurrency": "اختر عملة هذا السعر.",
   "lessonFields.durationHours": "ساعات المدة",
   "lessonFields.hr": "س",
-  "duration.hoursMinutesSeconds": "{{hours}} س {{minutes}} د {{seconds}} ث",
   "duration.hours": "{{hours}} س"
 }

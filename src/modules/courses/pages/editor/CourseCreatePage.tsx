@@ -10,7 +10,7 @@ import { useCourseCreation, type CourseDetailsDraft } from "@/modules/courses/ho
 import { coursesApi, type CourseCategory } from "@/modules/courses/services/coursesApi";
 import { curriculumIssues, lessonCount, totalDuration, type DraftSection } from "@/modules/courses/utils/curriculum/draftCurriculum";
 import { formatDuration } from "@/modules/courses/utils/curriculum/lessonDraft";
-import { coursePriceAmount, metadataSchema } from "@/modules/courses/validation/courseSchemas";
+import { coursePriceAmount, metadataSchemaFor } from "@/modules/courses/validation/courseSchemas";
 import { ErrorState, LoadingState } from "@/shared/components/feedback/AsyncState";
 import { AdminFormField } from "@/shared/components/forms/AdminFormFields";
 import { ResponsiveSelect } from "@/shared/components/forms/ResponsiveSelect";
@@ -56,7 +56,7 @@ export function CourseCreatePage() {
   const copy = stepCopy(step);
   const locked = creation.pending || Boolean(creation.savedCourseId);
 
-  const detailsSchema = metadataSchema.shape({ category_id: yup.string().required(() => tr("courses:courseCreatePage.categoryIsRequired")).oneOf(categories.map((item) => String(item.id)), () => tr("courses:courseCreatePage.chooseAnActiveCategory")) });
+  const detailsSchema = metadataSchemaFor(currency ?? "").shape({ category_id: yup.string().required(() => tr("courses:courseCreatePage.categoryIsRequired")).oneOf(categories.map((item) => String(item.id)), () => tr("courses:courseCreatePage.chooseAnActiveCategory")) });
   const detailsForm = useAdminForm<CourseDetailsDraft>({
     initialValues: { category_id: "", title: "", description: "", price: "", currency: "" },
     validationSchema: detailsSchema,
@@ -64,8 +64,8 @@ export function CourseCreatePage() {
   });
   const details = detailsForm.values;
   const category = categories.find((item) => String(item.id) === details.category_id);
-  const price = coursePriceAmount(details.price || "0");
   const priceCurrency = details.currency || currency;
+  const price = coursePriceAmount(details.price || "0", priceCurrency ?? "");
   const priceText = price > 0 ? formatMoney(price, priceCurrency) : tr("courses:courseCreatePage.free");
 
   function go(next: number) { setIssues([]); setStepIndex(Math.max(0, Math.min(steps.length - 1, next))); }
@@ -77,7 +77,7 @@ export function CourseCreatePage() {
   const create = () => {
     if (locked && !creation.savedCourseId) return;
     if (creation.requiresEditor) return;
-    void creation.create({ details, thumbnail: canBuildContent ? thumbnail : null, sections: canBuildContent ? sections : [], publish: canPublish && publish }).catch(() => undefined);
+    void creation.create({ details: { ...details, currency: details.price.trim() ? details.currency || currency || "" : details.currency }, thumbnail: canBuildContent ? thumbnail : null, sections: canBuildContent ? sections : [], publish: canPublish && publish }).catch(() => undefined);
   };
 
   if (categoriesQuery.isPending) return <LoadingState layout="form" label={tr("courses:courseCreatePage.loadingCourseCategories")} />;

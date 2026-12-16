@@ -235,7 +235,7 @@
   "courseSchemas.enterAWholeNumberDurationBetween": "Enter a lesson length of at least 1 second.",
   "then.enterTheRequiredVideoRightsReference": "Enter the required video rights reference.",
   "courseSchemas.categoryIsRequired": "Category is required.",
-  "courseSchemas.enterAPriceUpTo999999": "Enter a price up to 999999.99 with at most two decimal places.",
+  "courseSchemas.enterAValidPrice": "Enter a valid price: at most {{digits}} decimal places for this currency, up to {{max}}.",
   "courseSchemas.chooseAJpgPngOrWebp": "Choose a JPG, PNG or WebP image no larger than 2 MB.",
   "courseCreatePage.notRequiredForOwnedVideos": "Not required for owned videos",
   "hostRow.directMp4": "Direct MP4",
@@ -409,6 +409,5 @@
   "courseSchemas.chooseACurrency": "Choose the currency for this price.",
   "lessonFields.durationHours": "Duration hours",
   "lessonFields.hr": "hr",
-  "duration.hoursMinutesSeconds": "{{hours}} h {{minutes}} min {{seconds}} s",
   "duration.hours": "{{hours}} h"
 }
